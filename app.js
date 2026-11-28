@@ -20,11 +20,21 @@ document.querySelectorAll('[data-icon]').forEach(el => { el.insertAdjacentHTML('
 const skChar = document.querySelector('.sidekick .sk-char svg');
 document.querySelector('#skFloat .sk-char').innerHTML = skChar.outerHTML.replace('id="skEyes"', 'id="skEyes2"').replace('url(#skEyes)', 'url(#skEyes2)');
 
-const pages = { home: document.getElementById('homeView'), products: document.getElementById('productsView') };
+const pages = { home: document.getElementById('homeView'), products: document.getElementById('productsView'), section: document.getElementById('sectionView') };
 const titles = { home: 'Home', products: 'Products' };
+const ALIASES = { content: 'metaobjects' }; // live opens Content on its Metaobjects sub-page
 function showPage(page) {
-  if (!pages[page]) page = 'home';
-  for (const [name, el] of Object.entries(pages)) el.hidden = name !== page;
+  page = ALIASES[page] || page;
+  const link = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (!link) page = 'home';
+  const view = pages[page] ? page : 'section';
+  for (const [name, el] of Object.entries(pages)) el.hidden = name !== view;
+  if (view === 'section') {
+    const title = link.querySelector('.n-text').textContent;
+    titles[page] = title;
+    pages.section.innerHTML = renderSection(page, title);
+    pages.section.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild || el.firstChild.nodeType === 3 && !el.children.length) el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
+  }
   document.querySelectorAll('.nav-item, .mobile-bar a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
   const parent = Object.keys(SUBNAV).find(k => k === page || SUBNAV[k].map(slug).includes(page));
   document.querySelectorAll('.sub-li').forEach(li => { li.hidden = li.dataset.parent !== parent; });

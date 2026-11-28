@@ -11,7 +11,9 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Home (onboarding cards, Sidekick box) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Products list | Built from live at 1920x945 (2026-11-28); narrow widths ASSUMED (table just shrinks) |
 | Global search (Ctrl K) | Draft from ChatGPT, not measured |
-| Orders, Customers, Discounts, Content, Markets, Finance, Analytics, Online Store, Settings | Not built |
+| Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
+| Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
+| Sub-pages, Online Store, Agentic, Settings | Plain titled page (ASSUMED; not studied) |
 
 ## Starting point
 
@@ -126,3 +128,25 @@ look-alike). Assume and mark `ASSUMED:`. Check sizes and fonts against live, tes
 - Sample row copied from the dev store: Nimbus Arc Lamp, Active, 0 in stock, Desk Lamps, 3 channels, My Store.
 - Floating Sidekick (all pages but Home): 376x50 at (882, 879), radius 28, 1px 8% border, shadow
   `0 10px 24px rgba(0,0,0,.08)`; placeholder "Work with Sidekick" `#757575`; +, mic, voice, divider, panel button.
+
+## Section pages (live, 1920x945)
+
+All section pages share the Products header (icon + 13px/500 title at y16, actions at the right) and the
+floating Sidekick. Content opens on its Metaobjects sub-page, as live does.
+- Orders: empty-state card (236, 73) 1660x450 radius 20 with the card shadow; art 226x226 (live's
+  `empty-state-orders` SVG) at y109; heading 15px/500 line 22 at y335 (400 wide, centred); body 12px line 18
+  letter-spacing -0.06; dark button "Create order" (12px/600) at y415; "Learn more about orders" 28px link at
+  y543. Our own body wording.
+- Discounts: same card, 420 tall, art at y93; header has a tinted button (`rgba(0,0,0,.03)`, ASSUMED label
+  "Export") and "Create discount".
+- Customers: header Export / Import / Add customer. Segment box (236, 57) 1660x52 radius 12 with the Sidekick
+  shadow and "Describe your segment" `#757575`; search card at y125; empty result: search icon at (1056, 230),
+  heading 15px/500 at y259, body 13px `#4a4a4a` at y290.
+- Markets: header Graph view / Create market. Table surface (236, 57) 1660x174 radius 20, 1px `#ddd` border;
+  filter row 46 tall; header row y104 36.5 tall `#f7f7f7` with columns 370.4 / 211.7 / 529.1 / 458.6 / rest;
+  United States row (globe, Active badge, flag from live's CDN, shipping button); "Create International Market"
+  row `#ede6fe`. ASSUMED: icon shapes for graph, globe, truck, filter, sort, sidebar toggle.
+- Look-alike pages follow live's screenshots: Growth (autopilot banner with live's image, Marketing performance
+  chart, Sessions card), Metaobjects (count cards, Recent entries, empty definitions list), Finance (760 + 280
+  columns, payout balance, "Start getting paid" with live's image; legal text is ours), Analytics (date pills,
+  four KPI cards, sales chart, breakdown list, three small cards). Charts are flat $0 lines like the empty store.

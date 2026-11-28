@@ -1,0 +1,115 @@
+// Section pages other than Home and Products. Positions are live's at 1920x945 (DESIGN.md "Section pages");
+// Growth, Analytics, Metaobjects and Finance are look-alike builds (deep pages, see DESIGN.md).
+const CDN = 'https://shopify-assets.shopifycdn.com/shopifycloud/web/assets/v1/vite/client/en/assets/';
+const I = (name, extra = '') => `<span class="ic ${extra}" data-icon="${name}"></span>`;
+const head = (iconName, title, actions = '') => `
+  <div class="lp-head"><div class="lp-title"><span class="lp-ico" data-icon="${iconName}"></span><h1>${title}</h1></div>
+  <div class="lp-actions">${actions}</div></div>`;
+const white = (label, lead) => `<button class="btn-white b13">${lead ? `<span class="lead" data-icon="${lead}"></span>` : ''}${label}</button>`;
+const dark = (label, href = '#') => `<a class="btn-primary" href="${href}">${label}</a>`;
+const flatChart = (labels, w = 1300, h = 200) => {
+  const step = (w - 60) / (labels.length - 1);
+  return `<svg class="chart" viewBox="0 0 ${w} ${h + 30}" preserveAspectRatio="none" aria-hidden="true">
+    ${[0, 1, 2].map(i => `<line x1="40" x2="${w}" y1="${10 + i * h / 2}" y2="${10 + i * h / 2}" stroke="#ebebeb"/>`).join('')}
+    ${['$10', '$5', '$0'].map((t, i) => `<text x="30" y="${14 + i * h / 2}" text-anchor="end">${t}</text>`).join('')}
+    <line x1="50" x2="${w * 0.95}" y1="${10 + h}" y2="${10 + h}" stroke="#13acf0" stroke-width="2"/>
+    <line x1="${w * 0.95}" x2="${w - 10}" y1="${10 + h}" y2="${10 + h}" stroke="#13acf0" stroke-width="2" stroke-dasharray="2 4"/>
+    ${labels.map((t, i) => `<text x="${50 + i * step}" y="${h + 30}" text-anchor="middle">${t}</text>`).join('')}
+  </svg>`;
+};
+
+const PAGES = {
+  orders: () => `${head('order', 'Orders')}
+    <div class="empty-card" style="--pt:36px;--pb:80px">
+      <img src="${CDN}empty-state-orders-2a761ed3313c.svg" alt="" width="226" height="226" />
+      <h2>Your orders will show here</h2>
+      <p>This is where you'll fulfil orders, take payments and follow each order's progress.</p>
+      ${dark('Create order', '#drafts').replace('btn-primary', 'btn-primary b600')}
+    </div>
+    <a class="learn" href="#">Learn more about orders</a>`,
+
+  discounts: () => `${head('discount', 'Discounts', `<button class="btn-tint">Export</button>${dark('Create discount')}`)}
+    <div class="empty-card" style="--pt:20px;--pb:64px">
+      <img src="${CDN}empty-state-discount-8a97f868909a.svg" alt="" width="226" height="226" />
+      <h2>Manage discounts and promotions</h2>
+      <p>Set up discount codes and automatic discounts that apply at checkout. Discounts also work with compare-at prices.</p>
+      ${dark('Create discount').replace('btn-primary', 'btn-primary b600')}
+    </div>
+    <a class="learn" href="#">Learn more about discounts</a>`,
+
+  customers: () => `${head('person', 'Customers', white('Export') + white('Import') + dark('Add customer'))}
+    <div class="segment-box"><input placeholder="Describe your segment" aria-label="Describe your segment" /><button class="seg-toggle" aria-label="Show editor" data-icon="chevron-down"></button></div>
+    <div class="filter-card"><label class="filter-search">${I('search')}<input placeholder="Search customers" /></label><button class="cols-btn" aria-label="Edit columns" data-icon="layout-columns-3"></button></div>
+    <div class="table-empty">${I('search')}<h2>No customers match this segment criteria</h2><p>Try editing the segment to view matching customers</p></div>`,
+
+  markets: () => `${head('markets', 'Markets', white('Graph view', 'graph') + dark('Create market'))}
+    <div class="m-surface">
+      <div class="m-filters"><button class="m-iconbtn" aria-label="Show markets tree" data-icon="sidebar-expand"></button>
+        <label class="m-search">${I('search')}<input placeholder="Search in all markets" /></label>
+        <button class="m-iconbtn" aria-label="Filter" data-icon="filter"></button><button class="m-iconbtn" aria-label="Sort" data-icon="sort"></button></div>
+      <div class="m-row m-th"><span>Market ${I('arrow-up', 'tiny')}</span><span>Status</span><span>Includes</span><span>Customizations</span><span></span></div>
+      <div class="m-row"><span class="m-name">${I('globe')}United States</span><span><span class="badge-success">Active</span></span><span class="m-inc"><img src="${CDN}us-1864410817d5.svg" alt="" width="22" height="16.5" />United States</span><span><button class="m-iconbtn" aria-label="Shipping" data-icon="truck"></button></span><span></span></div>
+      <div class="m-row m-cta"><span class="m-name">${I('globe-plus')}Create International Market <span class="m-plus" data-icon="plus"></span></span><span></span><span></span><span></span><span class="right"><button class="m-iconbtn" aria-label="Dismiss" data-icon="x"></button></span></div>
+    </div>`,
+
+  metaobjects: () => `${head('content', 'Metaobjects', white('Manage') + dark('Add definition'))}
+    <div class="mo-grid">
+      <div class="mo-card"><h3>Available on storefront</h3><p>4 entries</p><span class="mo-dot"></span></div>
+      <div class="mo-card"><h3>Web pages</h3><p>0 entries</p></div>
+      <div class="mo-card mo-recent"><h3>Recent entries</h3>
+        ${[['Rechargeable', 'Power source'], ['Tabletop', 'Mounting type'], ['Warm white', 'Light temperature']].map(([a, b]) => `<div class="mo-entry">${I('metaobject')}<span>${a}</span><span class="mo-type">${b}</span></div>`).join('')}
+        <div class="mo-entry"><span class="mo-dot sm"></span><span>Beige</span><span class="mo-type">Color</span></div>
+        <a class="mo-all" href="#">View all 6 entries</a></div>
+      <div class="mo-card"><h3>Active</h3><p>6 entries</p><span class="mo-dot"></span></div>
+      <div class="mo-card"><h3>Draft</h3><p>0 entries</p></div>
+    </div>
+    <div class="filter-card"><button class="view-select">Custom<span data-icon="select"></span></button><label class="filter-search">${I('search')}<input placeholder="Searching in metaobject definitions..." /></label><button class="cols-btn" data-icon="layout-columns-3"></button><button class="cols-btn" data-icon="view"></button></div>
+    <div class="table-empty"><h2>No definitions found</h2><p>Try changing the filters or search term</p></div>`,
+
+  finance: () => `<div class="fin-top">${white('Pay bills')}<button class="btn-white b13 more">Documents<span data-icon="chevron-down"></span></button></div>
+    <div class="fin">
+      <div class="fin-main">
+        <h1 class="fin-title">Finance</h1>
+        <h2 class="fin-h2">Payout balance ${I('info', 'muted')}</h2>
+        <div class="sc fin-bal"><div><p class="fin-amt">$0.00</p><a class="fin-link" href="#payouts">View payouts</a></div>
+          <div class="fin-cur"><span><img src="${CDN}us-1864410817d5.svg" alt="" width="20" height="16" />USD</span><b>$0.00</b></div></div>
+        <div class="sc fin-empty"><img src="${CDN}empty-state-finance-dc5ec072d1d1.png" alt="" width="237" height="158" />
+          <h2>Start getting paid</h2><p>Turn on Shopify Payments to take card payments, and open a Shopify Balance account for payouts and business spending.</p>${dark('Activate Shopify Payments')}</div>
+        <div class="fin-legal"><p>Shopify is a commerce company, not a bank. Banking services are provided by partner banks and payment companies.</p>
+          <p>Balance rewards are variable and may change. They are paid monthly into your Balance account.</p>
+          <p>Learn more about <a href="#">Shopify Finance</a></p></div>
+      </div>
+      <aside class="fin-side"><h2>Taxes</h2><a class="fin-row" href="#">Set up tax collection${I('chevron-right')}</a>
+        <h2>Tools</h2><a class="fin-tool" href="#"><b>Install Bill Pay</b><span>Schedule and pay bills to any vendor</span></a></aside>
+    </div>`,
+
+  growth: () => `${head('gauge', 'Growth')}
+    <div class="gr-banner"><div><h2>Run your marketing on autopilot</h2><p>Campaign Autopilot promotes your products on the top channels and keeps tuning the plan while you stay in control.</p>
+      <div class="gr-btns">${dark('Get started')}<button class="btn-tint g">Learn more</button></div></div>
+      <img src="${CDN}autopilot-automatic-campaigns-c92427ca4838.png" alt="" /><button class="gr-x" aria-label="Dismiss" data-icon="x"></button></div>
+    <div class="gr-bar"><h2>Marketing performance</h2><div><button class="btn-tint g pill">${I('calendar16')}Last 30 days${I('chevron-down')}</button><a class="gr-link" href="#">View details</a></div></div>
+    <div class="sc gr-card"><h3>Sales attributed to marketing</h3><p class="big">$0.00 <span>—</span></p>
+      ${flatChart(['Oct 29', 'Oct 31', 'Nov 2', 'Nov 4', 'Nov 6', 'Nov 8', 'Nov 10', 'Nov 12', 'Nov 14', 'Nov 16', 'Nov 18', 'Nov 20', 'Nov 22', 'Nov 24', 'Nov 26'], 1620, 220)}
+      <div class="legend"><span><i></i>Oct 29 – Nov 28, 2026</span><span><i class="alt"></i>Sep 28 – Oct 28, 2026</span></div></div>
+    <div class="sc gr-card short"><h3>Sessions by traffic type</h3><p class="nodata">No data for this date range</p></div>
+    <h2 class="gr-sec">Campaign Autopilot</h2>`,
+
+  analytics: () => `${head('chart-vertical', 'Analytics <span class="an-sub">Refreshed today at 5:14 AM</span>', `<button class="btn-white b13 icon-only" aria-label="More">•••</button><button class="btn-white b13 more">Try targets<span data-icon="chevron-down"></span></button>${dark('New exploration')}`)}
+    <div class="an-pills"><button class="btn-tint g pill">${I('calendar16')}Today${I('chevron-down')}</button><button class="btn-tint g pill">${I('calendar16')}Nov 27, 2026${I('chevron-down')}</button><button class="btn-tint g pill">$ USD $</button></div>
+    <div class="an-kpis">${[['Gross sales', '$0.00'], ['Returning customer rate', '—'], ['Orders fulfilled', '0'], ['Orders', '0']].map(([a, b]) => `<div class="sc an-kpi"><h3>${a}</h3><p>${b}</p><span class="spark"></span></div>`).join('')}</div>
+    <div class="an-row1"><div class="sc an-chart"><h3>Total sales over time</h3><p class="big">$0.00</p>
+      ${flatChart(['12 AM', '2 AM', '4 AM', '6 AM', '8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '10 PM'], 1060, 220)}
+      <div class="legend"><span><i></i>Nov 28, 2026</span><span><i class="alt"></i>Nov 27, 2026</span></div></div>
+      <div class="sc an-break"><h3>Total sales breakdown</h3>${['Gross sales', 'Discounts', 'Sales reversals', 'Net sales', 'Shipping charges', 'Return fees', 'Taxes', 'Total sales'].map(t => `<div class="an-line"><a href="#">${t}</a><b>$0.00</b><span>—</span></div>`).join('')}</div></div>
+    <div class="an-row2"><div class="sc an-small"><h3>Total sales by sales channel</h3><p class="nodata">No data for this date range</p></div>
+      <div class="sc an-small"><h3>Average order value over time</h3><p class="big">—</p>${flatChart(['12 AM', '3 AM', '6 AM', '9 AM', '12 PM', '3 PM', '6 PM', '9 PM'], 560, 90)}</div>
+      <div class="sc an-small"><h3>Total sales by product</h3><p class="nodata">No data for this date range</p></div></div>`,
+};
+
+// Sub-pages and channels we have not studied get a plain page with their own title (ASSUMED look-alike).
+const SIMPLE_ICONS = { 'online-store': 'product', agentic: 'product', settings: 'settings' };
+window.renderSection = (page, title, iconName) => {
+  const body = PAGES[page] ? PAGES[page]() : `${head(iconName || SIMPLE_ICONS[page] || 'home', title)}
+    <div class="empty-card" style="--pt:40px;--pb:64px"><h2>${title}</h2><p>Nothing to show here yet.</p></div>`;
+  return body;
+};
