@@ -14,7 +14,8 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Global search (Ctrl K) | Built from live at 1920x945 (2026-11-28); results list ASSUMED |
 | Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
 | Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
-| Sub-pages, Online Store, Agentic, Settings | Plain titled page (ASSUMED; not studied) |
+| Settings > General (+ settings menu, condensed rail) | Built from live at 1920x945 (2026-11-28) |
+| Other settings pages, sub-pages, Online Store, Agentic | Plain titled page (ASSUMED; not studied) |
 
 ## Starting point
 
@@ -194,3 +195,22 @@ drawn. Confirm font size and weight by matching rendered text widths (e.g. the s
   `#005bd3`), Product organization (Type 434, Vendor 506, Collections chips 579.5, Tags 656.9), Theme template
   select y757.9.
 - ASSUMED: rich-text toolbar, package, channels, sparkle, edit and adjust icon shapes; our own help wording.
+
+## Settings (live /settings/general, 1920x945)
+
+- Opening Settings condenses the sidebar to a 60px rail: icons at x20 (rows 30 from y100), item pills 32x30 at
+  x14; Sales channels and Apps become single icons (rows 430 and 490); bottom: Settings y828, bell y864, store
+  avatar y900. Main surface moves to x300.
+- Settings menu x61-300: back chevron (79, 20) and "Settings" 13px/600; search backdrop (75, 58) 211x32 radius 13
+  `rgba(255,255,255,.29)`; store block ("My Store" 12px/500 at y108, domain 13px/450 `#a6a6a6`, green 28px avatar
+  `#25e82b` at x256); 19 links from y157, 28 tall, 30 apart, icon x81, label x107 13px/450 (active 500, white).
+  Footer: user avatar, name and email. ASSUMED: active link fill. Privacy: name, email and store domain are
+  placeholders (Store owner, owner@example.com, my-store.myshopify.com), never the real account's.
+- General page column x708 w784: avatar 32 + "My Store" 26px/500 at y64; "Establishing seller health" pill
+  (1297, 64) 195x32. Steps card (708, 109) 784x153 `#f7f7f7` with a white rows card at y157 (dashed circle,
+  label, chevron; divider `#f2f2f2` from x760). Section headings 15px/500 at text y295 / 458 / 667; Business
+  details card y350 (flag, entity, more button), Store contact details y494 137 tall (two 68px rows), Store
+  defaults y703 (Currency display with "US Dollar (USD $)" badge). Backup Region select (724, 829) 752x30.
+  Unit system / weight / time zone below are ASSUMED.
+- Settings icons (store, plan, receipt-dollar, person-lock, payment, cart, delivery, tax, location, apps,
+  channels, domain, cursor, notification, metafields, language, lock, contract) copied from live.

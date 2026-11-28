@@ -25,6 +25,23 @@ const titles = { home: 'Home', products: 'Products' };
 const ALIASES = { content: 'metaobjects' }; // live opens Content on its Metaobjects sub-page
 function showPage(page) {
   page = ALIASES[page] || page;
+  if (page === 'settings') page = 'settings-general';
+  const isSettings = page.startsWith('settings-');
+  document.body.classList.toggle('settings-mode', isSettings);
+  document.getElementById('settingsPanel').hidden = !isSettings;
+  if (isSettings) {
+    const st = renderSettings(page);
+    for (const [name, el] of Object.entries(pages)) el.hidden = name !== 'section';
+    pages.section.innerHTML = st.html;
+    pages.section.querySelectorAll('[data-icon]').forEach(el => { if (!el.children.length) el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
+    document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.page === 'settings'));
+    document.querySelectorAll('.sub-li').forEach(li => { li.hidden = true; });
+    document.getElementById('skFloat').hidden = false;
+    document.querySelector('.topbar').hidden = true;
+    document.title = `My Store · ${st.title} · Shopify`;
+    document.getElementById('main').scrollTop = 0;
+    return;
+  }
   const isProduct = page === 'product';
   const link = document.querySelector(`.nav-item[data-page="${isProduct ? 'products' : page}"]`);
   if (!link) page = 'home';
