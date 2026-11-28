@@ -319,3 +319,31 @@ starting from the dev store's one product) and is kept in this browser across re
 - Settings > General has "Reset sample data" (ours, not on live) to go back to the starting store.
 - ASSUMED, not checked against live (editing the real store was avoided): the save bar, toast, forms, order page
   and confirm dialog look. They reuse measured parts (cards, fields, pills, badges, buttons).
+
+## Seller reference index (started 2026-11-28; timestamps still to do)
+
+Found with Agent Reach (YouTube, Reddit, web search). Nothing downloaded. Transcripts and timestamps are NOT
+collected yet: YouTube rate-limited subtitle requests (retry with `agent-reach youtube subtitle <url> --lang en`).
+"Shows" is from each video's title and description, not verified on screen yet.
+
+| Source | Creator | Likely shows | What the clone lacks that it may show |
+|---|---|---|---|
+| https://www.youtube.com/watch?v=kUyx5U8ObDQ | Andrew Yu ($0 to $10k/day, "i show everything", 49 min) | Home, Analytics, Orders on a busy store | real sales charts, long order lists |
+| https://www.youtube.com/watch?v=13_pDUTLXhc | Austin Rabin ($280K in 30 days, "with proof", 17 min) | Analytics overview with big numbers | KPI cards and charts with real data |
+| https://www.youtube.com/watch?v=uRHm5WpPJyU | Austin Rabin ($278K in 30 days, 22 min) | Analytics, store | same |
+| https://www.youtube.com/watch?v=Tt1UzjlEunc | Ac Hampton (speedrun $0 to first sale, 17 min) | first order arriving, order page | order detail, notifications |
+| https://www.youtube.com/watch?v=QZprLE3XBQw | Ac Hampton ($10K/mo store, 22 min) | Home/Analytics with sales | |
+| https://www.youtube.com/watch?v=6t8ZtyLmxEE | Ashutosh Kumar (Shopify First SALE, 13 min) | first order in Orders | order list with one real order |
+| https://www.youtube.com/watch?v=k7L8rEBR1xI | Oladips Amedino ($0 to $14K, real dashboard, 1 min) | Analytics dashboard | |
+| https://www.youtube.com/watch?v=1mNxgfRoMuo | Brendan Gillen (Shopify Analytics 2025, 15 min) | Analytics, Reports | report pages with data |
+| https://www.youtube.com/watch?v=UbBP5pNijLY | Rabbit Focus (40-min admin walkthrough) | every admin section | screen-by-screen check |
+| https://www.youtube.com/watch?v=xDMZeuKMQD8 | Jason Gandy (dashboard overview) | admin tour | |
+| https://www.reddit.com/r/dropshipping/comments/1qd3eaz/700_sales_day_on_my_brand_new_shopify_store/ | u/pricillia_ofc | $700 sales day screenshot | Home/Analytics with a sales day |
+| https://www.reddit.com/r/dropshipping/comments/1txibf4/full_breakdown_of_my_first_huge_milestone_in_a/ | u/Flashy_Bet_8026 | store + ads breakdown | |
+| https://www.reddit.com/r/shopify/comments/194d3ut/first_order/ | u/tytyj91 | first order screenshot | |
+| https://www.reddit.com/r/shopify/comments/1ndjd5h/first_sales_thanks_to_youtube_shoutout_what_would/ | u/Mattatbat96 | first sales | |
+| https://pageflows.com/screens/acc3d12a-33e5-47dc-905a-aab79b0e4474/ | Page Flows | Analytics dashboard screenshot | |
+| https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/overview-dashboard/using-the-overview-dashboard | Shopify Help Center | Analytics overview dashboard docs | |
+
+Skip: "Fake Shopify Dashboard" template videos (e.g. https://www.youtube.com/watch?v=UW31PB-bHzI) are fabricated results.
+Background: Shopify Winter '26 Edition adds "Sidekick Pulse" tasks on Home (https://www.shopify.com/news/winter-26-edition-merchant).
