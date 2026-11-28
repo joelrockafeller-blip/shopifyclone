@@ -29,7 +29,15 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 
 ## Widths to check
 
-1920, 1440, 1100, 1000, 800, 600, 390. Live's breakpoints: UNVERIFIED.
+1920, 1440, 1100, 1000, 800, 600, 390. The live admin can't be framed (X-Frame-Options) and the window wouldn't
+resize, so breakpoints were read from live's own CSS (2026-11-28):
+- Frame: desktop at min-width 48em (768px). Below it live uses a mobile frame (sidebar hidden, main full width,
+  bottom nav bar 48+8px). ASSUMED: our mobile bar's contents (Home, Orders, Products, Search) and main corners.
+- Sidebar width stays 220 (`--nav-expanded-inline-size`) at every desktop width.
+- Home is a container (`home-next-content`, the scroller's content box). Card grid max-width 936; at <=900px it is 2
+  columns (cards span 1, the orphan card is half width and centred); at <=768px the heading gets 16px side
+  padding; at <=630px 1 column with 32px side padding. ASSUMED: 32px side padding in the 2-column tier.
+- Card art keeps live's 286px composition centred when cards are wider than 300.
 
 ## Sample store
 

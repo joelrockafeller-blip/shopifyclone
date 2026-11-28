@@ -6,7 +6,7 @@ const titles = { home: 'Home', products: 'Products' };
 function showPage(page) {
   if (!pages[page]) page = 'home';
   for (const [name, el] of Object.entries(pages)) el.hidden = name !== page;
-  document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  document.querySelectorAll('.nav-item, .mobile-bar a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
   document.title = `My Store · ${titles[page]} · Shopify`;
   document.getElementById('main').scrollTop = 0;
 }
@@ -23,6 +23,7 @@ const globalSearch = document.getElementById('globalSearch');
 const openSearch = () => { modal.classList.add('open'); setTimeout(() => globalSearch.focus(), 0); };
 const closeSearch = () => modal.classList.remove('open');
 document.getElementById('searchTrigger').addEventListener('click', openSearch);
+document.getElementById('mobileSearch').addEventListener('click', e => { e.preventDefault(); openSearch(); });
 modal.addEventListener('click', e => { if (e.target === modal) closeSearch(); });
 globalSearch.addEventListener('keydown', e => {
   if (e.key === 'Enter' && /product|nimbus/i.test(e.target.value)) { closeSearch(); location.hash = 'products'; }

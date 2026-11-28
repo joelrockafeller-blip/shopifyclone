@@ -6,7 +6,7 @@
   <title>My Store · Home · Shopify</title>
   <!-- Live's own font stylesheet (ShopifyInter variable), linked from Shopify's CDN, not downloaded. -->
   <link rel="stylesheet" href="https://shopify-assets.shopifycdn.com/static/fonts/shopifyinter/v0/styles.css" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <script src="icons.js?v=3"></script>
 </head>
 <body>
@@ -145,10 +145,17 @@
     </section>
   </main>
 
+  <nav class="mobile-bar" aria-label="Mobile">
+    <a href="#home" data-page="home" data-icon="home" aria-label="Home"></a>
+    <a href="#orders" data-page="orders" data-icon="order" aria-label="Orders"></a>
+    <a href="#products" data-page="products" data-icon="product" aria-label="Products"></a>
+    <a href="#" id="mobileSearch" data-icon="search" aria-label="Search"></a>
+  </nav>
+
   <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search">
     <div class="search-box"><input id="globalSearch" placeholder="Search" /><div class="results">Try "Nimbus Arc Lamp" or "Products".</div></div>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
