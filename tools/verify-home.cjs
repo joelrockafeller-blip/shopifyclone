@@ -19,7 +19,7 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   near(await box('#searchTrigger'), [0, 54, 220, 36], 0.5, 'search pill');
   near(await box('#searchTrigger .s-label'), [46, 62, 42.5, 20], 1, 'Search label');
   near(await box('#searchTrigger kbd'), [162, 62, 34, 20], 1.5, 'Ctrl K');
-  const items = await page.$$eval('#mainNav .nav-item', as => as.map(a => { const r = a.getBoundingClientRect(); const t = a.querySelector('.n-text').getBoundingClientRect(); return [a.textContent.trim(), r.x, r.y, r.width, r.height, t.x, Math.round(t.width * 10) / 10]; }));
+  const items = await page.$$eval('#mainNav .nav-item', as => as.filter(a => a.offsetParent).map(a => { const r = a.getBoundingClientRect(); const t = a.querySelector('.n-text').getBoundingClientRect(); return [a.textContent.trim(), r.x, r.y, r.width, r.height, t.x, Math.round(t.width * 10) / 10]; }));
   const live = { Home: [100, 36.2], Orders: [130, 41.4], Products: [160, 54.3], Customers: [190, 66.1], Growth: [220, 44.3], Discounts: [250, 60.3], Content: [280, 48.1], Markets: [310, 49.3], Finance: [340, 48.1], Analytics: [370, 56.5], 'Online Store': [438, 74.7], Agentic: [468, 46.5] };
   assert.deepEqual(items.map(i => i[0]), Object.keys(live));
   for (const [name, x, y, w, h, tx, tw] of items) {

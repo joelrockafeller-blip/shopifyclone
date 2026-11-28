@@ -6,8 +6,8 @@
   <title>My Store · Home · Shopify</title>
   <!-- Live's own font stylesheet (ShopifyInter variable), linked from Shopify's CDN, not downloaded. -->
   <link rel="stylesheet" href="https://shopify-assets.shopifycdn.com/static/fonts/shopifyinter/v0/styles.css" />
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <script src="icons.js?v=3"></script>
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <script src="icons.js?v=4"></script>
 </head>
 <body>
   <nav class="nav" id="nav" aria-label="Main">
@@ -135,15 +135,58 @@
       </div>
     </section>
 
-    <section class="page" id="productsView" hidden>
-      <div class="page-head"><h1>Products</h1><a class="btn-dark" href="#products" id="addProduct">Add product</a></div>
-      <div class="panel">
-        <div class="panel-tools"><input id="productFilter" placeholder="Search products" /></div>
-        <div class="p-row head"><span></span><span>Product</span><span>Status</span><span>Inventory</span><span>Price</span></div>
-        <div class="p-row" id="nimbusRow"><img class="p-thumb" src="assets/nimbus-arc-lamp.png" alt="Nimbus Arc Lamp" /><span class="p-name">Nimbus Arc Lamp</span><span><span class="pill">Active</span></span><span>25 in stock</span><span>$89.00</span></div>
+    <section class="list-page" id="productsView" hidden>
+      <div class="lp-head">
+        <div class="lp-title"><span class="lp-ico" data-icon="product"></span><h1>Products</h1></div>
+        <div class="lp-actions">
+          <button class="btn-white b13"><span class="lead" data-icon="view"></span>View as</button>
+          <button class="btn-white b13">Import</button>
+          <button class="btn-white b13">Export</button>
+          <button class="btn-white b13 more">More actions<span data-icon="chevron-down"></span></button>
+          <a class="btn-primary" href="#products" id="addProduct">Add product</a>
+        </div>
+      </div>
+      <div class="metrics">
+        <button class="range"><span class="range-in"><svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.81v-.834a2.5 2.5 0 0 0-2.5-2.5m2.5 3.334v3.19a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-3.19m10 0h-10m0 0v-.834a2.5 2.5 0 0 1 2.5-2.5m0 0v-.476m0 .476h5m0 0v-.476"/></svg>30 days</span></button>
+        <div class="metric"><span class="m-head">Average sell-through rate</span><span class="m-val">&mdash;</span></div>
+        <div class="metric"><span class="m-head">Products by days of inventory remaining</span><span class="m-val m-none">No data</span></div>
+        <div class="metric"><span class="m-head">ABC product analysis</span><span class="m-val">$0.00 <span class="m-grade">C</span></span><span class="m-bar"></span></div>
+      </div>
+      <div class="filter-card">
+        <button class="view-select">All<span data-icon="select"></span></button>
+        <label class="filter-search"><span data-icon="search"></span><input id="productFilter" placeholder="Search and filter" /></label>
+        <button class="cols-btn" aria-label="Edit columns" data-icon="layout-columns-3"></button>
+      </div>
+      <div class="tbl" role="table">
+        <div class="tr th" role="row">
+          <span class="c-check"><span class="cb"></span></span><span class="c-img"></span>
+          <span class="c-prod">Product</span><span>Status</span><span>Inventory</span><span>Category</span><span class="right">Channels</span><span>Product type</span><span>Vendor</span><span class="c-act"></span>
+        </div>
+        <div class="tr" role="row" id="nimbusRow">
+          <span class="c-check"><span class="cb"></span></span>
+          <span class="c-img"><img class="thumb" src="assets/nimbus-arc-lamp.png" alt="" /></span>
+          <span class="c-prod p-name">Nimbus Arc Lamp</span>
+          <span><span class="badge-success">Active</span></span>
+          <span class="critical">0 in stock</span>
+          <span>Desk Lamps</span>
+          <span class="right channels">3<span data-icon="caret-down"></span></span>
+          <span></span>
+          <span>My Store</span>
+          <span class="c-act"><button class="eye" aria-label="Preview" data-icon="view"></button></span>
+        </div>
       </div>
     </section>
   </main>
+
+  <div class="sk-float" id="skFloat" hidden>
+    <span class="sk-char"></span>
+    <input aria-label="Work with Sidekick" placeholder="Work with Sidekick" />
+    <button type="button" class="sk-btn" aria-label="Add files and more"><span class="wrap" data-icon="plus"></span></button>
+    <button type="button" class="sk-btn" aria-label="Dictate"><span class="wrap" data-icon="microphone"></span></button>
+    <button type="button" class="sk-btn" aria-label="Voice"><span class="wrap" data-icon="sidekick-voice"></span></button>
+    <span class="sk-divider short"></span>
+    <button type="button" class="sk-btn" aria-label="Open Sidekick"><span class="wrap" data-icon="layout-sidebar-right"></span></button>
+  </div>
 
   <nav class="mobile-bar" aria-label="Mobile">
     <a href="#home" data-page="home" data-icon="home" aria-label="Home"></a>
@@ -156,6 +199,6 @@
     <div class="search-box"><input id="globalSearch" placeholder="Search" /><div class="results">Try "Nimbus Arc Lamp" or "Products".</div></div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

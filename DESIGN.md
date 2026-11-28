@@ -9,7 +9,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 |---|---|
 | Shell (sidebar, top bar) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Home (onboarding cards, Sidekick box) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
-| Products list | Draft from ChatGPT, not measured |
+| Products list | Built from live at 1920x945 (2026-11-28); narrow widths ASSUMED (table just shrinks) |
 | Global search (Ctrl K) | Draft from ChatGPT, not measured |
 | Orders, Customers, Discounts, Content, Markets, Finance, Analytics, Online Store, Settings | Not built |
 
@@ -96,3 +96,33 @@ look-alike). Assume and mark `ASSUMED:`. Check sizes and fonts against live, tes
   bottom-left (616, 700.2). Hidden dismiss button 24x24 top-right of the media shows on hover.
 - Card art is rebuilt from live's positions (theme cards, payment badges, domain bar, shipping box). Card copy is
   our own wording.
+
+## Sub-navigation (live)
+
+- When a section is open, its sub-pages appear as 30px rows right under it (no icon, label at x46, `#a6a6a6`,
+  weight 450) and everything below moves down. Lists read from live's links: Orders (Drafts, Shipping labels,
+  Abandoned checkouts), Products (Collections, Inventory, Purchase orders, Transfers, Gift cards), Customers
+  (Segments, Companies), Growth (Attribution, Autopilot, Campaigns), Content (Metaobjects, Files, Menus, Blog
+  posts), Markets (Catalogs, Rollouts), Finance (Credit, Payouts, Bill Pay), Analytics (Reports, Live View).
+- ASSUMED: an active sub-page row uses the hover fill and white text.
+
+## Products (live, 1920x945)
+
+- No status bar: the "Ready to sell" bar is Home only. Page padding 12 top, 16 left; content 1660 wide.
+- Header at y16, 28 tall: product icon 20x20 at x236, "Products" 13px/500 letter-spacing -0.26px at x264.
+  Right: white pill buttons View as (eye icon), Import, Export, More actions (chevron), then the dark
+  "Add product" (radial highlight + inset shadows). All 28 tall, 12px/500 letter-spacing -0.12px, gap 6,
+  ending at x1896.
+- Metrics strip y57, 68 tall: "30 days" range button 128 wide with a `#f2f2f2` right border (calendar icon,
+  12px text); three metrics 450 wide from x384: heading 13px/600 with a 2px dotted `#ddd` underline at y71.2,
+  value 13px/600 at y95 ("No data" and the "C" grade are 400). ABC metric has a 50.5x2 `#13acf0` bar at y113.
+- Filter card y141, 1660x36, radius 12 (card shadow): "All" view select, search icon and "Search and filter",
+  columns button (`#606060`) at the right.
+- Table: header y189, 31 tall, `#f7f7f7`, radius 10 at the ends, 12px/500 `#4a4a4a`. Columns 36 (checkbox),
+  48 (image), 383 (Product), six of 191.5 (Status, Inventory, Category, Channels right-aligned, Product type,
+  Vendor), 44 (actions). Cells padding 6. Rows 48 tall; thumbnail 36x36 radius 10 with a 1px 8% ring; name
+  13px/500; success badge `#b3f782` text `#214b03` 12px/500, radius 8, padding 1 6; critical text `#ce1f18`.
+  Eye button shows on row hover. Sort arrows are hidden until hover (header keeps their space).
+- Sample row copied from the dev store: Nimbus Arc Lamp, Active, 0 in stock, Desk Lamps, 3 channels, My Store.
+- Floating Sidekick (all pages but Home): 376x50 at (882, 879), radius 28, 1px 8% border, shadow
+  `0 10px 24px rgba(0,0,0,.08)`; placeholder "Work with Sidekick" `#757575`; +, mic, voice, divider, panel button.

@@ -7,7 +7,7 @@ const { launch, openAdmin } = require('./browser.cjs');
   const browser = await launch();
   const { page, errors } = await openAdmin(browser);
 
-  const labels = await page.$$eval('#mainNav .nav-item', bs => bs.map(b => b.textContent.trim()));
+  const labels = await page.$$eval('#mainNav .nav-item', bs => bs.filter(b => b.offsetParent).map(b => b.textContent.trim()));
   assert.deepEqual(labels, ['Home', 'Orders', 'Products', 'Customers', 'Growth', 'Discounts', 'Content', 'Markets',
     'Finance', 'Analytics', 'Online Store', 'Agentic']);
   assert.equal(await page.isVisible('#homeView'), true, 'Home shows first');
