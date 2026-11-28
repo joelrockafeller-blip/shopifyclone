@@ -302,3 +302,20 @@ my-store.myshopify.com, shopify.com/my-store/account. Users and Customer privacy
 - Online Store > Preferences returns live's 404 page in this store, so ours does too. Any unknown address shows
   the same 404 (live: "There's no page at this address", our copy of the wording is live's UI message).
 - Bill Pay: the Install button does nothing (never installs anything).
+
+## Working admin (ours; ASSUMED flows)
+
+The clone now works, not just looks right. Data lives in `store.js` (localStorage key `shopify-clone-store-v1`,
+starting from the dev store's one product) and is kept in this browser across reloads.
+- Products: the list is built from the data. Add product (#product/new) and the product page are editable
+  (title, description, price, on-hand stock, status, type, vendor, category for new products); any edit shows a
+  dark "Unsaved product" save bar with Discard / Save; a blank title is refused. Delete product (bottom of the
+  page) asks to confirm. Search, the products filter, Inventory and the product pager follow the data.
+- Draft orders (#draft/new, "Create order"): product, quantity, discount code and customer email with live totals;
+  Save draft, or Mark as paid to create order #1001, #1002, ... Paying lowers stock, adds the customer and counts
+  a discount use. Orders list and order page (Mark as fulfilled). Customers list and customer page.
+- Discounts (#discount/new): code + percentage off the entire order; list with status and uses; delete.
+- Analytics' headline numbers (gross sales, orders, fulfilled) and sales breakdown follow the orders.
+- Settings > General has "Reset sample data" (ours, not on live) to go back to the starting store.
+- ASSUMED, not checked against live (editing the real store was avoided): the save bar, toast, forms, order page
+  and confirm dialog look. They reuse measured parts (cards, fields, pills, badges, buttons).

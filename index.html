@@ -6,8 +6,8 @@
   <title>My Store · Home · Shopify</title>
   <!-- Live's own font stylesheet (ShopifyInter variable), linked from Shopify's CDN, not downloaded. -->
   <link rel="stylesheet" href="https://shopify-assets.shopifycdn.com/static/fonts/shopifyinter/v0/styles.css" />
-  <link rel="stylesheet" href="styles.css?v=30" />
-  <script src="icons.js?v=14"></script>
+  <link rel="stylesheet" href="styles.css?v=32" />
+  <script src="icons.js?v=15"></script>
 </head>
 <body>
   <nav class="nav" id="nav" aria-label="Main">
@@ -143,7 +143,7 @@
           <button class="btn-white b13">Import</button>
           <button class="btn-white b13">Export</button>
           <button class="btn-white b13 more">More actions<span data-icon="chevron-down"></span></button>
-          <a class="btn-primary" href="#products" id="addProduct">Add product</a>
+          <a class="btn-primary" href="#product/new" id="addProduct">Add product</a>
         </div>
       </div>
       <div class="metrics">
@@ -161,18 +161,6 @@
         <div class="tr th" role="row">
           <span class="c-check"><span class="cb"></span></span><span class="c-img"></span>
           <span class="c-prod">Product</span><span>Status</span><span>Inventory</span><span>Category</span><span class="right">Channels</span><span>Product type</span><span>Vendor</span><span class="c-act"></span>
-        </div>
-        <div class="tr" role="row" id="nimbusRow">
-          <span class="c-check"><span class="cb"></span></span>
-          <span class="c-img"><img class="thumb" src="assets/nimbus-arc-lamp.png" alt="" /></span>
-          <span class="c-prod p-name"><a href="#product" class="p-link">Nimbus Arc Lamp</a></span>
-          <span><span class="badge-success">Active</span></span>
-          <span class="critical">0 in stock</span>
-          <span>Desk Lamps</span>
-          <span class="right channels">3<span data-icon="caret-down"></span></span>
-          <span></span>
-          <span>My Store</span>
-          <span class="c-act"><button class="eye" aria-label="Preview" data-icon="view"></button></span>
         </div>
       </div>
     </section>
@@ -217,9 +205,11 @@
     </div>
   </div>
 
-  <script src="pages.js?v=8"></script>
-  <script src="product.js?v=2"></script>
-  <script src="settings.js?v=3"></script>
-  <script src="app.js?v=13"></script>
+  <script src="store.js?v=1"></script>
+  <script src="pages.js?v=10"></script>
+  <script src="product.js?v=3"></script>
+  <script src="settings.js?v=4"></script>
+  <script src="actions.js?v=2"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

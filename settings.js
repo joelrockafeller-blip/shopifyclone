@@ -37,6 +37,7 @@
         <p class="st-gap">Unit system</p><button class="pd-select"><span>Imperial system</span>${ic('select')}</button>
         <p class="st-gap">Default weight unit</p><button class="pd-select"><span>Pound (lb)</span>${ic('select')}</button>
         <p class="st-gap">Time zone</p><button class="pd-select"><span>(GMT-05:00) Eastern Time (US &amp; Canada)</span>${ic('select')}</button></div>
+      <div class="sc st-card st-form"><p><b>Sample data</b></p><p class="muted sm">Products, orders, discounts and customers you add are kept in this browser. Reset to the starting store.</p><button class="btn-critical st-gap" id="resetStore">Reset sample data</button></div>
     </div>`;
 
   // Other settings pages: look-alikes built from live's section and card structure (2026-11-28; DESIGN.md

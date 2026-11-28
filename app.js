@@ -46,8 +46,25 @@ function showPage(page) {
     document.getElementById('main').scrollTop = 0;
     return;
   }
-  const isProduct = page === 'product';
-  const link = document.querySelector(`.nav-item[data-page="${isProduct ? 'products' : page}"]`);
+  if (page === 'product') page = 'product/nimbus-arc-lamp';
+  const [base, param] = page.split('/');
+  if (param !== undefined && window.DETAIL && DETAIL[base]) {
+    const d = DETAIL[base](param);
+    if (d) {
+      for (const [name, el] of Object.entries(pages)) el.hidden = name !== 'section';
+      pages.section.innerHTML = d.html;
+      pages.section.querySelectorAll('[data-icon]').forEach(el => { if (!el.children.length) el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
+      pages.section.querySelectorAll('.pd-native').forEach(sl => { const v = sl.closest('.pd-select').querySelector('.pd-sel-val'); if (v && !v.textContent) v.textContent = sl.selectedOptions[0] ? sl.selectedOptions[0].textContent : ''; });
+      setNav(d.parent);
+      document.getElementById('skFloat').hidden = false;
+      document.querySelector('.topbar').hidden = true;
+      document.title = `My Store · ${d.title} · Shopify`;
+      document.getElementById('main').scrollTop = 0;
+      return;
+    }
+    page = '__missing__';
+  }
+  const link = document.querySelector(`.nav-item[data-page="${page}"]`);
   if (!link && page && page !== 'home') {
     for (const [name, el] of Object.entries(pages)) el.hidden = name !== 'section';
     pages.section.innerHTML = NOT_FOUND();
@@ -62,27 +79,28 @@ function showPage(page) {
   const view = pages[page] ? page : 'section';
   for (const [name, el] of Object.entries(pages)) el.hidden = name !== view;
   if (view === 'section') {
-    const title = isProduct ? 'Products · Nimbus Arc Lamp' : link.querySelector('.n-text').textContent;
+    const title = link.querySelector('.n-text').textContent;
     titles[page] = title;
-    pages.section.innerHTML = isProduct ? renderProduct() : renderSection(page, title);
+    pages.section.innerHTML = renderSection(page, title);
     pages.section.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild || el.firstChild.nodeType === 3 && !el.children.length) el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
   }
-  document.querySelectorAll('.nav-item, .m-capsule a').forEach(a => a.classList.toggle('active', a.dataset.page === (isProduct ? 'products' : page)));
-  const parent = isProduct ? 'products' : Object.keys(SUBNAV).find(k => k === page || SUBNAV[k].map(slug).includes(page));
-  document.querySelectorAll('.sub-li').forEach(li => { li.hidden = li.dataset.parent !== parent; });
-  if (parent && parent !== page) document.querySelector(`#mainNav [data-page="${parent}"]`).classList.add('active');
+  setNav(page);
   document.getElementById('skFloat').hidden = page === 'home';
   document.querySelector('.topbar').hidden = page !== 'home'; // live shows the status bar on Home only
   document.title = `My Store · ${titles[page]} · Shopify`;
   document.getElementById('main').scrollTop = 0;
 }
+// Highlights a sidebar item (and its section when it is a sub-page) and opens that section's sub-pages.
+function setNav(page) {
+  document.querySelectorAll('.nav-item, .m-capsule a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  const parent = Object.keys(SUBNAV).find(k => k === page || SUBNAV[k].map(slug).includes(page));
+  document.querySelectorAll('.sub-li').forEach(li => { li.hidden = li.dataset.parent !== parent; });
+  if (parent && parent !== page) document.querySelector(`#mainNav [data-page="${parent}"]`).classList.add('active');
+}
 window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+renderProductRows();
 showPage(location.hash.slice(1) || 'home');
 
-document.getElementById('productFilter').addEventListener('input', e => {
-  const q = e.target.value.trim().toLowerCase();
-  document.getElementById('nimbusRow').style.display = 'nimbus arc lamp desk lamps my store'.includes(q) ? '' : 'none';
-});
 
 const modal = document.getElementById('searchModal');
 const globalSearch = document.getElementById('globalSearch');
@@ -90,7 +108,9 @@ const results = document.getElementById('searchResults');
 const hint = results.innerHTML;
 // Everything the search can find: sidebar pages and the store's product (ASSUMED result layout).
 const searchIndex = () => [...document.querySelectorAll('.nav-item[data-page]')].map(a => ({ label: a.querySelector('.n-text').textContent, page: a.dataset.page, kind: 'Page' }))
-  .concat([{ label: 'Nimbus Arc Lamp', page: 'products', kind: 'Product' }]);
+  .concat(Store.get().products.map(p => ({ label: p.title, page: 'product/' + p.id, kind: 'Product' })))
+  .concat(Store.get().orders.map(o => ({ label: 'Order ' + o.id, page: 'order/' + encodeURIComponent(o.id), kind: 'Order' })))
+  .concat(Store.get().customers.map(c => ({ label: c.name, page: 'customer/' + c.id, kind: 'Customer' })));
 let sel = 0;
 function renderResults() {
   const q = globalSearch.value.trim().toLowerCase();

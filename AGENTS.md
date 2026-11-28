@@ -55,11 +55,15 @@ The live admin needs a signed-in store, so references come from several places (
 ## Where things are
 
 - `index.html` (shell, Home, Products), `styles.css`, `icons.js` (live's icon paths), `app.js` (routing, search),
-  `pages.js` (section pages), `product.js` (product page).
+  `pages.js` (section pages), `product.js` (product page), `store.js` (saved data), `actions.js` (forms,
+  save bar, toasts, list pages built from the data).
 - `assets/`: images. `DESIGN.md`: the record of everything measured.
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-28 Claude: the admin works: store.js keeps products, drafts, orders, discounts and customers in the
+  browser; actions.js has the forms, save bar and toasts. New verify-working test (9 tests passing).
 
 - 2026-11-28 Claude (sleep mode, run 3): the last 12 sub-pages as look-alikes with live's art, live's 404 for
   unknown addresses and Preferences. Every sidebar and settings link now has a page. 8 tests passing.
