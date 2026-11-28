@@ -44,9 +44,17 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   const cx = await page.$$eval('#sectionView .lt .th > span', es => es.slice(2).map(e => { const g = document.createRange(); g.selectNodeContents(e); return Math.round(g.getBoundingClientRect().x); }));
   near(cx, [326, 1048, 1110, 1780], 2, 'collection columns');
 
-  for (const p of ['growth', 'metaobjects', 'finance', 'analytics', 'online-store', 'agentic', 'settings', 'drafts', 'collections', 'reports']) {
+  // Unknown addresses get live's 404 (art 240px at 716,260).
+  await page.evaluate(() => { location.hash = 'no-such-page'; });
+  await page.waitForSelector('#sectionView .nf');
+  near(await box('#sectionView .nf img'), [716, 260, 240, 240], 3, '404 art');
+  assert.equal(await page.title(), 'Page not found · Shopify');
+
+  for (const p of ['attribution', 'autopilot', 'campaigns', 'catalogs', 'rollouts', 'credit', 'payouts', 'bill-pay', 'live-view', 'pages', 'preferences', 'knowledge-base',
+    'growth', 'metaobjects', 'finance', 'analytics', 'online-store', 'agentic', 'settings', 'drafts', 'collections', 'reports']) {
     await go(p);
     assert.ok(await page.isVisible('#sectionView'), p + ' renders');
+    assert.ok(!(await page.$('#sectionView .nf')) || p === 'preferences', p + ' is not a 404');
   }
   assert.deepEqual(errors, []);
   await browser.close();

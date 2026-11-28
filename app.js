@@ -10,6 +10,7 @@ const SUBNAV = {
   finance: ['Credit', 'Payouts', 'Bill Pay'],
   analytics: ['Reports', 'Live View'],
   'online-store': ['Pages', 'Preferences'],
+  agentic: ['Knowledge base'],
 };
 const slug = t => t.toLowerCase().replace(/ /g, '-');
 for (const [parent, subs] of Object.entries(SUBNAV)) {
@@ -47,6 +48,16 @@ function showPage(page) {
   }
   const isProduct = page === 'product';
   const link = document.querySelector(`.nav-item[data-page="${isProduct ? 'products' : page}"]`);
+  if (!link && page && page !== 'home') {
+    for (const [name, el] of Object.entries(pages)) el.hidden = name !== 'section';
+    pages.section.innerHTML = NOT_FOUND();
+    document.querySelectorAll('.nav-item, .m-capsule a').forEach(a => a.classList.remove('active'));
+    document.querySelectorAll('.sub-li').forEach(li => { li.hidden = true; });
+    document.querySelector('.topbar').hidden = true;
+    document.getElementById('skFloat').hidden = false;
+    document.title = 'Page not found · Shopify';
+    return;
+  }
   if (!link) page = 'home';
   const view = pages[page] ? page : 'section';
   for (const [name, el] of Object.entries(pages)) el.hidden = name !== view;

@@ -20,7 +20,9 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Shipping labels, Abandoned checkouts, Segments, Menus, Files | Built from live at 1920x945 (2026-11-28) |
 | Online Store (themes) | Look-alike: live renders it in an embedded app frame that can't be measured |
 | Other 18 settings pages | Look-alike from live's section/card structure (deep pages) |
-| Remaining sub-pages (Attribution, Autopilot, Campaigns, Catalogs, Rollouts, Credit, Payouts, Bill Pay, Reports, Live View, Pages, Preferences), Agentic | Plain titled page (ASSUMED; not studied) |
+| Attribution, Autopilot, Campaigns, Catalogs, Rollouts, Credit, Payouts, Bill Pay, Reports, Live View, Pages, Agentic | Look-alike from live screenshots (deep pages), live's art where readable |
+| Unknown addresses + Online Store > Preferences | Live's 404 page (art 240px at 716, 260) |
+| Agentic > Knowledge base | Plain titled page (ASSUMED; not studied) |
 
 ## Starting point
 
@@ -285,3 +287,18 @@ my-store.myshopify.com, shopify.com/my-store/account. Users and Customer privacy
   0.925 with a 48px corner and a 0.7 dark scrim. Tapping the scrim or a link closes it.
 - ASSUMED: capsule items (Home, Orders, Products, Menu), FAB/capsule shadow, main bottom corners 24px, page
   actions collapsing to the primary button, 12px page side padding.
+
+## Last sub-pages (look-alike, live screenshots 2026-11-28)
+
+- Real addresses (from live's sidebar): Attribution /growth/attribution, Autopilot /growth/autopilot, Campaigns
+  /growth/campaigns, Catalogs /catalogs, Rollouts /rollouts, Credit /credit, Payouts /payments/payouts, Bill Pay
+  /finance/billpay (opens an "Install app" permission page), Reports /analytics/reports, Live View
+  /analytics/live, Pages /pages, Agentic /apps/agentic (sub-page Knowledge base).
+- Live art used: `empty-state-catalog-35a29b528192.svg`, `vesna-home-a-d0f8a6bf362d.webp` (Rollouts),
+  `credit-card-animation-front/back` SVGs (Credit), `error-404-816fa4ed252d.svg`. ASSUMED drawings: Campaigns
+  folder art, Payouts cards, Live View globe (live's is a WebGL hex globe), Rollouts timeline bars.
+- Credit's card art on live prints the account holder's name; ours shows no name.
+- Reports list: the 22 default Shopify reports seen on live (Acquisition / Behavior), Created by Shopify.
+- Online Store > Preferences returns live's 404 page in this store, so ours does too. Any unknown address shows
+  the same 404 (live: "There's no page at this address", our copy of the wording is live's UI message).
+- Bill Pay: the Install button does nothing (never installs anything).

@@ -186,6 +186,78 @@ Object.assign(PAGES, {
       [`${CB}<span class="c-img"><img class="thumb sm" src="assets/nimbus-arc-lamp.png" alt="" /></span><span class="p-name">nimbus-arc-lamp<span class="ext">.png</span></span><span></span><span>Nov 17 at 10:40 am</span><span class="right p6">1.66 MB</span><span>1 product${I('caret-down')}</span><span></span>`], 44)}`,
 });
 
+// Last sub-pages (live screenshots 2026-11-28; DESIGN.md "Last sub-pages"). Look-alike tier except the art,
+// which is live's own file where one could be read.
+const REPORTS = [['Sessions by location', 'Acquisition'], ['Sessions by referrer', 'Acquisition'], ['Sessions by social referrer', 'Acquisition'], ['Sessions over time', 'Acquisition'], ['Visitors over time', 'Acquisition'], ['Visitors right now', 'Acquisition'],
+  ['Bounce rate over time', 'Behavior'], ['Checkout conversion rate over time', 'Behavior'], ['Conversion rate breakdown', 'Behavior'], ['Conversion rate over time', 'Behavior'], ['Customer behavior', 'Behavior'], ['Product recommendation conversions over time', 'Behavior'],
+  ['Product recommendations with low engagement', 'Behavior'], ['Search conversions over time', 'Behavior'], ['Searches by search query', 'Behavior'], ['Searches with no clicks', 'Behavior'], ['Searches with no results', 'Behavior'], ['Sessions by device type', 'Behavior'],
+  ['Sessions by landing page', 'Behavior'], ['Shop Campaign ROAS', 'Behavior'], ['Storefront agent assisted sessions', 'Behavior'], ['Storefront agent conversations and feedback', 'Behavior']];
+const kpi = (a, b) => `<div class="sc an-kpi"><h3>${a}</h3><p>${b}</p><span class="spark"></span></div>`;
+Object.assign(PAGES, {
+  attribution: () => `${head('gauge', 'Attribution <button class="btn-white b13 ac-filter">Performance<span data-icon="select"></span></button>')}
+    <div class="an-pills"><button class="btn-tint g pill">${I('calendar16')}Last 30 days${I('chevron-down')}</button><button class="btn-tint g pill">${I('calendar16')}Sep 28 – Oct 28, 2026${I('chevron-down')}</button>
+      <span class="grow"></span><button class="btn-tint g pill">Last non-direct click${I('select')}</button><button class="btn-tint g pill">Marketing traffic${I('select')}</button></div>
+    <div class="an-kpis">${kpi('Total sales', '$0.00') + kpi('Orders', '0') + kpi('Average order value', '—') + kpi('Sessions', '0')}</div>
+    <div class="sc an-wide"><div class="an-wide-h"><h3>Top performing marketing channels</h3><a href="#">View all</a></div><p class="nodata">No data for this date range</p></div>
+    <div class="sc an-wide"><div class="an-wide-h"><h3>Top performing marketing campaigns</h3><a href="#">View all</a></div><p class="nodata">No data for this date range</p></div>`,
+  autopilot: () => `${head('gauge', 'Campaign Autopilot')}
+    <div class="ap"><div class="ap-warn">${I('info')}<div><b>Complete your store setup to use Autopilot</b><p>Autopilot can't run campaigns yet. Finish the setup steps first, including removing your store password. <u>Set up with Sidekick</u></p></div></div>
+      <div class="ap-grid"><div><h2>Autopilot is analyzing your store's <b>catalog, pricing, profit margins,</b> and <b>sales</b> history to find performance trends and new opportunities to grow.</h2>
+        <h3>${I('clock-revert')}Activity</h3><ol class="ap-log"><li class="day">Today</li><li>Analyzing your sales in the last 30 days<span>5:59 AM</span></li><li>Analyzing your store's catalog and inventory<span>5:59 AM</span></li><li class="on">Autopilot is initializing<span>5:59 AM</span></li></ol></div>
+        <aside class="ap-side"><h3>Configuration</h3><p>${I('globe')}Regions<span class="chip">United States</span></p><p>${I('language')}Languages<span class="chip">English</span></p>
+          <p class="r"><span class="chip">+ Target return on ad spend</span></p><p class="r"><span class="chip">+ Customer acquisition cost</span></p><p>${I('lock')}Permissions<span class="chip">Manual approval${I('select')}</span></p>
+          <h3 class="mt">Connect to a channel ${I('info')}<span class="grow"></span>${I('plus')}</h3></aside></div></div>`,
+  campaigns: () => `${head('gauge', 'Campaigns')}
+    <div class="sc ac-card cp-card"><div class="ac-top"><div><h2>Centralize your campaign tracking</h2><p>Create campaigns to measure how marketing drives your goals. Record online and offline touchpoints, add activity from many channels and follow the results.</p>
+      <div class="gr-btns">${dark('Create campaign')}<button class="btn-tint g">Learn more</button></div></div><div class="cp-art"><span></span><i></i></div></div>
+      <div class="ac-foot"><h3>Generate traffic with marketing apps</h3><p>Grow your audience on social platforms, collect leads with newsletter sign-ups and add chat.</p><button class="btn-tint g">Browse marketing apps</button></div></div>`,
+  catalogs: () => `${head('markets', 'Catalogs', '<button class="btn-tint" disabled>Export</button><button class="btn-tint" disabled>Import</button>' + dark('Create catalog'))}
+    <div class="empty-card" style="--pt:20px;--pb:28px"><img src="${CDN}empty-state-catalog-35a29b528192.svg" alt="" width="226" height="226" />
+      <h2>Personalize buying with catalogs</h2><p>Offer custom products and prices to different customers with catalogs.</p>${dark('Create catalog').replace('btn-primary', 'btn-primary b600')}</div>
+    <p class="learn plain">Learn more about <u>catalogs</u></p>`,
+  rollouts: () => `${head('rollout', 'Rollouts')}
+    <div class="ro"><div class="ro-copy"><h2>Schedule and test changes<br />to your online store</h2><p>Plan changes to themes, discounts, catalogs and checkout for launches, limited-time events or A/B tests. <b>Learn more</b></p>
+      ${dark(`${'<span data-icon="plus"></span>'}Create rollout`)}<ul><li>${I('calendar16')}Schedule updates to go live on your store</li><li>${I('clock-revert')}Run limited-time events that switch back on their own</li><li>${I('chart-vertical')}Try changes on a test audience to see what works</li></ul></div>
+      <div class="ro-art"><img src="${CDN}vesna-home-a-d0f8a6bf362d.webp" alt="" /><div class="ro-bars"><span class="a">Launch</span><span class="b">Event</span><span class="c">Treatment</span><span class="d">Control</span></div></div></div>`,
+  credit: () => `<div class="cr"><h1 class="fin-title">Shopify Credit</h1>
+    <div class="sc cr-card"><div><h2>Up to 3% cashback and two convenient ways to pay</h2><p>Pay your full statement balance each month at no cost, or spread it over up to 10 months for a fee. Earn cashback on eligible spending.¹</p>
+      <div class="cr-wait"><p>Join the waitlist to hear when your business can apply. See the <u>eligibility requirements</u>.</p>${dark('Join waitlist')}</div></div>
+      <div class="cr-cards"><img src="${CDN}credit-card-animation-back-f8aef7b6d56c.svg" alt="" width="157" height="240" /><img src="${CDN}credit-card-animation-front-dccf3405769c.svg" alt="" width="154" height="240" /></div></div>
+    <p class="cr-legal">¹ Shopify Credit is a pay-in-full card by default. Terms, fees and eligibility apply; see the program terms for details.</p></div>`,
+  payouts: () => `${head('bank', 'Payouts')}
+    <div class="sc po-card"><div><h2>Stay on top of your payouts</h2><p>Once you start making sales, your payouts and transaction details will show here.</p>
+      <p class="po-k">${I('sparkle')}Keep learning</p><div class="po-chips"><button class="pd-pill">How payouts work</button><button class="pd-pill">Understand fees and refunds</button><button class="pd-pill">Make your first sale</button><button class="pd-pill">Get paid faster</button><button class="pd-pill">Set payout schedule</button></div></div>
+      <div class="po-art"><i class="c1"></i><i class="c2"></i><i class="c3"></i><span></span></div></div>`,
+  'bill-pay': () => `<div class="bp"><h1 class="fin-title">Install app</h1><div class="sc bp-card"><div class="bp-app"><span class="bp-ico">${I('receipt-dollar')}</span><div><b>Bill Pay</b><p>Melio</p></div></div>
+    <p class="bp-need">This app needs access to:</p><div class="bp-perm">${[['View staff and contributor data', 'Store owner, staff members'], ['View and edit store data', 'Staff accounts']].map(([a, b]) => `<div><div><b>${a}</b><p>${b}</p></div>${I('chevron-down')}</div>`).join('')}</div>
+    <p class="bp-why">Why do apps need data access? Check the developer's <u>privacy policy</u>.</p></div>
+    <div class="bp-actions"><button class="btn-tint g">Cancel</button>${dark('Install')}</div></div>`,
+  reports: () => `${head('chart-vertical', 'Reports', dark('New exploration'))}
+    <div class="filter-card lt-filter"><label class="filter-search so">${I('search')}<input placeholder="Search reports" /></label><button class="cols-btn" data-icon="sort"></button></div>
+    ${rowsTable('580fr 196fr 196fr 196fr 40px', '<span class="pl12">Name</span><span>Category</span><span>Last viewed ' + I('arrow-down') + '</span><span>Created by</span><span></span>',
+      REPORTS.map(([n, c]) => `<span class="pl12 rp-name">${n}</span><span>${c}</span><span></span><span>Shopify</span><span>${I('bookmark')}</span>`), 30)}`,
+  'live-view': () => `${head('chart-vertical', 'Live View <span class="lv-now"><i></i>Just now</span>', '<label class="lv-search">' + I('search') + '<input placeholder="Search location" /></label>')}
+    <div class="lv"><div class="lv-left"><div class="lv-k">${kpi('Visitors right now', '0') + kpi('Total sales', '$0') + kpi('Sessions', '0') + kpi('Orders', '0')}</div>
+      <div class="sc lv-card"><h3>Customer behavior</h3><div class="lv-cb"><p>Active carts<b>0</b></p><p>Checking out<b>0</b></p><p>Purchased<b>0</b></p></div></div>
+      <div class="sc lv-card"><h3>Sessions by location</h3><p class="nodata">No data for this date range</p></div><div class="sc lv-card"><h3>New vs returning customers</h3><p class="nodata">No data for this date range</p></div></div>
+      <div class="lv-globe"><div class="globe"></div><div class="legend"><span><i class="o"></i>Orders</span><span><i></i>Visitors right now</span></div></div></div>`,
+  pages: () => `${head('product', 'Pages', dark('Add page'))}
+    <div class="pg-warn">${I('info')}<b>Store access is restricted</b> Only visitors with the password can see your online store.<button class="btn-tint">Manage access</button></div>
+    <div class="filter-card lt-filter pg-filter"><button class="view-select">All<span data-icon="select"></span></button><label class="filter-search">${I('search')}<input placeholder="Search and filter" /></label><button class="cols-btn" data-icon="layout-columns-3"></button></div>
+    ${rowsTable('36px 330fr 300fr 430fr 300fr', `${CB}<span>Title</span><span>Visibility</span><span>Content</span><span class="right p6">Updated ${I('arrow-down')}</span>`,
+      [['Your Privacy Choices', 'As described in our Privacy Policy, we collect…'], ['Contact', '']].map(([t, c]) => `${CB}<span class="p-name">${t}</span><span><span class="badge-success">Visible</span></span><span class="muted">${c}</span><span class="right p6">Nov 16 at 6:44 pm</span>`), 30)}`,
+  agentic: () => `${head('product', 'Agentic', '<button class="btn-white b13 icon-only" aria-label="More">•••</button>')}
+    <div class="ag"><div><h2>Your store isn't eligible for Shopify Catalog yet, but AI agents may still show your products</h2>
+      <h3>Get ready for Agentic Storefronts</h3><div class="sc ag-steps"><div class="done">${I('check')}<div><b>Make sure catalog access is enabled</b><p>Let AI agents find your products</p></div></div><div>${I('clock-revert')}<div><b>Update policies</b><p>Update your policies so AI agents can read them</p></div><button class="btn-tint g">Review</button></div></div>
+      <p class="ag-terms">By selling on these sales channels, you agree to the Agentic Storefronts <u>Supplemental Terms</u>.</p></div>
+      <aside class="ag-side"><h3>Channels ${I('adjust')}</h3>${['ChatGPT', 'Meta AI and Muse', 'Microsoft Copilot', 'Shop', 'Other channels'].map(c => `<p>${I('channels')}${c}</p>`).join('')}
+        <h3 class="mt">Sources</h3><p>Knowledge Base<span>2 of 2 published</span></p><p>Shopify Catalog<span class="warn">Ineligible</span></p></aside></div>`,
+  // Live's own 404 (unknown admin addresses, and Online Store > Preferences in this store).
+  preferences: () => NOT_FOUND(),
+});
+const NOT_FOUND = () => `<div class="nf"><img src="${CDN}error-404-816fa4ed252d.svg" alt="" width="240" height="240" /><div><h1>There's no page at this address</h1><p>Check the URL and try again, or use the search bar to find what you need.</p></div></div>`;
+window.NOT_FOUND = NOT_FOUND;
+
 window.renderSection = (page, title, iconName) => {
   const body = LISTS[page] ? LISTS[page]() : PAGES[page] ? PAGES[page]() : `${head(iconName || SIMPLE_ICONS[page] || 'home', title)}
     <div class="empty-card" style="--pt:40px;--pb:64px"><h2>${title}</h2><p>Nothing to show here yet.</p></div>`;
