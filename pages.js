@@ -158,6 +158,34 @@ for (const [key, [iconName, title, cta, art, size, pt, h, p, learn]] of Object.e
     <a class="learn" href="#">${learn}</a>`;
 }
 
+// More sub-pages read from live (2026-11-28; DESIGN.md "More sub-pages").
+const searchOnly = ph => `<div class="filter-card lt-filter"><label class="filter-search so">${I('search')}<input placeholder="${ph}" /></label><button class="cols-btn" aria-label="Sort" data-icon="sort"></button></div>`;
+const rowsTable = (cols, headHtml, rows, h) => `<div class="tbl lt"><div class="tr th" style="grid-template-columns:${cols}">${headHtml}</div>${rows.map(r => `<div class="tr" style="grid-template-columns:${cols};height:${h}px">${r}</div>`).join('')}</div>`;
+Object.assign(PAGES, {
+  'shipping-labels': () => `${head('package', 'Shipping labels')}
+    <div class="sc sl-card"><div class="sl-copy"><h2>Everything you need to ship, included in your plan</h2>
+      <ul>${[['discount', 'Discounted shipping labels from major carriers'], ['channels', 'Orders from every sales channel in one place'], ['order-batches', 'Pick, pack and ship many orders at once'], ['barcode', 'Scan items to check them before they ship'], ['shield-check-mark', 'Insurance included with every label']].map(([i, t]) => `<li>${I(i)}${t}</li>`).join('')}</ul>
+      <button class="btn-tint g">Calculate rates</button></div>
+      <img src="${CDN}empty-state-shipping-box-us-b98420e14399.png" alt="" width="392" height="402" /></div>
+    <a class="learn" href="#">Learn more about buying shipping labels</a>`,
+  'abandoned-checkouts': () => `${head('cart-abandoned', 'Abandoned checkouts <button class="btn-white b13 ac-filter">Incomplete<span data-icon="chevron-down"></span></button>')}
+    <div class="sc ac-card"><div class="ac-top"><div><h2>Abandoned checkouts will show here</h2><p>See when customers add items to their cart but don't check out. You can also email customers a link back to their cart.</p></div>
+      <img src="${CDN}abandoned-checkouts-empty-230c58195d01.svg" alt="" width="125" height="116" /></div>
+      <div class="ac-foot"><h3>Recover sales with your abandoned checkout email</h3><p>An automated email is already set up for you. Review it and adjust the design, wording or recipients.</p><button class="btn-tint g">Review email</button></div></div>
+    <a class="learn" href="#">Learn more about abandoned checkouts</a>`,
+  segments: () => `${head('person-segment', 'Segments', dark('Create segment'))}${searchOnly('Search and filter')}
+    ${rowsTable('36px 395fr 395fr 395fr 395fr 44px', `${CB}<span>Name</span><span class="right p6">% of customers</span><span>Last activity ${I('arrow-down')}</span><span>Created by</span><span></span>`,
+      ['Customers who have purchased at least once', 'Email subscribers', 'Abandoned checkouts in the last 30 days', 'Customers who have purchased more than once', "Customers who haven't purchased"].map(n => `${CB}<span class="p-name">${n}</span><span class="right p6">0%</span><span>Created on Nov 16, 2026</span><span class="seg-by"><img src="${CDN}shopify-logo-6949ae594c2c.svg" alt="" width="20" height="20" />Shopify</span><span><button class="eye vis" aria-label="Actions" data-icon="menu-horizontal"></button></span>`), 38)}`,
+  menus: () => `${head('content', 'Menus', white('URL redirects') + dark('Create menu'))}${searchOnly('Search and filter')}
+    ${rowsTable('830fr 830fr', `<span class="pl12">Menu ${I('arrow-down')}</span><span>Menu items</span>`,
+      [['Main menu', 'Home, Catalog, Contact'], ['Footer menu', 'Search, Your Privacy Choices'], ['Customer account main menu', 'Orders, Profile']].map(([a, b]) => `<span class="p-name pl12">${a}</span><span>${b}</span>`), 33)}`,
+  files: () => `<div class="lp-head"><div class="lp-title"><span class="lp-ico" data-icon="file"></span><h1>Files</h1></div>
+    <div class="lp-actions"><button class="btn-white b13 icon-only" aria-label="More">•••</button><button class="btn-white b13"><span class="lead" data-icon="folder-add"></span>New folder</button><a class="btn-primary" href="#files"><span data-icon="plus"></span>Files</a></div></div>
+    <div class="filter-card files-filter"><button class="view-select">All<span data-icon="select"></span></button><label class="filter-search">${I('search')}<input placeholder="Search and filter" /></label><button class="cols-btn" data-icon="layout-columns-3"></button></div>
+    ${rowsTable('36px 44px 339fr 272fr 272fr 272fr 272fr 72px', `${CB}<span></span><span>File name</span><span>Alt text</span><span>Date added ${I('arrow-down')}</span><span class="right p6">Size</span><span>References</span><span></span>`,
+      [`${CB}<span class="c-img"><img class="thumb sm" src="assets/nimbus-arc-lamp.png" alt="" /></span><span class="p-name">nimbus-arc-lamp<span class="ext">.png</span></span><span></span><span>Nov 17 at 10:40 am</span><span class="right p6">1.66 MB</span><span>1 product${I('caret-down')}</span><span></span>`], 44)}`,
+});
+
 window.renderSection = (page, title, iconName) => {
   const body = LISTS[page] ? LISTS[page]() : PAGES[page] ? PAGES[page]() : `${head(iconName || SIMPLE_ICONS[page] || 'home', title)}
     <div class="empty-card" style="--pt:40px;--pb:64px"><h2>${title}</h2><p>Nothing to show here yet.</p></div>`;

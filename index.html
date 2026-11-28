@@ -6,8 +6,8 @@
   <title>My Store · Home · Shopify</title>
   <!-- Live's own font stylesheet (ShopifyInter variable), linked from Shopify's CDN, not downloaded. -->
   <link rel="stylesheet" href="https://shopify-assets.shopifycdn.com/static/fonts/shopifyinter/v0/styles.css" />
-  <link rel="stylesheet" href="styles.css?v=21" />
-  <script src="icons.js?v=10"></script>
+  <link rel="stylesheet" href="styles.css?v=23" />
+  <script src="icons.js?v=11"></script>
 </head>
 <body>
   <nav class="nav" id="nav" aria-label="Main">
@@ -179,6 +179,12 @@
     <section class="list-page" id="sectionView" hidden></section>
   </main>
 
+  <div class="fl-panel" id="filesPanel" hidden>
+    <a href="#metaobjects"><span data-icon="chevron-left"></span>Back</a>
+    <a class="on" href="#files"><span data-icon="chevron-down"></span><span data-icon="file"></span>Files</a>
+    <a class="sub" href="#files"><span data-icon="folder-add"></span>New folder</a>
+  </div>
+
   <div class="sk-float" id="skFloat" hidden>
     <span class="sk-char"></span>
     <input aria-label="Work with Sidekick" placeholder="Work with Sidekick" />
@@ -205,9 +211,9 @@
     </div>
   </div>
 
-  <script src="pages.js?v=6"></script>
+  <script src="pages.js?v=7"></script>
   <script src="product.js?v=2"></script>
   <script src="settings.js?v=1"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

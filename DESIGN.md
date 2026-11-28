@@ -17,6 +17,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Settings > General (+ settings menu, condensed rail) | Built from live at 1920x945 (2026-11-28) |
 | Products > Collections, Inventory | Built from live at 1920x945 (2026-11-28) |
 | Drafts, Gift cards, Transfers, Purchase orders, Companies, Blog posts | Empty-state cards with live's art (art y109 checked on Drafts; others ASSUMED same card) |
+| Shipping labels, Abandoned checkouts, Segments, Menus, Files | Built from live at 1920x945 (2026-11-28) |
 | Online Store (themes) | Look-alike: live renders it in an embedded app frame that can't be measured |
 | Other settings pages, sub-pages, Agentic | Plain titled page (ASSUMED; not studied) |
 
@@ -244,4 +245,22 @@ Drafts (`empty-state-orders-e08317223bd1.svg`), Gift cards (`empty-state-gift-ca
 tall on live because of an extra physical-cards note: ASSUMED omitted), Transfers (`empty-state-transfers-...`),
 Purchase orders (live puts a filter card above the empty state: ASSUMED omitted), Companies (148px art; live has a
 banner above: ASSUMED omitted), Blog posts. Our own copy. Shipping labels, Abandoned checkouts, Segments, Files
-and Menus have other layouts on live and are still plain titled pages.
+and Menus are built separately (see "More sub-pages").
+
+## More sub-pages (live, 1920x945)
+
+- Shipping labels: card (599, 89) 934x471.4 centred, padding 32; headline 22px/500 letter-spacing -2% line 28
+  (first line 287.6 wide, at y191.7); five 20px bullet rows from y264.7 (icon x631, text x659, 28 apart);
+  "Calculate rates" tint button (631, 430.7); live's box art 392x402 at (1110, 121). Our own bullet wording.
+- Abandoned checkouts: header adds an "Incomplete" white filter button; card (236, 73) 1660x361.9; heading 22px
+  at (554, 149.9); art 125x116 at (1429, 129); `#f7f7f7` footer y300.9 134 tall with "Review email" (554, 382.9).
+- Segments: Create segment; search-only filter card with a sort button; columns 36 / 395 x4 / 44: Name,
+  % of customers (right), Last activity (sort arrow), Created by (Shopify logo 20px + "Shopify"); rows 38 tall;
+  five default segments.
+- Menus: URL redirects + Create menu; two 830 columns, no checkbox, rows 33: Main menu, Footer menu, Customer
+  account main menu.
+- Files: like Settings, the sidebar condenses to the rail and a folder panel opens (Back, Files, New folder);
+  main x300; filter y57; columns 36 / 44 / 339 / 272 x4 / 72. Our sample file is nimbus-arc-lamp.png (live's
+  file name is the store's upload id).
+- Icons from live: package, order-batches, barcode, shield-check-mark. ASSUMED: cart-abandoned, person-segment,
+  menu-horizontal, arrow-down, file, folder-add.

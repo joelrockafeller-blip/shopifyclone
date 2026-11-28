@@ -28,7 +28,9 @@ function showPage(page) {
   page = ALIASES[page] || page;
   if (page === 'settings') page = 'settings-general';
   const isSettings = page.startsWith('settings-');
-  document.body.classList.toggle('settings-mode', isSettings);
+  // Files (like Settings) condenses the sidebar to the icon rail and opens its own folder panel (live).
+  document.body.classList.toggle('settings-mode', isSettings || page === 'files');
+  document.getElementById('filesPanel').hidden = page !== 'files';
   document.getElementById('settingsPanel').hidden = !isSettings;
   if (isSettings) {
     const st = renderSettings(page);

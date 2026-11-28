@@ -689,3 +689,36 @@ body.settings-mode .sk-float { left: calc(300px + (100vw - 300px) / 2 - 188px); 
 .lt .th > span.num:last-child { padding-right: 52px; }
 .tr .right.p6, .tr.th .right.p6 { padding-right: 6px; }
 .tr .right.p30, .tr.th .right.p30 { padding-right: 30px; }
+
+/* ---------- More sub-pages (live 1920x945) ---------- */
+.sl-card { width: 934px; height: 471.4px; margin: 45px auto 0; position: relative; padding: 32px 31px 32px 32px; display: flex; align-items: center; justify-content: space-between; }
+.sl-copy h2 { margin: 0 0 17px; width: 300px; font-size: 22px; font-weight: 500; line-height: 28px; letter-spacing: -0.44px; }
+.sl-copy ul { list-style: none; margin: 0 0 34px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sl-copy li { display: flex; align-items: center; gap: 8px; height: 20px; }
+.sl-card + .learn { margin-top: 36px; }
+.ac-filter { margin-left: 8px; height: 28px; padding-right: 6px; }
+.ac-filter > span { width: 20px; height: 20px; display: grid; place-items: center; }
+.ac-card { margin-top: 29px; overflow: hidden; height: 361.9px; }
+.ac-top { display: flex; justify-content: space-between; height: 227.9px; padding: 56px 342px 0 318px; }
+.ac-top h2 { margin: 18px 0 0; font-size: 22px; font-weight: 500; line-height: 28px; letter-spacing: -0.44px; }
+.ac-top p { margin: 9px 0 0; width: 510px; }
+.ac-foot { height: 134px; padding: 24px 318px 0; background: #f7f7f7; }
+.ac-foot h3 { margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; }
+.ac-foot p { margin: 7px 0 9px; }
+.ac-card + .learn { margin-top: 20px; }
+.filter-search.so { margin-left: 4px; }
+.pl12 { padding-left: 12px !important; }
+.tr .ic { width: 16px; height: 16px; margin-left: 4px; }
+.seg-by { gap: 8px; }
+.eye.vis { opacity: 1; }
+.ext { color: #606060; }
+.thumb.sm { width: 32px; height: 32px; border-radius: 8px; }
+.files-filter { margin-top: 13px !important; }
+.btn-primary > span { width: 16px; height: 16px; display: grid; place-items: center; margin: 0 2px 0 -4px; }
+.fl-panel { position: fixed; left: 61px; top: 0; bottom: 0; width: 239px; color: var(--nav-text); z-index: 5; padding-top: 8px; }
+.fl-panel[hidden] { display: none; }
+.fl-panel a { display: flex; align-items: center; gap: 6px; height: 28px; padding-left: 14px; border-radius: 10px; margin: 0 8px 4px 0; }
+.fl-panel a.on { background: rgba(255, 255, 255, .11); color: #fff; font-weight: 500; }
+.fl-panel a.sub { padding-left: 38px; color: var(--nav-text); }
+body.settings-mode .sub-li { display: none; }
+.sl-card img { align-self: flex-start; }
