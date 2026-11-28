@@ -18,7 +18,25 @@ const flatChart = (labels, w = 1300, h = 200) => {
   </svg>`;
 };
 
+const THEMES = [['Horizon', '#2f3a40', '#d9d4cc'], ['Tinker', '#3b2f26', '#efe9e1'], ['Dwell', '#7a6455', '#f3eee7'], ['Savor', '#c4161c', '#f6f2ee'], ['Atelier', '#5b4636', '#faf8f5']];
 const PAGES = {
+  // Online Store: live draws this inside an embedded app frame that can't be measured; look-alike from screenshots.
+  'online-store': () => `<div class="lp-head"><div class="lp-title"><img class="os-appicon" src="https://cdn.shopify.com/s/files/applications/650f1a14fa979ec5c74d063e968411d4_512x512.png?v=1688746271" alt="" width="18" height="18" /><h1>Online Store</h1></div>
+    <div class="lp-actions"><button class="btn-white b13"><span class="lead" data-icon="lock"></span>Private<span data-icon="chevron-down"></span></button>${white('Preview store')}<button class="btn-white b13 icon-only" aria-label="More">•••</button></div></div>
+    <div class="os">
+      <div class="os-theme"><div class="os-bar">Welcome to our store</div>
+        <div class="os-nav"><b>My Store</b><span class="on">Home</span><span>Catalog</span><span>Contact</span><span class="os-nav-ic">${I('search')}${I('person')}${I('cart')}</span></div>
+        <div class="os-hero"><div class="os-sun"></div><div class="os-hills"></div><p>Browse our latest products</p><span class="os-shop">Shop all</span></div>
+        <div class="os-foot"><div><h2>my-store.myshopify.com</h2><p>Horizon · Added: Nov 16 at 6:44 pm</p></div>
+          <button class="os-launch">${I('store')}Add business details to launch store${I('chevron-right')}</button>
+          <span class="os-edit"><button class="btn-white b13">Edit theme</button><button class="os-dots" aria-label="More">•••</button></span></div></div>
+      <div class="sc os-roll"><div><h3>Schedule changes to your online store</h3><p>Plan theme changes for launches, limited-time events or A/B tests, and release them together with discounts, catalogs and checkout updates. <b>Learn more</b></p><button class="btn-tint g">Try Rollouts</button></div><div class="os-roll-art"><span class="os-clock">00 : 00</span></div></div>
+      <div class="os-disc"><h2>Discover themes</h2><span><button class="btn-tint g">Visit Theme Store</button><button class="btn-tint g">Import<span data-icon="chevron-down"></span></button><button class="btn-tint g"><span data-icon="plus"></span>New</button></span></div>
+      <div class="os-grid">${THEMES.map(([n, a, b]) => `<div class="os-card"><div class="os-thumb" style="--a:${a};--b:${b}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="os-meta"><div><b>${n}</b><span>by Shopify</span></div><button class="btn-tint g">Add</button></div></div>`).join('')}
+        <div class="os-card"><div class="sc os-more"><h3>Explore more themes</h3><p>Browse professionally designed free and paid themes</p><button class="btn-tint g">Visit Theme Store</button></div></div></div>
+      <p class="os-learn">Learn more about <u>themes</u></p>
+    </div>`,
+
   orders: () => `${head('order', 'Orders')}
     <div class="empty-card" style="--pt:36px;--pb:80px">
       <img src="${CDN}empty-state-orders-2a761ed3313c.svg" alt="" width="226" height="226" />

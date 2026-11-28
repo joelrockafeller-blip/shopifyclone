@@ -9,6 +9,7 @@ const SUBNAV = {
   markets: ['Catalogs', 'Rollouts'],
   finance: ['Credit', 'Payouts', 'Bill Pay'],
   analytics: ['Reports', 'Live View'],
+  'online-store': ['Pages', 'Preferences'],
 };
 const slug = t => t.toLowerCase().replace(/ /g, '-');
 for (const [parent, subs] of Object.entries(SUBNAV)) {

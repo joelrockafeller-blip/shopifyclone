@@ -15,7 +15,8 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
 | Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
 | Settings > General (+ settings menu, condensed rail) | Built from live at 1920x945 (2026-11-28) |
-| Other settings pages, sub-pages, Online Store, Agentic | Plain titled page (ASSUMED; not studied) |
+| Online Store (themes) | Look-alike: live renders it in an embedded app frame that can't be measured |
+| Other settings pages, sub-pages, Agentic | Plain titled page (ASSUMED; not studied) |
 
 ## Starting point
 
@@ -214,3 +215,14 @@ drawn. Confirm font size and weight by matching rendered text widths (e.g. the s
   Unit system / weight / time zone below are ASSUMED.
 - Settings icons (store, plan, receipt-dollar, person-lock, payment, cart, delivery, tax, location, apps,
   channels, domain, cursor, notification, metafields, language, lock, contract) copied from live.
+
+## Online Store (look-alike)
+
+- Live's /themes content is an embedded app (cross-origin iframe), so nothing inside could be measured; only the
+  title bar (app icon 18x18 at x236, "Online Store" 13px/500 at x262, Private / Preview store / more buttons) is
+  live's. From screenshots: current-theme card ~966x551 centred, with a storefront preview, store domain, theme
+  name and date, "Add business details to launch store" pill and Edit theme; Rollouts card ~145 tall; Discover
+  themes grid (3 columns, 312px thumbnails, name + "by Shopify" + Add) and an "Explore more themes" card.
+- ASSUMED: the storefront preview art and theme thumbnails are drawn shapes (live's are images inside the frame).
+  The real store domain is replaced by my-store.myshopify.com. Sub-pages: Pages, Preferences.
+- Narrow widths: list tables keep a 980px minimum and scroll sideways; metrics strip clips (ASSUMED).

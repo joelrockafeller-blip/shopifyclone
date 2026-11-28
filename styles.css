@@ -631,3 +631,51 @@ body.settings-mode .sk-float { left: calc(300px + (100vw - 300px) / 2 - 188px); 
 .st-form .pd-select { height: 30px; }
 .st-form .sm { margin-top: 4px; font-size: 12px; color: #616161; }
 .st-gap { margin-top: 16px !important; }
+
+/* ---------- Online Store (look-alike; live content is an embedded frame) ---------- */
+.os-appicon { border-radius: 4px; }
+.os { width: 966px; margin: 20px auto 0; position: relative; left: -6px; padding-bottom: 120px; }
+.os-theme { position: relative; height: 551px; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: rgba(0, 0, 0, .13) 0 0 0 1px; }
+.os-bar { height: 36px; display: grid; place-items: center; font-size: 11px; font-weight: 500; border-bottom: 1px solid #eee; }
+.os-nav { display: flex; align-items: center; gap: 18px; height: 54px; padding: 0 34px; font-size: 12px; color: #555; }
+.os-nav b { color: #111; font-size: 14px; }
+.os-nav .on { color: #111; }
+.os-nav-ic { margin-left: auto; display: flex; gap: 12px; color: #111; }
+.os-hero { position: relative; height: 461px; background: linear-gradient(#cdbdb3 0%, #d9a88f 38%, #7c8b86 52%, #4f7a77 100%); overflow: hidden; }
+.os-sun { position: absolute; left: 400px; top: 14px; width: 54px; height: 54px; border-radius: 50%; background: #d8d4cf; box-shadow: 0 0 0 10px rgba(255, 255, 255, .15); }
+.os-hills { position: absolute; left: 0; right: 0; top: 120px; height: 110px; background: radial-gradient(120px 70px at 15% 100%, #2f6b51 98%, transparent), radial-gradient(160px 90px at 85% 100%, #2f6b51 98%, transparent), linear-gradient(transparent 60%, #2f6b51 60%); opacity: .9; }
+.os-hero p { position: absolute; left: 0; right: 0; top: 230px; margin: 0; text-align: center; color: rgba(255, 255, 255, .8); font-size: 40px; font-weight: 700; letter-spacing: -0.5px; }
+.os-shop { position: absolute; left: 50%; top: 293px; transform: translateX(-50%); padding: 10px 18px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 8px; color: rgba(255, 255, 255, .8); font-size: 12px; }
+.os-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; display: flex; align-items: flex-end; gap: 40px; padding: 0 24px 28px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
+.os-foot h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 28px; }
+.os-foot p { margin: 4px 0 0; font-size: 13px; }
+.os-launch { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 9999px; background: rgba(255, 255, 255, .25); color: #fff; font-size: 13px; font-weight: 500; backdrop-filter: blur(8px); }
+.os-edit { margin-left: auto; display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.os-dots { color: #fff; letter-spacing: 1px; font-size: 10px; width: 28px; height: 28px; }
+.os-roll { display: flex; justify-content: space-between; margin-top: 39px; padding: 8px 8px 8px 20px; height: 145px; border-radius: 20px; }
+.os-roll > div:first-child { padding-top: 22px; max-width: 560px; }
+.os-roll h3 { margin: 0; font-size: 13px; font-weight: 500; }
+.os-roll p { margin: 6px 0 14px; color: #303030; }
+.os-roll-art { width: 340px; border-radius: 14px; background: linear-gradient(135deg, #f2f2f2, #e9eef3); display: grid; place-items: center; }
+.os-clock { padding: 8px 14px; border-radius: 10px; background: #2a2a2a; color: #fff; font-weight: 600; font-size: 18px; letter-spacing: 2px; }
+.os-disc { display: flex; align-items: center; justify-content: space-between; margin: 30px 0 12px; }
+.os-disc h2 { margin: 0; font-size: 15px; font-weight: 500; }
+.os-disc > span { display: flex; gap: 8px; }
+.os-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 16px; }
+.os-thumb { height: 312px; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 120px 1fr 1fr; gap: 6px; padding: 0 0 8px; background: var(--b); box-shadow: rgba(0, 0, 0, .1) 0 0 0 1px; }
+.os-thumb i:first-child { grid-column: 1 / -1; background: var(--a); }
+.os-thumb i:not(:first-child) { margin: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--a) 25%, var(--b)); }
+.os-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 12px; }
+.os-meta b { display: block; font-weight: 500; }
+.os-meta span { color: #4a4a4a; }
+.os-more { height: 312px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 20px; }
+.os-more h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.os-more p { margin: 6px 0 14px; }
+.os-learn { text-align: center; margin-top: 40px; }
+.os-edit .btn-white { color: #101010; }
+
+/* Narrow widths (ASSUMED, as Polaris tables do): the table keeps readable columns and scrolls sideways; the
+   metrics strip clips like live's scrolling strip. */
+.tbl { overflow-x: auto; }
+.tr { min-width: 980px; }
+.metrics { overflow: hidden; }
