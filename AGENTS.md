@@ -62,9 +62,11 @@ The live admin needs a signed-in store, so references come from several places (
 ## Status board (newest first; keep each line short)
 
 - 2026-11-28 Claude (sleep mode): measured live and rebuilt shell, Home, Products, product page, Orders,
-  Discounts, Customers, Markets, search overlay; look-alike Growth, Metaobjects, Finance, Analytics. Files:
-  index.html, styles.css, icons.js, app.js, pages.js, product.js. 6 verify tests. Next: Settings, Online Store,
-  Orders > Drafts, narrower widths of list pages.
+  Discounts, Customers, Markets, search overlay, Settings > General (condensed rail), Collections, Inventory,
+  six empty-state sub-pages; look-alike Growth, Metaobjects, Finance, Analytics, Online Store. Files: index.html,
+  styles.css, icons.js, app.js, pages.js, product.js, settings.js. 6 verify tests, all passing.
+  Next: Shipping labels / Abandoned checkouts / Segments / Files / Menus layouts, other Settings pages, live's
+  mobile frame (only read from CSS so far).
 
 - 2026-11-28 Claude: project set up from ChatGPT's first draft (sidebar, Home, Products, search). Nothing measured
   against live yet. Next: user signs in to a free dev store, then measure Home and the sidebar at every width.
