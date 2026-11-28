@@ -61,6 +61,11 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-28 Claude (sleep mode, run 2): Shipping labels, Abandoned checkouts, Segments, Menus, Files (condensed
+  rail + folder panel) from live; the other 18 Settings pages as look-alikes; phone frame rebuilt from live's
+  mobile CSS (floating FABs + nav capsule + drawer). 8 tests passing. Left: Growth/Finance/Analytics sub-pages,
+  Agentic, and viewing the phone frame on a real phone-width window.
+
 - 2026-11-28 Claude (sleep mode): measured live and rebuilt shell, Home, Products, product page, Orders,
   Discounts, Customers, Markets, search overlay, Settings > General (condensed rail), Collections, Inventory,
   six empty-state sub-pages; look-alike Growth, Metaobjects, Finance, Analytics, Online Store. Files: index.html,

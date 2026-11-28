@@ -40,8 +40,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 
 1920, 1440, 1100, 1000, 800, 600, 390. The live admin can't be framed (X-Frame-Options) and the window wouldn't
 resize, so breakpoints were read from live's own CSS (2026-11-28):
-- Frame: desktop at min-width 48em (768px). Below it live uses a mobile frame (sidebar hidden, main full width,
-  bottom nav bar 48+8px). ASSUMED: our mobile bar's contents (Home, Orders, Products, Search) and main corners.
+- Frame: desktop at min-width 48em (768px). Below it live uses a mobile frame: see "Phone frame".
 - Sidebar width stays 220 (`--nav-expanded-inline-size`) at every desktop width.
 - Home is a container (`home-next-content`, the scroller's content box). Card grid max-width 936; at <=900px it is 2
   columns (cards span 1, the orphan card is half width and centred); at <=768px the heading gets 16px side
@@ -274,3 +273,15 @@ privacy and Policies follow live's order of sections and cards (all 784 wide in 
 15px/500, nav rows with chevrons, tables with a `#f7f7f7` header). Much of live's text sits inside web
 components, so rows use our own short descriptions. Placeholders: bill number 100001, owner@example.com,
 my-store.myshopify.com, shopify.com/my-store/account. Users and Customer privacy didn't load on live: ASSUMED.
+
+## Phone frame (< 768px, read from live's CSS 2026-11-28; the window could not be resized to view it)
+
+- Sidebar hidden. Main fills the window down to the nav-bar reserve: 56px (`--p-space-1200` + `--p-space-200`
+  + safe area).
+- Floating controls 12px from the bottom: Search FAB (56px circle, white) at left 12, Sidekick FAB at right 12, and
+  between them a white nav capsule `min(15.5rem, 100% - (56 + 20) * 2)` wide (238 at 390px), items 44 tall,
+  icons in 80% secondary grey, selected item `color-mix(icon 6.25%, white)`.
+- Menu opens the sidebar as a drawer `min(22.5rem, 88vi)` wide; the page moves right by that + 4px, scales to
+  0.925 with a 48px corner and a 0.7 dark scrim. Tapping the scrim or a link closes it.
+- ASSUMED: capsule items (Home, Orders, Products, Menu), FAB/capsule shadow, main bottom corners 24px, page
+  actions collapsing to the primary button, 12px page side padding.

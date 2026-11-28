@@ -6,8 +6,8 @@
   <title>My Store · Home · Shopify</title>
   <!-- Live's own font stylesheet (ShopifyInter variable), linked from Shopify's CDN, not downloaded. -->
   <link rel="stylesheet" href="https://shopify-assets.shopifycdn.com/static/fonts/shopifyinter/v0/styles.css" />
-  <link rel="stylesheet" href="styles.css?v=25" />
-  <script src="icons.js?v=12"></script>
+  <link rel="stylesheet" href="styles.css?v=27" />
+  <script src="icons.js?v=13"></script>
 </head>
 <body>
   <nav class="nav" id="nav" aria-label="Main">
@@ -195,12 +195,18 @@
     <button type="button" class="sk-btn" aria-label="Open Sidekick"><span class="wrap" data-icon="layout-sidebar-right"></span></button>
   </div>
 
-  <nav class="mobile-bar" aria-label="Mobile">
-    <a href="#home" data-page="home" data-icon="home" aria-label="Home"></a>
-    <a href="#orders" data-page="orders" data-icon="order" aria-label="Orders"></a>
-    <a href="#products" data-page="products" data-icon="product" aria-label="Products"></a>
-    <a href="#" id="mobileSearch" data-icon="search" aria-label="Search"></a>
-  </nav>
+  <!-- Phone (< 768px): live's floating controls (search FAB, nav capsule, Sidekick FAB). -->
+  <div class="m-ctrls" aria-label="Mobile">
+    <button class="m-fab mfab-search" id="mobileSearch" aria-label="Search" data-icon="search"></button>
+    <nav class="m-capsule">
+      <a href="#home" data-page="home" data-icon="home" aria-label="Home"></a>
+      <a href="#orders" data-page="orders" data-icon="order" aria-label="Orders"></a>
+      <a href="#products" data-page="products" data-icon="product" aria-label="Products"></a>
+      <button id="mobileMenu" aria-label="Menu" data-icon="menu"></button>
+    </nav>
+    <button class="m-fab m-sidekick" aria-label="Sidekick"></button>
+  </div>
+  <div class="m-scrim" id="mobileScrim"></div>
 
   <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search">
     <div class="search-box">
@@ -214,6 +220,6 @@
   <script src="pages.js?v=7"></script>
   <script src="product.js?v=2"></script>
   <script src="settings.js?v=3"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

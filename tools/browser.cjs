@@ -31,7 +31,7 @@ async function openAdmin(browser, width = 1920, height = 945) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(BASE);
-  await page.waitForSelector('#mainNav');
+  await page.waitForSelector('#mainNav', { state: 'attached' });
   return { page, errors };
 }
 

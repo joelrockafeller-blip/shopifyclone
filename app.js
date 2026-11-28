@@ -56,7 +56,7 @@ function showPage(page) {
     pages.section.innerHTML = isProduct ? renderProduct() : renderSection(page, title);
     pages.section.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild || el.firstChild.nodeType === 3 && !el.children.length) el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
   }
-  document.querySelectorAll('.nav-item, .mobile-bar a').forEach(a => a.classList.toggle('active', a.dataset.page === (isProduct ? 'products' : page)));
+  document.querySelectorAll('.nav-item, .m-capsule a').forEach(a => a.classList.toggle('active', a.dataset.page === (isProduct ? 'products' : page)));
   const parent = isProduct ? 'products' : Object.keys(SUBNAV).find(k => k === page || SUBNAV[k].map(slug).includes(page));
   document.querySelectorAll('.sub-li').forEach(li => { li.hidden = li.dataset.parent !== parent; });
   if (parent && parent !== page) document.querySelector(`#mainNav [data-page="${parent}"]`).classList.add('active');
@@ -112,3 +112,9 @@ document.getElementById('main').addEventListener('scroll', e => {
   const bar = document.querySelector('.pd-bar');
   if (bar) bar.classList.toggle('scrolled', e.target.scrollTop > 40);
 });
+
+// Phone: the capsule's menu button opens the sidebar as a drawer; tapping the dimmed page or a link closes it.
+document.getElementById('mobileMenu').addEventListener('click', () => document.body.classList.add('m-nav-open'));
+document.getElementById('mobileScrim').addEventListener('click', () => document.body.classList.remove('m-nav-open'));
+window.addEventListener('hashchange', () => document.body.classList.remove('m-nav-open'));
+document.querySelector('.m-sidekick').innerHTML = document.querySelector('.sidekick .sk-char svg').outerHTML.replace('id="skEyes"', 'id="skEyes3"').replace('url(#skEyes)', 'url(#skEyes3)');

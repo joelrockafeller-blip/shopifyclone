@@ -268,17 +268,45 @@ a { color: inherit; text-decoration: none; }
   .card.center { grid-column: span 1; width: 100%; justify-self: stretch; }
 }
 
-/* Below 48em (768px) live switches to its mobile frame: sidebar hidden, main full width, a bottom nav bar
-   (48 + 8px tall). ASSUMED: bar contents and main corners; live's mobile frame was not viewed. */
-.mobile-bar { display: none; }
+/* Below 48em (768px), live's mobile frame (read from its CSS, 2026-11-28): sidebar hidden; main fills the
+   window down to the 56px nav-bar reserve (48 + 8 + safe area); floating 56px controls 12px from the bottom
+   corners (Search left, Sidekick right) and a white nav capsule between them, min(248px, 100% - 152px) wide,
+   items 44 tall with a 6.25% selected fill. The menu opens the sidebar as a drawer min(360px, 88vw) wide and
+   shifts the page right by that + 4px, scaled to .925 with a .7 dim. ASSUMED: capsule items (Home, Orders,
+   Products, Menu), FAB shadow, main corner radius. */
+.m-ctrls, .m-scrim { display: none; }
 @media (max-width: 47.9975em) {
   .nav { display: none; }
-  .main { left: 0; top: 0; right: 0; bottom: 56px; border-radius: 0 0 16px 16px; }
+  .main { left: 0; top: 0; right: 0; bottom: 56px; border-radius: 0 0 24px 24px; transition: translate .3s var(--ease), scale .3s var(--ease), border-radius .3s; transform-origin: 0 100%; }
   .status-pill { left: 12px; }
-  .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; padding: 4px 12px; justify-content: space-around; align-items: center; color: var(--nav-text); }
-  .mobile-bar a { width: 48px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--nav-icon); }
-  .mobile-bar a.active { color: var(--nav-text-active); background: rgba(255, 255, 255, .11); }
+  .sk-float { display: none !important; }
+  .m-ctrls { display: block; position: fixed; left: 0; right: 0; bottom: 12px; height: 56px; z-index: 40; pointer-events: none; }
+  .m-ctrls > * { pointer-events: auto; }
+  .m-fab { position: absolute; bottom: 0; width: 56px; height: 56px; border-radius: 9999px; background: #fff; display: grid; place-items: center; color: #4a4a4a;
+    box-shadow: rgba(26, 26, 26, .07) 0 0 0 1px, rgba(26, 26, 26, .2) 0 4px 6px -2px; transition: transform .15s; }
+  .m-fab:active { transform: scale(.875); }
+  .mfab-search { left: 12px; }
+  .m-sidekick { right: 12px; }
+  .m-sidekick svg { width: 26px; height: 26px; }
+  .m-capsule { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(248px, calc(100% - 152px)); height: 56px; padding: 4px; border-radius: 9999px; background: #fff; display: flex; gap: 2px;
+    box-shadow: rgba(26, 26, 26, .07) 0 0 0 1px, rgba(26, 26, 26, .2) 0 4px 6px -2px; }
+  .m-capsule > * { flex: 1; height: 100%; border-radius: 9999px; display: grid; place-items: center; color: color-mix(in srgb, #616161 80%, #fff); }
+  .m-capsule > .active { background: color-mix(in srgb, #4a4a4a 6.25%, #fff); color: #4a4a4a; }
+  .m-capsule .i { transform: scale(1.14); }
+  body.m-nav-open .nav { display: flex; width: min(360px, 88vw); z-index: 30; }
+  body.m-nav-open .nav-item, body.m-nav-open .store-row { width: calc(100% - 22px); }
+  body.m-nav-open .nav-item::before { width: calc(100% - 4px); }
+  body.m-nav-open .search-pill::before { width: calc(100% - 28px); }
+  body.m-nav-open .collapse { left: auto; right: 8px; }
+  body.m-nav-open .search-pill { width: 100%; }
+  body.m-nav-open .main { translate: calc(min(360px, 88vw) + 4px) 0; scale: .925; border-radius: 48px; }
+  body.m-nav-open .m-scrim { display: block; position: fixed; inset: 0 0 0 calc(min(360px, 88vw) + 4px); z-index: 35; background: rgba(0, 0, 0, .7); }
+  body.m-nav-open .m-ctrls { display: none; }
+  /* ASSUMED: on phones page actions collapse to the primary button. */
+  .lp-actions > :not(:last-child), .pd-bar .lp-actions > :not(.pd-pager) { display: none; }
+  .list-page { padding-left: 12px; padding-right: 12px; }
 }
+
 
 .topbar[hidden] { display: none; }
 
