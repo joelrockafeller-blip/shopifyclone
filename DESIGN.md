@@ -16,6 +16,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
 | Settings > General (+ settings menu, condensed rail) | Built from live at 1920x945 (2026-11-28) |
 | Products > Collections, Inventory | Built from live at 1920x945 (2026-11-28) |
+| Drafts, Gift cards, Transfers, Purchase orders, Companies, Blog posts | Empty-state cards with live's art (art y109 checked on Drafts; others ASSUMED same card) |
 | Online Store (themes) | Look-alike: live renders it in an embedded app frame that can't be measured |
 | Other settings pages, sub-pages, Agentic | Plain titled page (ASSUMED; not studied) |
 
@@ -236,3 +237,11 @@ drawn. Confirm font size and weight by matching rendered text widths (e.g. the s
 - Inventory: Stock counts, Export, Import. Columns 36 / 48 / 394 / six of 197: Product, SKU, Unavailable,
   Committed, Available, On hand, Incoming (numbers right-aligned, 24px header pad, last header 52px). Row:
   Nimbus Arc Lamp, No SKU, 0 x5. ASSUMED: collection/inventory title icons.
+
+## Empty-state sub-pages (live art, 2026-11-28)
+
+Drafts (`empty-state-orders-e08317223bd1.svg`), Gift cards (`empty-state-gift-cards-3c9e695f598a.svg`, card 530
+tall on live because of an extra physical-cards note: ASSUMED omitted), Transfers (`empty-state-transfers-...`),
+Purchase orders (live puts a filter card above the empty state: ASSUMED omitted), Companies (148px art; live has a
+banner above: ASSUMED omitted), Blog posts. Our own copy. Shipping labels, Abandoned checkouts, Segments, Files
+and Menus have other layouts on live and are still plain titled pages.

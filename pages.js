@@ -140,6 +140,24 @@ const LISTS = {
     [`${CB}<span class="c-img"><img class="thumb" src="assets/nimbus-arc-lamp.png" alt="" /></span><span class="p-name">Nimbus Arc Lamp</span><span class="muted">No SKU</span>${'<span class="right numv">0</span>'.repeat(5)}`]),
 };
 
+// Empty-state sub-pages (live, 2026-11-28): art file, card top padding so the art lands at live's y, our own copy.
+const EMPTIES = {
+  drafts: ['order', 'Drafts', 'Create draft order', 'empty-state-orders-e08317223bd1.svg', 226, 36, 'Create orders and invoices by hand', 'Take orders by phone, email invoices to customers and collect payment with draft orders.', 'Learn more about creating draft orders'],
+  'gift-cards': ['gift', 'Gift cards', 'Create gift card', 'empty-state-gift-cards-3c9e695f598a.svg', 226, 36, 'Start selling gift cards', 'Sell gift card products, or create gift cards and send them straight to customers.', 'Learn more about gift cards'],
+  transfers: ['transfer', 'Transfers', 'Create transfer', 'empty-state-transfers-4dff0f6084a1.svg', 226, 36, 'Move inventory between locations', 'Move stock between your business locations and keep track of it.', 'Learn more about transfers'],
+  'purchase-orders': ['receipt-dollar', 'Purchase orders', 'Create purchase order', 'empty-state-purchase-e6201a3ffbbe.svg', 226, 36, 'Manage your purchase orders', 'Track and receive stock you order from suppliers.', 'Learn more about purchase orders'],
+  companies: ['store', 'Companies', 'Add company', 'empty-state-company-cecba1b2fb21.svg', 148, 36, 'Bring customization to your B2B business', 'Everything for B2B in one place. Add a company, then give it custom pricing, payment terms and permissions for each location.', 'Learn more about companies'],
+  'blog-posts': ['content', 'Blog posts', 'Create blog post', 'empty-state-article-list-4bc34ecbc6e7.svg', 226, 36, 'Write a blog post', 'Share news, guides and stories with your customers.', 'Learn more about blog posts'],
+};
+for (const [key, [iconName, title, cta, art, size, pt, h, p, learn]] of Object.entries(EMPTIES)) {
+  PAGES[key] = () => `${head(iconName, title, key === 'gift-cards' ? white('Export') + dark(cta) : dark(cta))}
+    <div class="empty-card" style="--pt:${pt}px;--pb:80px">
+      <img src="${CDN}${art}" alt="" width="${size}" height="${size}" />
+      <h2>${h}</h2><p>${p}</p>${dark(cta).replace('btn-primary', 'btn-primary b600')}
+    </div>
+    <a class="learn" href="#">${learn}</a>`;
+}
+
 window.renderSection = (page, title, iconName) => {
   const body = LISTS[page] ? LISTS[page]() : PAGES[page] ? PAGES[page]() : `${head(iconName || SIMPLE_ICONS[page] || 'home', title)}
     <div class="empty-card" style="--pt:40px;--pb:64px"><h2>${title}</h2><p>Nothing to show here yet.</p></div>`;
