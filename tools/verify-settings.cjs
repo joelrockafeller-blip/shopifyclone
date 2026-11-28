@@ -35,6 +35,15 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   near(await box('.st-form .pd-select'), [724, 829, 752, 30], 3, 'backup region');
   assert.ok(!(await page.content()).includes('gmail'), 'no real account details');
 
+  // Every settings page renders, and the menu's search box stays where live has it.
+  for (const slug of await page.$$eval('.st-item', as => as.map(a => a.dataset.page))) {
+    await page.evaluate(h => { location.hash = h; }, slug);
+    await page.waitForFunction(h => document.querySelector(`.st-item.active[data-page="${h}"]`), slug);
+    assert.ok(await page.isVisible('#sectionView .st-col h1'), slug + ' title');
+    const sb = await page.evaluate(() => { const r = document.querySelector('.st-search input').getBoundingClientRect(); return Math.round(r.x); });
+    assert.ok(sb >= 105 && sb <= 110, slug + ': settings search moved to x' + sb);
+  }
+
   await page.click('.st-back');
   await page.waitForSelector('#settingsPanel', { state: 'hidden' });
   near(await box('.nav'), [0, 0, 220, 945], 0.5, 'sidebar restored');

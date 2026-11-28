@@ -19,7 +19,8 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Drafts, Gift cards, Transfers, Purchase orders, Companies, Blog posts | Empty-state cards with live's art (art y109 checked on Drafts; others ASSUMED same card) |
 | Shipping labels, Abandoned checkouts, Segments, Menus, Files | Built from live at 1920x945 (2026-11-28) |
 | Online Store (themes) | Look-alike: live renders it in an embedded app frame that can't be measured |
-| Other settings pages, sub-pages, Agentic | Plain titled page (ASSUMED; not studied) |
+| Other 18 settings pages | Look-alike from live's section/card structure (deep pages) |
+| Remaining sub-pages (Attribution, Autopilot, Campaigns, Catalogs, Rollouts, Credit, Payouts, Bill Pay, Reports, Live View, Pages, Preferences), Agentic | Plain titled page (ASSUMED; not studied) |
 
 ## Starting point
 
@@ -264,3 +265,12 @@ and Menus are built separately (see "More sub-pages").
   file name is the store's upload id).
 - Icons from live: package, order-batches, barcode, shield-check-mark. ASSUMED: cart-abandoned, person-segment,
   menu-horizontal, arrow-down, file, folder-add.
+
+## Settings pages (look-alike)
+
+Plan, Billing, Users, Payments, Checkout, Customer accounts, Shipping and delivery, Taxes and duties, Locations,
+Apps, Sales channels, Domains, Customer events, Notifications, Metafields and metaobjects, Languages, Customer
+privacy and Policies follow live's order of sections and cards (all 784 wide in the General column, headings
+15px/500, nav rows with chevrons, tables with a `#f7f7f7` header). Much of live's text sits inside web
+components, so rows use our own short descriptions. Placeholders: bill number 100001, owner@example.com,
+my-store.myshopify.com, shopify.com/my-store/account. Users and Customer privacy didn't load on live: ASSUMED.
