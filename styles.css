@@ -679,3 +679,13 @@ body.settings-mode .sk-float { left: calc(300px + (100vw - 300px) / 2 - 188px); 
 .tbl { overflow-x: auto; }
 .tr { min-width: 980px; }
 .metrics { overflow: hidden; }
+
+/* Collections / Inventory tables (live: filter card y73, header y121, same table as Products) */
+.lt-filter { margin-top: 29px !important; }
+.lt .tr { min-width: 0; }
+.tr.th .right.num { padding-right: 24px; }
+.tr .right.numv { padding-right: 30px; }
+.thumb-empty { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f7f7f7; color: #8a8a8a; outline: 1px solid rgba(0, 0, 0, .08); outline-offset: -1px; }
+.lt .th > span.num:last-child { padding-right: 52px; }
+.tr .right.p6, .tr.th .right.p6 { padding-right: 6px; }
+.tr .right.p30, .tr.th .right.p30 { padding-right: 30px; }

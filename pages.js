@@ -126,8 +126,22 @@ const PAGES = {
 
 // Sub-pages and channels we have not studied get a plain page with their own title (ASSUMED look-alike).
 const SIMPLE_ICONS = { 'online-store': 'product', agentic: 'product', settings: 'settings' };
+// Products sub-pages that reuse live's table (no metrics strip; filter card y73, header row y121).
+const listTable = (cols, head, rows) => `
+  <div class="filter-card lt-filter"><button class="view-select">All<span data-icon="select"></span></button><label class="filter-search">${I('search')}<input placeholder="Search and filter" /></label><button class="cols-btn" aria-label="Edit columns" data-icon="layout-columns-3"></button></div>
+  <div class="tbl lt"><div class="tr th" style="grid-template-columns:${cols}">${head}</div>${rows.map(r => `<div class="tr" style="grid-template-columns:${cols}">${r}</div>`).join('')}</div>`;
+const CB = '<span class="c-check"><span class="cb"></span></span>';
+const LISTS = {
+  collections: () => head('collection', 'Collections', dark('Add collection')) + listTable('36px 48px 392fr 392fr 400fr 392fr',
+    `${CB}<span></span><span>Title</span><span class="right p6">Products</span><span>Conditions</span><span class="right p30">Sales channels</span>`,
+    [`${CB}<span class="c-img"><span class="thumb-empty">${I('image')}</span></span><span class="p-name">Home page</span><span class="right p6">1</span><span></span><span class="right p30">1</span>`]),
+  inventory: () => head('inventory', 'Inventory', white('Stock counts') + white('Export') + white('Import')) + listTable('36px 48px 394fr 197fr 197fr 197fr 197fr 197fr 197fr',
+    `${CB}<span></span><span>Product</span><span>SKU</span><span class="right num">Unavailable</span><span class="right num">Committed</span><span class="right num">Available</span><span class="right num">On hand</span><span class="right num">Incoming</span>`,
+    [`${CB}<span class="c-img"><img class="thumb" src="assets/nimbus-arc-lamp.png" alt="" /></span><span class="p-name">Nimbus Arc Lamp</span><span class="muted">No SKU</span>${'<span class="right numv">0</span>'.repeat(5)}`]),
+};
+
 window.renderSection = (page, title, iconName) => {
-  const body = PAGES[page] ? PAGES[page]() : `${head(iconName || SIMPLE_ICONS[page] || 'home', title)}
+  const body = LISTS[page] ? LISTS[page]() : PAGES[page] ? PAGES[page]() : `${head(iconName || SIMPLE_ICONS[page] || 'home', title)}
     <div class="empty-card" style="--pt:40px;--pb:64px"><h2>${title}</h2><p>Nothing to show here yet.</p></div>`;
   return body;
 };

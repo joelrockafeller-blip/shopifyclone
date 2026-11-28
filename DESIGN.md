@@ -15,6 +15,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
 | Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
 | Settings > General (+ settings menu, condensed rail) | Built from live at 1920x945 (2026-11-28) |
+| Products > Collections, Inventory | Built from live at 1920x945 (2026-11-28) |
 | Online Store (themes) | Look-alike: live renders it in an embedded app frame that can't be measured |
 | Other settings pages, sub-pages, Agentic | Plain titled page (ASSUMED; not studied) |
 
@@ -226,3 +227,12 @@ drawn. Confirm font size and weight by matching rendered text widths (e.g. the s
 - ASSUMED: the storefront preview art and theme thumbnails are drawn shapes (live's are images inside the frame).
   The real store domain is replaced by my-store.myshopify.com. Sub-pages: Pages, Preferences.
 - Narrow widths: list tables keep a 980px minimum and scroll sideways; metrics strip clips (ASSUMED).
+
+## Collections and Inventory (live, 1920x945)
+
+- Same header and table as Products, without the metrics strip: filter card y73, table header y121, rows 48.
+- Collections: Add collection (dark). Columns 36 / 48 / 392 / 392 / 400 / 392: Title, Products (right, 6px pad),
+  Conditions, Sales channels (right, 30px pad). Row: Home page, 1, -, 1.
+- Inventory: Stock counts, Export, Import. Columns 36 / 48 / 394 / six of 197: Product, SKU, Unavailable,
+  Committed, Available, On hand, Incoming (numbers right-aligned, 24px header pad, last header 52px). Row:
+  Nimbus Arc Lamp, No SKU, 0 x5. ASSUMED: collection/inventory title icons.

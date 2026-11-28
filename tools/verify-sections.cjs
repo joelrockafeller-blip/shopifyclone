@@ -34,6 +34,16 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   near(await box('#sectionView .m-th'), [237, 104, 1658, 36.5], 1.5, 'markets header');
   near(await box('#sectionView .badge-success'), [613.4, 153, 47.5, 20], 2, 'markets badge');
 
+  // Inventory and Collections tables (live: filter y73, header y121; header label x positions).
+  await go('inventory');
+  near(await box('#sectionView .lt-filter'), [236, 73, 1660, 36], 1, 'inventory filter');
+  near(await box('#sectionView .lt .th'), [236, 121, 1660, 31], 1, 'inventory header');
+  const ix = await page.$$eval('#sectionView .lt .th > span', es => es.slice(2).map(e => { const g = document.createRange(); g.selectNodeContents(e); return Math.round(g.getBoundingClientRect().x); }));
+  near(ix, [326, 720, 1017, 1219, 1426, 1627, 1791], 2, 'inventory columns');
+  await go('collections');
+  const cx = await page.$$eval('#sectionView .lt .th > span', es => es.slice(2).map(e => { const g = document.createRange(); g.selectNodeContents(e); return Math.round(g.getBoundingClientRect().x); }));
+  near(cx, [326, 1048, 1110, 1780], 2, 'collection columns');
+
   for (const p of ['growth', 'metaobjects', 'finance', 'analytics', 'online-store', 'agentic', 'settings', 'drafts', 'collections', 'reports']) {
     await go(p);
     assert.ok(await page.isVisible('#sectionView'), p + ' renders');
