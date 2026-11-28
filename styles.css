@@ -225,12 +225,27 @@ a { color: inherit; text-decoration: none; }
 .sk-float input::placeholder { color: #757575; }
 .sk-divider.short { height: 12px; margin: 0 8px 0 4px; }
 
-/* ---------- Search overlay (draft) ---------- */
-.search-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; z-index: 100; }
+/* ---------- Search overlay (live: 648x480, radius 24, centred in the window, scrim rgba(0,0,0,.71)) ---------- */
+.search-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .71); display: none; align-items: center; justify-content: center; z-index: 100; animation: fade .15s ease-out; }
 .search-modal.open { display: flex; }
-.search-box { width: 640px; border-radius: 16px; background: #fff; padding: 8px; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
-.search-box input { width: 100%; height: 40px; padding: 0 12px; border: 0; outline: none; font-size: 14px; }
-.search-box .results { padding: 8px 12px 6px; color: #616161; }
+@keyframes fade { from { opacity: 0; } }
+.search-box { width: 648px; height: 480px; border-radius: 24px; background: #fff; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: rgba(0, 0, 0, .06) 0 2px 3px -1px, rgba(0, 0, 0, .06) 0 4px 6px -2px, rgba(0, 0, 0, .06) 0 8px 12px -4px, rgba(0, 0, 0, .06) 0 16px 24px -6px, rgba(0, 0, 0, .06) 0 32px 48px -8px, rgba(0, 0, 0, .08) 0 0 0 1px; }
+.sb-field { height: 61px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 12px; border-bottom: 1px solid #f2f2f2; }
+.sb-field > span { width: 20px; height: 20px; display: grid; place-items: center; }
+.sb-field input { flex: 1; border: 0; outline: none; font-size: 13px; height: 20px; padding: 0; }
+.sb-field input::placeholder { color: #8a8a8a; }
+.sb-filter { width: 20px; height: 20px; display: grid; place-items: center; color: #606060; }
+.sb-chips { display: flex; gap: 8px; padding: 12px 12px 0; }
+.sb-chips button { height: 20px; padding: 0 8px; border-radius: 8px; background: rgba(0, 0, 0, .05); color: #4a4a4a; font-size: 13px; line-height: 16px; } /* 13px/400: label widths match live exactly */
+.sb-chips button:hover { background: rgba(0, 0, 0, .08); }
+.sb-body { flex: 1; overflow: auto; padding: 8px; }
+.sb-hint { height: 100%; margin: 0; display: grid; place-items: center; font-size: 15px; letter-spacing: normal; padding-bottom: 6px; }
+.sb-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 8px; border-radius: 10px; text-align: left; }
+.sb-item.sel, .sb-item:hover { background: #f1f1f1; }
+.sb-item small { margin-left: auto; color: #8a8a8a; font-size: 12px; }
+.sb-foot { height: 49px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 14px; border-top: 1px solid #f2f2f2; color: #a6a6a6; font-size: 12px; }
+.sb-foot kbd { width: 20px; height: 20px; border-radius: 4px; background: rgba(0, 0, 0, .08); color: #4a4a4a; display: grid; place-items: center; font: 500 10px/1 inherit; }
 
 /* Masked (filled) sales-channel icons, live's data URIs. */
 .m-store { --m: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M5%2011.18v4.445c0%20.345.28.625.625.625h2.5v-2.5c0-.69.56-1.25%201.25-1.25h1.25c.69%200%201.25.56%201.25%201.25v2.5h2.5c.345%200%20.625-.28.625-.625V11.18a2.822%202.822%200%200%201-2.813-.975A2.807%202.807%200%200%201%2010%2011.25a2.807%202.807%200%200%201-2.188-1.045A2.807%202.807%200%200%201%205%2011.18ZM7.188%207.5v.938a1.562%201.562%200%201%201-3.125%200V7.5h3.125ZM8.438%208.438V7.5h3.124v.938a1.563%201.563%200%200%201-3.124%200ZM12.813%208.438V7.5h3.124v.938a1.563%201.563%200%200%201-3.124%200ZM4.305%206.25h11.39l-.69-2.073a.625.625%200%200%200-.593-.427H5.588a.625.625%200%200%200-.592.427L4.305%206.25Z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5%200a5%205%200%200%200-5%205v10a5%205%200%200%200%205%205h10a5%205%200%200%200%205-5V5a5%205%200%200%200-5-5H5ZM3.81%203.782A1.875%201.875%200%200%201%205.588%202.5h8.824c.807%200%201.523.516%201.778%201.282l.997%202.992v1.663c0%20.833-.362%201.582-.937%202.097v5.091c0%201.035-.84%201.875-1.875%201.875h-8.75a1.875%201.875%200%200%201-1.875-1.875v-5.091a2.805%202.805%200%200%201-.938-2.097V6.774l.998-2.992Z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E"); }

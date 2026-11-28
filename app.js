@@ -54,13 +54,30 @@ document.getElementById('productFilter').addEventListener('input', e => {
 
 const modal = document.getElementById('searchModal');
 const globalSearch = document.getElementById('globalSearch');
-const openSearch = () => { modal.classList.add('open'); setTimeout(() => globalSearch.focus(), 0); };
+const results = document.getElementById('searchResults');
+const hint = results.innerHTML;
+// Everything the search can find: sidebar pages and the store's product (ASSUMED result layout).
+const searchIndex = () => [...document.querySelectorAll('.nav-item[data-page]')].map(a => ({ label: a.querySelector('.n-text').textContent, page: a.dataset.page, kind: 'Page' }))
+  .concat([{ label: 'Nimbus Arc Lamp', page: 'products', kind: 'Product' }]);
+let sel = 0;
+function renderResults() {
+  const q = globalSearch.value.trim().toLowerCase();
+  if (!q) { results.innerHTML = hint; return; }
+  const hits = searchIndex().filter(r => r.label.toLowerCase().includes(q)).slice(0, 8);
+  sel = Math.min(sel, Math.max(hits.length - 1, 0));
+  results.innerHTML = hits.length ? hits.map((r, i) => `<button class="sb-item${i === sel ? ' sel' : ''}" data-go="${r.page}">${r.label}<small>${r.kind}</small></button>`).join('') : `<p class="sb-hint">No results for "${q.replace(/[<>&"]/g, '')}"</p>`;
+}
+const openSearch = () => { modal.classList.add('open'); globalSearch.value = ''; sel = 0; renderResults(); setTimeout(() => globalSearch.focus(), 0); };
 const closeSearch = () => modal.classList.remove('open');
 document.getElementById('searchTrigger').addEventListener('click', openSearch);
 document.getElementById('mobileSearch').addEventListener('click', e => { e.preventDefault(); openSearch(); });
-modal.addEventListener('click', e => { if (e.target === modal) closeSearch(); });
+modal.addEventListener('click', e => { if (e.target === modal) closeSearch(); const b = e.target.closest('[data-go]'); if (b) { closeSearch(); location.hash = b.dataset.go; } });
+document.querySelectorAll('.sb-chips button').forEach(c => c.addEventListener('click', () => { globalSearch.value = c.textContent === 'Sales channels' ? 'Online' : c.textContent; renderResults(); globalSearch.focus(); }));
+globalSearch.addEventListener('input', () => { sel = 0; renderResults(); });
 globalSearch.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && /product|nimbus/i.test(e.target.value)) { closeSearch(); location.hash = 'products'; }
+  const items = results.querySelectorAll('.sb-item');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(items.length, 1); renderResults(); }
+  if (e.key === 'Enter' && items[sel]) { closeSearch(); location.hash = items[sel].dataset.go; }
 });
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }

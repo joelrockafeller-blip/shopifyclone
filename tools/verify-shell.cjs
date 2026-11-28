@@ -26,6 +26,12 @@ const { launch, openAdmin } = require('./browser.cjs');
   await page.click('#mainNav [data-page="home"]');
   await page.keyboard.press('Control+k');
   await page.waitForSelector('#searchModal.open');
+  // Live (2026-11-28): 648x480 box centred in the window, radius 24, scrim rgba(0,0,0,.71); chips at y305.5.
+  const sb = await page.evaluate(() => { const r = document.querySelector('.search-box').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  assert.deepEqual(sb, [636, 232.5, 648, 480]);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.search-box')).borderRadius), '24px');
+  const chip = await page.evaluate(() => { const r = document.querySelector('.sb-chips button').getBoundingClientRect(); return [r.x, r.y, Math.round(r.width * 10) / 10]; });
+  assert.ok(Math.abs(chip[0] - 648) <= 1 && Math.abs(chip[1] - 305.5) <= 1 && Math.abs(chip[2] - 47.2) <= 0.5, 'Apps chip ' + chip);
   await page.fill('#globalSearch', 'products');
   await page.keyboard.press('Enter'); await page.waitForSelector('#productsView:not([hidden])');
   assert.equal(await page.isVisible('#productsView'), true, 'search jumps to Products');

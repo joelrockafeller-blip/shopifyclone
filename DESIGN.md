@@ -10,7 +10,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Shell (sidebar, top bar) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Home (onboarding cards, Sidekick box) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Products list | Built from live at 1920x945 (2026-11-28); narrow widths ASSUMED (table just shrinks) |
-| Global search (Ctrl K) | Draft from ChatGPT, not measured |
+| Global search (Ctrl K) | Built from live at 1920x945 (2026-11-28); results list ASSUMED |
 | Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
 | Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
 | Sub-pages, Online Store, Agentic, Settings | Plain titled page (ASSUMED; not studied) |
@@ -150,3 +150,20 @@ floating Sidekick. Content opens on its Metaobjects sub-page, as live does.
   chart, Sessions card), Metaobjects (count cards, Recent entries, empty definitions list), Finance (760 + 280
   columns, payout balance, "Start getting paid" with live's image; legal text is ours), Analytics (date pills,
   four KPI cards, sales chart, breakdown list, three small cards). Charts are flat $0 lines like the empty store.
+
+## Search overlay (live, Ctrl K or the sidebar pill)
+
+- Scrim `rgba(0,0,0,.71)` over the whole window (fades in). Box 648x480 centred in the window (636, 232.5),
+  radius 24, layered shadow + 1px 8% ring.
+- Field row 61 tall with a `#f2f2f2` bottom border: search icon at +12, input 13px, filter icon `#606060` at
+  the right. Chips at y305.5: Apps, Customers, Orders, Products, Sales channels; 20 tall, radius 8,
+  `rgba(0,0,0,.05)`, padding 0 8, gap 8, label 13px/400 `#4a4a4a`.
+- Empty body: "Find anything in My Store" 15px centred. Footer 49 tall, top border `#f2f2f2`: "Open" 12px
+  `#a6a6a6` and a 20x20 key (radius 4, `rgba(0,0,0,.08)`).
+- ASSUMED: typed results (pages + products, arrow keys and Enter) — live's result rows were not captured.
+
+## Measuring lesson
+
+Text inside Shopify's web components (`s-internal-*`) can report the light-DOM parent's style instead of what is
+drawn. Confirm font size and weight by matching rendered text widths (e.g. the search chips are 13px/400, not the
+12px/500 the slot parent reports).
