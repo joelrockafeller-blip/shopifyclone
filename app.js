@@ -1,0 +1,35 @@
+// Shell behaviour: icons, page switching from the sidebar (hash routes), Ctrl K search, product filter.
+document.querySelectorAll('[data-icon]').forEach(el => { el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
+
+const pages = { home: document.getElementById('homeView'), products: document.getElementById('productsView') };
+const titles = { home: 'Home', products: 'Products' };
+function showPage(page) {
+  if (!pages[page]) page = 'home';
+  for (const [name, el] of Object.entries(pages)) el.hidden = name !== page;
+  document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  document.title = `My Store · ${titles[page]} · Shopify`;
+  document.getElementById('main').scrollTop = 0;
+}
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+showPage(location.hash.slice(1) || 'home');
+
+document.getElementById('productFilter').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.getElementById('nimbusRow').style.display = 'nimbus arc lamp'.includes(q) ? '' : 'none';
+});
+
+const modal = document.getElementById('searchModal');
+const globalSearch = document.getElementById('globalSearch');
+const openSearch = () => { modal.classList.add('open'); setTimeout(() => globalSearch.focus(), 0); };
+const closeSearch = () => modal.classList.remove('open');
+document.getElementById('searchTrigger').addEventListener('click', openSearch);
+modal.addEventListener('click', e => { if (e.target === modal) closeSearch(); });
+globalSearch.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && /product|nimbus/i.test(e.target.value)) { closeSearch(); location.hash = 'products'; }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+  if (e.key === 'Escape') closeSearch();
+});
+document.getElementById('sidekickForm').addEventListener('submit', e => e.preventDefault());
+document.getElementById('helpLink').addEventListener('click', e => e.preventDefault());

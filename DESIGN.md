@@ -7,8 +7,8 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 
 | Screen | State |
 |---|---|
-| Shell (sidebar, top bar) | Draft from ChatGPT, not measured |
-| Home (onboarding cards, Sidekick box) | Draft from ChatGPT, not measured |
+| Shell (sidebar, top bar) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
+| Home (onboarding cards, Sidekick box) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Products list | Draft from ChatGPT, not measured |
 | Global search (Ctrl K) | Draft from ChatGPT, not measured |
 | Orders, Customers, Discounts, Content, Markets, Finance, Analytics, Online Store, Settings | Not built |
@@ -34,3 +34,57 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 ## Sample store
 
 - Name "My Store". One product: Nimbus Arc Lamp, Demo Goods, Active, 25 in stock, $89.00 (from the draft).
+
+## Standing rule: sleep mode
+
+When the user says "sleep mode": keep cloning without asking, in this order: Home, Products, Orders, Customers, then
+the rest of the sidebar. Decide what is worth cloning (primary list pages pixel-matched; deep settings pages
+look-alike). Assume and mark `ASSUMED:`. Check sizes and fonts against live, test, commit each screen.
+
+## Assets and font (not downloaded)
+
+- Font: live's own stylesheet `https://shopify-assets.shopifycdn.com/static/fonts/shopifyinter/v0/styles.css`
+  (ShopifyInter variable, 100-900) is linked directly. It loads cross-origin from 127.0.0.1. Body uses
+  `font-feature-settings: "calt" 0`.
+- Images (logo, card art, payment marks) are linked from Shopify's CDN at the URLs live uses. Nothing was saved
+  into the repo. If the CDN ever drops a file, it shows as a gap.
+
+## Shell (live, 1920x945)
+
+- Frame `#0a0a0a`. Base text ShopifyInter 13px/20px, letter-spacing -0.13px, colour `#101010`.
+- Sidebar 220px. Logo 21x24 at (20, 17.5). Collapse button 32x30 at (180, 17), radius 12, colour `#dcdcdc` at 0.7.
+- Search pill: button (0, 54) 220x36, padding 8px 20px, gap 6. Drawn box (::before) x14 w192 h29 top 3.5, radius 13,
+  `rgba(255,255,255,.19)` plus inset highlights. Icon 20x20 at x20, "Search" at x46, "Ctrl K" ends at x196.
+  Text `#a6a6a6`.
+- Items: 30px rows from y100, link x12 w198, radius 12, padding 1px 4px 1px 8px. Icon box 16x20 at x20, colour
+  `#8c8c8c` (active `#fcfcfc`), stroke 1.5. Label at x46, 13px weight 450 `#dcdcdc`, letter-spacing -1%; active
+  label weight 500 `#fcfcfc`. Highlight pill x14 w192 h29 radius 13: hover `rgba(255,255,255,.06)`, active
+  `rgba(255,255,255,.11)` plus inset highlights.
+- Order: Home, Orders, Products, Customers, Growth, Discounts, Content, Markets, Finance, Analytics (y100-400);
+  "Sales channels" header y412 (24px, 12px/500 `#a6a6a6`); Online Store y438, Agentic y468 (filled mask icons);
+  "Apps" header y514. Settings y870. Store row y900: button x14 w93.6, avatar 20x20 `#ffd607` text `#433200`,
+  "My Store" x46 13px/450; bell 28x30 at x180, badge 14.3x12 at (190.7, 904) `#c70a24`, 8px/600 white.
+- Text widths of every label match live within 1px (ShopifyInter loaded).
+- Main surface: x220 y4 1696x937, radius 16, white. Scroller client width 1686 (10px scrollbar).
+- Top bar: "Ready to sell" pill (236, 20) 121.5x32 radius 9999, padding 6 12 6 6, letter-spacing normal; dot ::before
+  green `#3ad501` with 4px ring `rgba(58,213,1,.15)` (ASSUMED: dot 8px). Hover shows a popover 307x159 radius 20
+  (title 14px/600, body 13px `#4a4a4a`, dark pill button). ASSUMED: popover wording (ours).
+- "Questions? (844) 982-1186": number 12px/600, ends at x1890 (16px from the scroller edge), y28.
+  ASSUMED: "Questions?" 12px `#616161`, number underlined.
+
+## Home (live, 1920x945)
+
+- Hero h1 at y132, 600 wide centred on the scroller (centre x1063): 28px/500, line 33.6px, letter-spacing -0.7px.
+  Line 1 text 873.3-1252.8, line 2 838.5-1287.6. "My Store" has a 2px dotted underline.
+- Sidekick box (753, 227.2) 620x104, radius 26, white, layered 1px ring shadow. Textarea at +12/+2, 596x60, padding
+  12 0 8 2, placeholder `#757575` (live rotates placeholders; we show one). Bottom row at +64: character 22x22 at
+  x765, Recents pill (1161.7) 82.3x24 12px/500, 1px `#d0d0d0` divider, then +, mic and voice buttons 28x28 at
+  1269/1301/1333.
+- Cards grid at y403.2: 6 columns of 142, gap 16, padding 0 2 (936 wide, centred). Cards span 2 columns:
+  300x344, radius 20, padding 7, shadow `0 0 2px rgba(0,0,0,.24)` + three soft 2% shadows. Fourth card sits under
+  the middle one (y763.2).
+- Card media 286x140 radius 12 `#f5f6f7` with live's grey texture and an inset 10px shadow. Title 15px/500 line
+  18.75 at y562.2; body 13px line 17.875 `#707070` at y586.9; white pill button (28 tall, 12px/500) at the card's
+  bottom-left (616, 700.2). Hidden dismiss button 24x24 top-right of the media shows on hover.
+- Card art is rebuilt from live's positions (theme cards, payment badges, domain bar, shipping box). Card copy is
+  our own wording.

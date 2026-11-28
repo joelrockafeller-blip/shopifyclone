@@ -7,13 +7,13 @@ const { launch, openAdmin } = require('./browser.cjs');
   const browser = await launch();
   const { page, errors } = await openAdmin(browser);
 
-  const labels = await page.$$eval('#mainNav .nav-button', bs => bs.map(b => b.textContent.trim()));
+  const labels = await page.$$eval('#mainNav .nav-item', bs => bs.map(b => b.textContent.trim()));
   assert.deepEqual(labels, ['Home', 'Orders', 'Products', 'Customers', 'Growth', 'Discounts', 'Content', 'Markets',
     'Finance', 'Analytics', 'Online Store', 'Agentic']);
   assert.equal(await page.isVisible('#homeView'), true, 'Home shows first');
   assert.equal(await page.isVisible('#productsView'), false);
 
-  await page.click('#mainNav [data-page="products"]');
+  await page.click('#mainNav [data-page="products"]'); await page.waitForSelector('#productsView:not([hidden])');
   assert.equal(await page.isVisible('#productsView'), true, 'Products opens');
   assert.equal(await page.isVisible('#homeView'), false);
   assert.equal(await page.textContent('#mainNav .active'), 'Products');
@@ -27,7 +27,7 @@ const { launch, openAdmin } = require('./browser.cjs');
   await page.keyboard.press('Control+k');
   await page.waitForSelector('#searchModal.open');
   await page.fill('#globalSearch', 'products');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter'); await page.waitForSelector('#productsView:not([hidden])');
   assert.equal(await page.isVisible('#productsView'), true, 'search jumps to Products');
   assert.equal(await page.isVisible('#searchModal.open'), false, 'search closes');
 
