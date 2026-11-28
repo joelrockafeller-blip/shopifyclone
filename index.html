@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A private fictional ecommerce administration dashboard demo." />
+  <title>My Store · Admin Demo</title>
+  <style>
+    :root {
+      --rail: #0b0b0c;
+      --rail-soft: #242425;
+      --ink: #171717;
+      --muted: #6d6d6d;
+      --line: #e4e4e4;
+      --canvas: #ffffff;
+      --green: #32c52d;
+      --purple: #5946e8;
+      --shadow: 0 8px 28px rgba(0,0,0,.08);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--rail); overflow: hidden; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app { display: grid; grid-template-columns: 307px minmax(0,1fr); min-height: 100vh; }
+    .sidebar {
+      height: 100vh; padding: 23px 18px 17px 29px; color: #e8e8e8; position: relative;
+      display: flex; flex-direction: column; background: var(--rail); overflow: hidden;
+    }
+    .brand-row { height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 7px; }
+    .bag { width: 31px; height: 35px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+    .collapse { border: 0; width: 22px; height: 22px; border-radius: 5px; background: transparent; color: #aaa; cursor: pointer; display:grid; place-items:center; }
+    .collapse:hover { background:#292929; color:#fff; }
+    .search {
+      margin-top: 11px; height: 40px; border-radius: 13px; background: linear-gradient(#383839,#2e2e2f); border: 1px solid #454546;
+      display: flex; align-items: center; gap: 11px; padding: 0 12px; color: #b9b9b9; cursor: pointer; box-shadow: inset 0 1px rgba(255,255,255,.06);
+    }
+    .search .label { flex: 1; text-align: left; font-size: 18px; }
+    .search kbd { font-size: 16px; color:#b8b8b8; font-family:inherit; }
+    .nav { margin-top: 17px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; padding-right: 0; scrollbar-width: thin; scrollbar-color: #787878 transparent; }
+    .nav-button {
+      height: 40px; flex: 0 0 40px; width: 100%; border:0; border-radius: 13px; background:transparent; color:#d8d8d8;
+      display:flex; align-items:center; gap:12px; padding:0 12px; cursor:pointer; font-weight:600; font-size:18px; text-align:left;
+    }
+    .nav-button:hover { background:#1a1a1b; }
+    .nav-button.active { background:linear-gradient(#29292a,#222223); color:#fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+    .ico { width:19px; height:19px; display:inline-grid; place-items:center; color:#969696; flex:0 0 auto; }
+    .active .ico { color:#f3f3f3; }
+    .ico svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+    .section-link { color:#a7a7a7; font-size:17px; margin: 20px 8px 11px; display:flex; align-items:center; gap:8px; }
+    .spacer { flex:1; min-height:16px; }
+    .footer-nav { padding-top: 8px; }
+    .store-row { display:flex; align-items:center; gap:10px; height:42px; padding:0 7px; font-size:18px; font-weight:600; }
+    .avatar { width:28px; height:28px; border-radius:8px; background:#f0d900; color:#242200; display:grid; place-items:center; font-size:12px; }
+    .bell { margin-left:auto; position:relative; width:24px; height:24px; display:grid; place-items:center; color:#aaa; }
+    .badge { position:absolute; top:-6px; right:-6px; background:#e71936; border:2px solid var(--rail); color:#fff; width:19px; height:19px; border-radius:50%; display:grid; place-items:center; font-size:11px; }
+
+    .main {
+      min-width:0; height:100vh; background:var(--canvas); border-radius: 20px 0 0 20px; overflow-y:auto; overflow-x:hidden;
+      position:relative; box-shadow: -2px 0 0 rgba(255,255,255,.06);
+    }
+    .topbar { height:82px; display:flex; align-items:center; justify-content:space-between; padding: 0 28px 0 34px; font-size:18px; }
+    .status { display:flex; align-items:center; gap:12px; }
+    .status-dot { width:15px; height:15px; border-radius:50%; background:var(--green); box-shadow:0 0 0 5px #ddf7dc; }
+    .help { color:#545454; font-size:16px; }
+    .help a { color:#242424; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+
+    .home-content { padding: 70px 7.3% 70px; }
+    .hero h1 { margin:21px auto 38px; max-width:760px; text-align:center; font-size:38px; line-height:1.17; letter-spacing:-1.2px; font-weight:540; }
+    .hero h1 u { text-underline-offset:5px; text-decoration-thickness:1px; }
+    .sidekick {
+      width:min(838px, 86%); min-height:143px; border:1px solid #e2e2e2; border-radius:31px; margin:0 auto;
+      box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 18px 50px rgba(0,0,0,.025); padding:23px 20px 17px; display:flex; flex-direction:column;
+    }
+    .sidekick input { border:0; outline:0; width:100%; color:#333; font-size:18px; padding:0; background:transparent; }
+    .sidekick input::placeholder { color:#c2c2c2; text-shadow:0 0 4px rgba(0,0,0,.25); }
+    .sidekick-actions { margin-top:auto; display:flex; align-items:center; gap:20px; }
+    .bot { width:26px; height:26px; border-radius:9px; background:#5b2fe5; color:#fff; display:grid; place-items:center; font-size:14px; font-weight:900; }
+    .sidekick-actions .right { margin-left:auto; display:flex; align-items:center; gap:20px; }
+    .recent { display:flex; align-items:center; gap:10px; font-size:17px; }
+    .divider { width:1px; height:24px; background:#d0d0d0; }
+    .round-btn { border:0; background:transparent; width:23px; height:23px; padding:0; display:grid; place-items:center; cursor:pointer; font-size:26px; line-height:1; }
+    .mini-icon { width:21px; height:21px; }
+
+    .cards { display:grid; grid-template-columns:repeat(3,minmax(250px,1fr)); gap:18px; margin: 94px auto 0; max-width:1265px; }
+    .card { min-width:0; border:1px solid #ddd; border-radius:23px; background:#fff; box-shadow:var(--shadow); overflow:hidden; cursor:pointer; transition:.18s ease; }
+    .card:hover { transform:translateY(-3px); box-shadow:0 13px 36px rgba(0,0,0,.12); }
+    .art { margin:8px; height:190px; border-radius:18px; background:#f4f4f4; overflow:hidden; position:relative; }
+    .art-design { background:linear-gradient(120deg,#f7f7f7,#efefef); }
+    .paper { position:absolute; background:#fff; border:1px solid #ddd; border-radius:16px; box-shadow:0 3px 8px rgba(0,0,0,.12); }
+    .paper.one { width:198px; height:128px; left:90px; top:32px; }
+    .paper.two { width:143px; height:81px; left:38px; top:89px; border-radius:0; }
+    .swatches { position:absolute; left:112px; top:66px; display:flex; flex-direction:column; gap:4px; }
+    .swatches i { width:17px; height:17px; border-radius:4px; background:#dcdcdc; }
+    .aa { position:absolute; right:85px; top:67px; width:55px; height:55px; border-radius:12px; background:#111; color:#fff; display:grid; place-items:center; font-size:28px; box-shadow:0 5px 10px rgba(0,0,0,.25); }
+    .payments { display:grid; place-items:center; background:#f7f7f7; }
+    .pay-tile { position:absolute; border-radius:15px; color:#fff; font-size:28px; font-weight:800; display:grid; place-items:center; box-shadow:0 4px 10px rgba(0,0,0,.1); }
+    .shop { width:116px; height:68px; left:77px; top:38px; background:#6042f4; font-size:36px; z-index:3; }
+    .visa { width:120px; height:68px; left:137px; top:68px; background:#1536d0; transform:rotate(-1deg); z-index:2; }
+    .mc { width:117px; height:69px; left:196px; top:99px; background:#fff; border:1px solid #ddd; }
+    .mc:before,.mc:after { content:""; position:absolute; width:43px; height:43px; border-radius:50%; top:13px; }
+    .mc:before { background:#ec171c; left:29px; } .mc:after { background:#f59612; right:29px; opacity:.95; }
+    .domain { background:linear-gradient(#fafafa,#ededed); }
+    .cashback { position:absolute; top:12px; left:12px; background:#6f6f6f; color:#fff; font-weight:700; border-radius:13px; padding:9px 14px; }
+    .domain-box { position:absolute; top:68px; left:56px; right:56px; height:66px; background:#fff; border:1px solid #ddd; border-radius:35px; box-shadow:0 3px 6px rgba(0,0,0,.18); display:flex; align-items:center; padding:0 20px; gap:10px; }
+    .fake-url { height:16px; border-radius:10px; background:#dedede; flex:1; }
+    .cursor { position:absolute; right:47px; bottom:20px; width:0; height:0; border-left:20px solid transparent; border-right:9px solid transparent; border-top:52px solid #151515; transform:rotate(-28deg); filter:drop-shadow(0 2px 1px #fff); }
+    .card-copy { padding:9px 26px 23px; }
+    .card h2 { font-size:21px; margin:0 0 7px; font-weight:650; }
+    .card p { margin:0; color:#777; font-size:18px; line-height:1.32; }
+
+    .products-view { padding:24px 34px 70px; display:none; }
+    .page-head { display:flex; align-items:center; justify-content:space-between; margin:8px 0 24px; }
+    .page-head h1 { margin:0; font-size:30px; }
+    .primary { border:0; background:#202020; color:#fff; border-radius:10px; padding:10px 17px; cursor:pointer; font-weight:700; }
+    .product-panel { border:1px solid #dedede; border-radius:16px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+    .product-toolbar { min-height:58px; display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid #e7e7e7; }
+    .product-toolbar input { border:1px solid #ccc; border-radius:9px; padding:9px 12px; width:min(360px,100%); }
+    .product-row { display:grid; grid-template-columns:74px minmax(220px,1.4fr) 130px 100px 100px; align-items:center; gap:15px; padding:14px 18px; }
+    .product-row.head { color:#666; font-size:13px; background:#fafafa; padding-top:11px; padding-bottom:11px; }
+    .product-thumb { width:58px; height:58px; border-radius:10px; object-fit:cover; border:1px solid #ddd; }
+    .product-name { font-weight:650; }
+    .pill { display:inline-flex; align-items:center; gap:6px; background:#dff4df; color:#176b25; border-radius:12px; padding:4px 9px; font-size:13px; font-weight:700; }
+    .pill:before { content:""; width:7px; height:7px; border-radius:50%; background:#29a83d; }
+    .notice { position:fixed; left:50%; bottom:30px; transform:translate(-50%,20px); background:#1f1f1f; color:#fff; border-radius:11px; padding:12px 17px; opacity:0; pointer-events:none; transition:.25s; z-index:30; box-shadow:var(--shadow); }
+    .notice.show { opacity:1; transform:translate(-50%,0); }
+    .search-modal { position:fixed; inset:0; background:rgba(0,0,0,.28); display:none; align-items:flex-start; justify-content:center; padding-top:11vh; z-index:40; }
+    .search-modal.open { display:flex; }
+    .search-box { width:min(650px,90vw); background:#fff; border-radius:18px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+    .search-box input { width:100%; border:1px solid #aaa; border-radius:11px; padding:13px 15px; font-size:18px; outline:none; }
+    .results { padding:16px 3px 3px; color:#666; }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns:250px minmax(0,1fr); }
+      .sidebar { padding-left:18px; }
+      .cards { grid-template-columns:repeat(2,1fr); margin-top:65px; }
+      .card:last-child { display:none; }
+      .home-content { padding-left:5%; padding-right:5%; }
+    }
+    @media (max-width: 760px) {
+      body { overflow:auto; }
+      .app { display:block; }
+      .sidebar { height:auto; min-height:70px; padding:12px 14px; flex-direction:row; align-items:center; position:sticky; top:0; z-index:20; }
+      .brand-row { height:44px; padding:0; }
+      .collapse,.search,.nav .nav-button:not(.active),.section-link,.spacer,.footer-nav { display:none; }
+      .nav { margin:0 0 0 auto; overflow:visible; }
+      .nav-button { width:auto; padding:0 14px; }
+      .main { height:auto; min-height:calc(100vh - 68px); border-radius:18px 18px 0 0; }
+      .topbar { height:64px; padding:0 20px; }
+      .help { display:none; }
+      .home-content { padding:35px 18px 60px; }
+      .hero h1 { font-size:29px; margin-top:10px; }
+      .sidekick { width:100%; min-height:132px; border-radius:22px; }
+      .recent,.divider { display:none; }
+      .cards { grid-template-columns:1fr; margin-top:45px; }
+      .card:last-child { display:block; }
+      .product-row { grid-template-columns:64px minmax(160px,1fr) 88px; }
+      .product-row > :nth-child(4), .product-row > :nth-child(5) { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Store navigation">
+      <div class="brand-row">
+        <svg class="bag" viewBox="0 0 40 45" aria-label="Store logo"><path fill="#32b63b" d="M9 10 14 3l7-3 7 4 3 8 6 3-3 27L4 36 7 13z"/><path fill="#fff" d="M23 9c-2-1-5 0-5 2 0 4 9 3 9 10 0 6-5 9-12 7l1-5c4 2 7 1 7-1 0-4-9-3-9-10 0-5 4-8 10-8z"/><path fill="none" stroke="#fff" stroke-width="1.4" d="M14 11c0-5 2-8 6-8s6 4 7 10"/></svg>
+        <button class="collapse" aria-label="Collapse sidebar">▯</button>
+      </div>
+      <button class="search" id="searchTrigger"><span class="ico">⌕</span><span class="label">Search</span><kbd>Ctrl K</kbd></button>
+      <nav class="nav" id="mainNav">
+        <button class="nav-button active" data-page="home"><span class="ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 21v-8h8v8"/></svg></span>Home</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 8h16l1 10H3z"/><path d="m7 8 2-4h6l2 4"/><path d="M8 13h8"/></svg></span>Orders</button>
+        <button class="nav-button" data-page="products"><span class="ico"><svg viewBox="0 0 24 24"><path d="m4 12 7-9 8 3 1 9-8 7z"/><circle cx="15" cy="8" r="1"/></svg></span>Products</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></span>Customers</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0"/><path d="M12 15 17 8"/><path d="M7 18h10"/></svg></span>Growth</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 12a4 4 0 0 1-4 4l-4 5-3-4-5-1 1-5-2-4 5-2 4-3 3 4 5 1-1 5z"/><path d="m9 14 6-6"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="13" r="1"/></svg></span>Discounts</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg></span>Content</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>Markets</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 9h18M5 9v9m5-9v9m4-9v9m5-9v9M3 21h18M12 3 3 7h18z"/></svg></span>Finance</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 21V11h3v10M11 21V3h3v18M17 21V7h3v14"/></svg></span>Analytics</button>
+        <div class="section-link">Sales channels <span>›</span></div>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 10v11M7 7h.01M11 7h.01"/></svg></span>Online Store</button>
+        <button class="nav-button"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><path d="M10 8h4M8 10v4M16 10v4M10 16h4"/></svg></span>Agentic</button>
+        <div class="section-link">Apps <span>›</span></div>
+      </nav>
+      <div class="spacer"></div>
+      <div class="footer-nav">
+        <button class="nav-button"><span class="ico">⚙</span>Settings</button>
+        <div class="store-row"><span class="avatar">MS</span><span>My Store</span><span class="bell">♧<span class="badge">1</span></span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="status"><span class="status-dot"></span><span>Ready to sell</span></div>
+        <div class="help">Questions? <a href="#" id="helpLink">(844) 982-1186</a></div>
+      </header>
+
+      <section class="home-content" id="homeView">
+        <div class="hero"><h1><u>My Store</u> has a product to sell<br />What do you want to work on next?</h1></div>
+        <form class="sidekick" id="sidekickForm">
+          <input id="sidekickInput" aria-label="Ask the store assistant" placeholder="Customize my current theme" />
+          <div class="sidekick-actions">
+            <span class="bot">◉</span>
+            <div class="right"><span class="recent">◴&nbsp; Recents</span><span class="divider"></span><button class="round-btn" type="button" aria-label="Add">+</button><span class="mini-icon">♩</span><span class="mini-icon">▥</span></div>
+          </div>
+        </form>
+        <div class="cards">
+          <article class="card" tabindex="0" data-action="Theme customization opened">
+            <div class="art art-design"><div class="paper two"></div><div class="paper one"></div><div class="swatches"><i></i><i></i><i></i></div><div class="aa">Aa</div></div>
+            <div class="card-copy"><h2>Choose your store design</h2><p>Pick a theme that fits your brand, then customize from there.</p></div>
+          </article>
+          <article class="card" tabindex="0" data-action="Payment settings opened">
+            <div class="art payments"><div class="pay-tile shop">shop</div><div class="pay-tile visa">VISA</div><div class="pay-tile mc"></div></div>
+            <div class="card-copy"><h2>You're ready to accept payments</h2><p>Review settings to accept more payment methods and add a payout account.</p></div>
+          </article>
+          <article class="card" tabindex="0" data-action="Domain settings opened">
+            <div class="art domain"><span class="cashback">Get $20 back</span><div class="domain-box"><span class="fake-url"></span><span>.com</span></div><div class="cursor"></div></div>
+            <div class="card-copy"><h2>Get a custom domain</h2><p>Give your store a branded URL that's easy to find, trust, and remember.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="products-view" id="productsView">
+        <div class="page-head"><h1>Products</h1><button class="primary" id="addProduct">Add product</button></div>
+        <div class="product-panel">
+          <div class="product-toolbar"><input id="productFilter" placeholder="Search products" /></div>
+          <div class="product-row head"><span></span><span>Product</span><span>Status</span><span>Inventory</span><span>Price</span></div>
+          <div class="product-row" id="nimbusRow"><img class="product-thumb" src="assets/nimbus-arc-lamp.png" alt="Nimbus Arc Lamp" /><span><span class="product-name">Nimbus Arc Lamp</span><br><small>Demo Goods</small></span><span><span class="pill">Active</span></span><span>25 in stock</span><span>$89.00</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search store admin">
+    <div class="search-box"><input id="globalSearch" placeholder="Search products, orders, customers…" /><div class="results">Try “Nimbus Arc Lamp” or “Products”. Press Escape to close.</div></div>
+  </div>
+  <div class="notice" id="notice" role="status"></div>
+
+  <script>
+    const nav = document.querySelectorAll('.nav-button');
+    const home = document.getElementById('homeView');
+    const products = document.getElementById('productsView');
+    const notice = document.getElementById('notice');
+    let noticeTimer;
+    function toast(message) {
+      notice.textContent = message; notice.classList.add('show');
+      clearTimeout(noticeTimer); noticeTimer = setTimeout(() => notice.classList.remove('show'), 2200);
+    }
+    function showPage(page) {
+      home.style.display = page === 'products' ? 'none' : 'block';
+      products.style.display = page === 'products' ? 'block' : 'none';
+      nav.forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    }
+    nav.forEach(button => button.addEventListener('click', () => {
+      if (button.dataset.page) showPage(button.dataset.page); else toast(button.textContent.trim() + ' is ready for the next demo screen');
+    }));
+    document.querySelectorAll('.card').forEach(card => {
+      const act = () => toast(card.dataset.action);
+      card.addEventListener('click', act);
+      card.addEventListener('keydown', e => { if (e.key === 'Enter') act(); });
+    });
+    document.getElementById('sidekickForm').addEventListener('submit', e => {
+      e.preventDefault(); const value = document.getElementById('sidekickInput').value.trim();
+      toast(value ? `Sidekick received: ${value}` : 'Tell Sidekick what you want to change');
+    });
+    document.getElementById('helpLink').addEventListener('click', e => { e.preventDefault(); toast('Demo support panel opened'); });
+    document.getElementById('addProduct').addEventListener('click', () => toast('Product editor opened for a new demo item'));
+    document.getElementById('productFilter').addEventListener('input', e => {
+      document.getElementById('nimbusRow').style.display = 'nimbus arc lamp demo goods'.includes(e.target.value.toLowerCase()) ? 'grid' : 'none';
+    });
+    const modal = document.getElementById('searchModal');
+    const globalSearch = document.getElementById('globalSearch');
+    function openSearch() { modal.classList.add('open'); setTimeout(() => globalSearch.focus(), 0); }
+    function closeSearch() { modal.classList.remove('open'); }
+    document.getElementById('searchTrigger').addEventListener('click', openSearch);
+    modal.addEventListener('click', e => { if (e.target === modal) closeSearch(); });
+    globalSearch.addEventListener('keydown', e => { if (e.key === 'Enter' && /product|nimbus/i.test(e.target.value)) { closeSearch(); showPage('products'); }});
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+      if (e.key === 'Escape') closeSearch();
+    });
+    document.querySelector('.collapse').addEventListener('click', () => toast('Sidebar collapse is available in the full-width demo'));
+  </script>
+</body>
+</html>

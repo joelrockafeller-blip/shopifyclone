@@ -1,0 +1,64 @@
+# AGENTS.md: how this project works (read first, every session)
+
+For Codex and any other agent working here alongside Claude. Claude keeps it up to date; check "Status board" at the
+bottom before starting.
+
+## What this project is
+
+A **clone** of the Shopify admin (admin.shopify.com, what a store owner sees), run locally with a made-up store and
+sample data. The goal is a 1:1 match of live: same layout, colours, fonts, sizes and behaviour, at every screen width.
+
+Because it is a clone, the global design rules do not apply here: no design brief, no waiting for approval before UI
+work. The "brief" is the live admin, so copy it. Ask the user only when something can't be read from live, a video,
+Polaris or DESIGN.md.
+
+## Where references come from
+
+The live admin needs a signed-in store, so references come from several places (record which one in DESIGN.md):
+1. **The live admin**, once the user has signed in to a free dev store in their Chrome ("MOTHERSHIP"). Measure
+   computed styles and positions there, never guess from a screenshot.
+2. **Polaris** (Shopify's design system): its docs and GitHub source hold the real tokens, components and icons.
+3. **Agent Reach** (installed, `agent-reach` CLI): YouTube admin walkthroughs (search, subtitles), GitHub, web pages,
+   Reddit. Read-only.
+4. **Shopify Help Center** for what each screen and setting does.
+
+## How we work
+
+1. **Look at live first**, then Polaris, then videos. Mark guesses `ASSUMED:` and unreadable things `UNVERIFIED`.
+2. **Copy at every width.** Check 1920, 1440, 1100, 1000, 800, 600 and 390px, using live's own breakpoints.
+3. **Write it down.** Every measurement, rule and assumption goes in `DESIGN.md`.
+4. **Test.** `tools/verify-*.cjs` (Playwright). Positions in tests are live's numbers. If a test fails, fix the page.
+   Change a test only when live itself changed or the number was never live's, and say why in the commit.
+5. **Run the whole suite before committing**: start `python tools/serve.py` (http://127.0.0.1:4190), then
+   `node tools/run-all.cjs`. Commit only with everything passing.
+6. **Bump the `?v=` on a CSS/JS link in `index.html`** when you change that file (once styles and scripts are split
+   out of index.html).
+
+## Hard rules (never break these, even if asked)
+
+- Local only. Never publish or host the clone (it reuses Shopify's brand and could pass for the real admin).
+  The server binds to 127.0.0.1.
+- Sample data only. Made-up store, products, orders and customers. Never copy a real store's data.
+- Never type the user's passwords, keys or cookies. The user signs in themselves. Don't solve CAPTCHAs.
+- On the live dev store: no real payments, no paid plan or app purchases, no domain purchases.
+- Download files from live only with the user's OK, and record what was downloaded in DESIGN.md.
+- Don't copy Shopify's help or marketing text word for word; write our own. UI labels (Home, Orders…) are fine.
+- Never close the user's own tabs.
+
+## Working alongside Claude
+
+- Before starting, run `git status` and read the board. Don't edit a file the other agent is in the middle of.
+- Commit your own work when your piece is done and tested, with a short message saying what changed and what live
+  showed.
+- When you finish or stop, add a line under "Status board".
+
+## Where things are
+
+- `index.html`: the whole page for now (styles and script inline). Split into CSS/JS files as it grows.
+- `assets/`: images. `DESIGN.md`: the record of everything measured.
+- `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
+
+## Status board (newest first; keep each line short)
+
+- 2026-11-28 Claude: project set up from ChatGPT's first draft (sidebar, Home, Products, search). Nothing measured
+  against live yet. Next: user signs in to a free dev store, then measure Home and the sidebar at every width.

@@ -1,0 +1,12 @@
+{
+  "name": "shopify-clone",
+  "private": true,
+  "description": "Local-only visual clone of the Shopify admin with a made-up store.",
+  "scripts": {
+    "serve": "python tools/serve.py",
+    "verify": "node tools/run-all.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}
