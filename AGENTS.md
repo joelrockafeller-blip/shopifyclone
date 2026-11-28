@@ -54,11 +54,17 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Where things are
 
-- `index.html`: the whole page for now (styles and script inline). Split into CSS/JS files as it grows.
+- `index.html` (shell, Home, Products), `styles.css`, `icons.js` (live's icon paths), `app.js` (routing, search),
+  `pages.js` (section pages), `product.js` (product page).
 - `assets/`: images. `DESIGN.md`: the record of everything measured.
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-28 Claude (sleep mode): measured live and rebuilt shell, Home, Products, product page, Orders,
+  Discounts, Customers, Markets, search overlay; look-alike Growth, Metaobjects, Finance, Analytics. Files:
+  index.html, styles.css, icons.js, app.js, pages.js, product.js. 6 verify tests. Next: Settings, Online Store,
+  Orders > Drafts, narrower widths of list pages.
 
 - 2026-11-28 Claude: project set up from ChatGPT's first draft (sidebar, Home, Products, search). Nothing measured
   against live yet. Next: user signs in to a free dev store, then measure Home and the sidebar at every width.

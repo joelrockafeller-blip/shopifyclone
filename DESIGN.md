@@ -10,6 +10,7 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Shell (sidebar, top bar) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Home (onboarding cards, Sidekick box) | Built from live at 1920x945 (2026-11-28); other widths not yet checked |
 | Products list | Built from live at 1920x945 (2026-11-28); narrow widths ASSUMED (table just shrinks) |
+| Product page (Nimbus Arc Lamp) | Built from live at 1920x945 (2026-11-28); editor/side icons ASSUMED |
 | Global search (Ctrl K) | Built from live at 1920x945 (2026-11-28); results list ASSUMED |
 | Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
 | Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
@@ -167,3 +168,29 @@ floating Sidekick. Content opens on its Metaobjects sub-page, as live does.
 Text inside Shopify's web components (`s-internal-*`) can report the light-DOM parent's style instead of what is
 drawn. Confirm font size and weight by matching rendered text widths (e.g. the search chips are 13px/400, not the
 12px/500 the slot parent reports).
+
+## Product page (live, 1920x945; click the product name on Products)
+
+- Top bar y16: back button 28 round (chevron at x240), crumb (product icon x276, "Products" 13px/500 `#4a4a4a`);
+  once scrolled the crumb adds "/ Nimbus Arc Lamp". Right: View as, Preview, Share, More actions, and a 56x28
+  up/down pager (`#a6a6a6` chevrons) ending at x1896.
+- Two columns: main x516 w760, side x1324 w280 (48 gap), centred on the 1680 scroller.
+- Title 26px/500 letter-spacing -0.52 at y64, Active badge 12px after it.
+- Details card y125 760x704.7: labels 13px/500 line 20 then 6px; Title input 728x30 radius 12 (field shadow
+  `0 2px 3px -1px 4%, 0 3px 4px -1.5px 4%, 0 0 0 1px 13%`); description editor 728x186 (toolbar 36 `#f7f7f7`);
+  Media: image 238.7 square radius 12 with a `#c0c0c0` border, dashed 116.3 add tile; Category row with a
+  "1 suggestion" pill (`#ede6fe` / `#20016f`) and a 32px select; help text below.
+- Section headings 15px/500 line 22 (Price, Variants, Category metafields, Product metafields, Search engine
+  listing), 35px above, 15px below. Cards 16 apart.
+- Price card 107: price field 232x30 at +16, then a 45px pill row (top border `#ddd`): pills 28 tall radius 8
+  `rgba(0,0,0,.08)`, small value badges. Inventory card 248 (tracked toggle 32x16 black, locations table with
+  dotted header labels, adjustment-history footer, SKU / Barcodes / Sell when out of stock pills). Shipping card
+  (physical toggle, package select, L/W/H + unit, weight + unit, Ships to / Country of origin / HS Code pills).
+- Category metafields: `#ede6fe` surface with "1 suggestion available" + Accept, inner white card with five value
+  rows (chips `#f7f7f7` radius 9999) and a grey tag tray (tags 21 tall `#ddd` radius 8, 12px).
+- Product metafields card (No metafields pinned + Disclosures tag) and Search engine listing preview (title 22px
+  `#1650d0`).
+- Side: Status select y88; rules `#e3e3e3` 18px apart; Publishing (All channels), Sales (View details link
+  `#005bd3`), Product organization (Type 434, Vendor 506, Collections chips 579.5, Tags 656.9), Theme template
+  select y757.9.
+- ASSUMED: rich-text toolbar, package, channels, sparkle, edit and adjust icon shapes; our own help wording.

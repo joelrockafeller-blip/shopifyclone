@@ -25,18 +25,19 @@ const titles = { home: 'Home', products: 'Products' };
 const ALIASES = { content: 'metaobjects' }; // live opens Content on its Metaobjects sub-page
 function showPage(page) {
   page = ALIASES[page] || page;
-  const link = document.querySelector(`.nav-item[data-page="${page}"]`);
+  const isProduct = page === 'product';
+  const link = document.querySelector(`.nav-item[data-page="${isProduct ? 'products' : page}"]`);
   if (!link) page = 'home';
   const view = pages[page] ? page : 'section';
   for (const [name, el] of Object.entries(pages)) el.hidden = name !== view;
   if (view === 'section') {
-    const title = link.querySelector('.n-text').textContent;
+    const title = isProduct ? 'Products · Nimbus Arc Lamp' : link.querySelector('.n-text').textContent;
     titles[page] = title;
-    pages.section.innerHTML = renderSection(page, title);
+    pages.section.innerHTML = isProduct ? renderProduct() : renderSection(page, title);
     pages.section.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild || el.firstChild.nodeType === 3 && !el.children.length) el.insertAdjacentHTML('beforeend', icon(el.dataset.icon, 16)); });
   }
-  document.querySelectorAll('.nav-item, .mobile-bar a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
-  const parent = Object.keys(SUBNAV).find(k => k === page || SUBNAV[k].map(slug).includes(page));
+  document.querySelectorAll('.nav-item, .mobile-bar a').forEach(a => a.classList.toggle('active', a.dataset.page === (isProduct ? 'products' : page)));
+  const parent = isProduct ? 'products' : Object.keys(SUBNAV).find(k => k === page || SUBNAV[k].map(slug).includes(page));
   document.querySelectorAll('.sub-li').forEach(li => { li.hidden = li.dataset.parent !== parent; });
   if (parent && parent !== page) document.querySelector(`#mainNav [data-page="${parent}"]`).classList.add('active');
   document.getElementById('skFloat').hidden = page === 'home';
@@ -85,3 +86,9 @@ document.addEventListener('keydown', e => {
 });
 document.getElementById('sidekickForm').addEventListener('submit', e => e.preventDefault());
 document.getElementById('helpLink').addEventListener('click', e => e.preventDefault());
+
+// Product page: the breadcrumb shows the product name once the title has scrolled away (live).
+document.getElementById('main').addEventListener('scroll', e => {
+  const bar = document.querySelector('.pd-bar');
+  if (bar) bar.classList.toggle('scrolled', e.target.scrollTop > 40);
+});
