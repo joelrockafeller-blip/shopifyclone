@@ -62,6 +62,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-28 Claude: Analytics charts are active: live's hover tooltip and guide line, keyboard, Polaris Viz load and
+  morph springs, bar hover, real sparklines; mod menu "Live orders". All in analytics.js / mod-menu.js.
+
 - 2026-11-28 Claude: Analytics header pinned like live; chart labels, lines, legends, funnel, sell-through and
   marketing cards moved to live's measured spots (tested in verify-analytics).
 

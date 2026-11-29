@@ -1071,7 +1071,8 @@ body.settings-mode .sub-li { display: none; }
 .an-fc { position: relative; padding-top: 88px; }
 .an-fc + .an-fc { padding-left: 10px; }
 .an-fc + .an-fc::before { content: ""; position: absolute; left: 0; top: 80px; bottom: 16px; width: 1px; background: #ebebeb; }
-.an-fl { display: block; max-width: calc(100% - 26px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 15px; color: #101010; }
+.an-fl { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 15px; color: #101010; }
+.an-fc:last-child .an-fl { max-width: calc(100% - 32px); }
 .an-fc b { display: block; margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 17px; }
 .an-fc small { display: flex; align-items: center; margin-top: 3px; font-size: 12px; font-weight: 500; line-height: 15px; color: #101010; }
 .an-arr { width: 6px; height: 6px; margin: 0 3px; }
@@ -1099,3 +1100,28 @@ body.settings-mode .sub-li { display: none; }
 .an-cohort td.c { background: #f7f8ff; color: #2c6ecb; }
 @media (max-width: 1100px) { .an-grid, .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .an-grid, .an-kpis { grid-template-columns: minmax(0, 1fr); } .an-c.wide { grid-column: auto; } .an-cohort { display: block; overflow-x: auto; } }
+
+/* Active charts (live hover read 2026-11-28; motion from Polaris Viz, the chart library live uses). */
+.an-plot { cursor: default; outline: none; }
+.an-plot:focus-visible { box-shadow: 0 0 0 2px #005bd3; border-radius: 4px; }
+.an-cross { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: #cbcbcf; pointer-events: none; }
+.an-pt { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #13acf0; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.an-pt.alt { background: rgba(10, 151, 213, .7); }
+.an-tip { position: fixed; left: 0; top: 0; z-index: 520; min-width: 196px; max-width: 70vw; padding: 8px; border-radius: 5px; background: #1b1b1b; color: #fcfcfc; pointer-events: none;
+  box-shadow: rgba(0, 0, 0, .06) 0 2px 2px -1px, rgba(0, 0, 0, .06) 0 3px 4px -2px, rgba(0, 0, 0, .12) 0 8px 16px -4px;
+  opacity: 0; transition: opacity .3s ease, transform .15s; }
+.an-tip.on { opacity: 1; }
+.an-tip p { margin: 0; }
+.an-tip-t { font-size: 12px; font-weight: 600; line-height: 16px; }
+.an-tip-d { display: flex; align-items: center; gap: 4px; margin-top: 4px !important; font-size: 11px; line-height: 16px; color: #a6a6a6; }
+.an-tip-d + .an-tip-v { margin-top: 6px !important; }
+.an-tip-v + .an-tip-d { margin-top: 12px !important; }
+.an-tip-d i { width: 8px; height: 8px; border-radius: 50%; background: #13acf0; flex: none; }
+.an-tip-d i.alt { background: rgba(10, 151, 213, .7); }
+.an-tip-v { display: inline-block; padding: 1px 4px; border-radius: 4px; background: #4a4a4a; font-size: 12px; font-weight: 450; line-height: 16px; }
+.an-spark { position: absolute; right: 31px; bottom: 9px; width: 63px; height: 20px; overflow: visible; }
+.an-bar { border-radius: 6px; transition: opacity .2s; outline: none; }
+.an-bars:hover .an-bar:not(:hover) { opacity: .3; }
+.an-funnel:hover .an-fc:not(:hover) .an-fbar { opacity: .3; }
+.an-fbar { transition: opacity .2s; }
+.mod-gap { margin-top: 8px; }

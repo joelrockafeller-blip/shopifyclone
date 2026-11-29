@@ -392,6 +392,23 @@ styles (ASSUMED, not read from live). Classes use the `su-` prefix (Settings alr
   cards draw labelled bars. Sales, orders, returning rate, cohorts and sell-through are computed from the orders;
   sessions are about 38 per order plus steady daily traffic, and device / location / referrer / landing page /
   funnel shares are fixed made-up splits of those. The two POS cards stay empty (the store has no POS).
+- Active charts. Live draws its charts with Polaris Viz (Shopify's open-source chart library,
+  github.com/Shopify/polaris-viz, MIT; read from a local copy, commit 9ec7b27, nothing copied into the repo):
+  - Hover (measured on live): a 1px #cbcbcf guide line snaps to the nearest point; each line gets a 5px-radius dot
+    in its colour with a 2px white ring (library: Point, LIGHT_THEME crossHair). Tooltip: #1b1b1b, 5px corners, 8px
+    padding, 196 wide (128 tall with two rows); title 12px/600 #fcfcfc; per line an 8px dot (#13acf0 today,
+    rgba(10,151,213,.7) yesterday) and the date "Nov 28, 2026, 2:00 PM" 11px #a6a6a6, then the value in a #4a4a4a
+    pill (12px/450, 1px 4px padding, 4px corners); rows 12px apart. It sits 24px right of the mouse at the mouse's
+    height (measured), flips left near the window's edge, fades in over 300ms and follows over 150ms (library).
+    Hours already past list today and yesterday; later hours only yesterday.
+  - Keyboard: a chart takes focus; arrow keys, Home and End move between points with the tooltip; Escape hides it.
+  - Motion (library constants): on load a line rises from the zero line into its shape, spring tension 140 /
+    friction 18; the area under it 120 / 20 clamped; a change of data morphs from the old shape, 190 / 26. Bars and
+    funnel bars grow from zero, 140 / 18. Opening the page replays the load; live orders morph in place.
+  - Bars (ours, ASSUMED): hovering a bar fades the others to 30% (library's dimming) and shows its value.
+  - KPI sparklines (ASSUMED look): with orders, the last 30 days' trend in the 63px slot.
+- Live orders (mod menu): a new order every 20-45s; the bell count goes up; Analytics redraws in place (same scroll
+  spot, lines morph); Orders, Customers, Live View and Home redraw unless a form has unsaved edits.
 - Test: tools/verify-analytics.cjs (positions are live's).
 
 ## Mod menu (ours, not on live; user's request 2026-11-28)

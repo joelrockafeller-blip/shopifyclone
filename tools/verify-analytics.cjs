@@ -48,7 +48,8 @@ const LIVE = [['Gross sales', 236, 102, 403, 74], ['Returning customer rate', 65
   near(await textAt('Performance by marketing channel', '$0'), [26, 165], 'marketing $0');
 
   // The title bar stays at the top while the page scrolls; its line shows once scrolled.
-  await page.evaluate(() => { document.getElementById('main').scrollTop = 1500; }); await page.waitForTimeout(200);
+  await page.evaluate(() => { document.getElementById('main').scrollTop = 1500; });
+  await page.waitForFunction(() => document.querySelector('.an-head').classList.contains('scrolled'));
   assert.deepEqual(await page.evaluate(() => { const h = document.querySelector('.an-head'), r = h.getBoundingClientRect(); return [Math.round(r.y), Math.round(r.height), h.classList.contains('scrolled')]; }), [4, 52, true]);
   await page.evaluate(() => { document.getElementById('main').scrollTop = 0; }); await page.waitForTimeout(200);
 
@@ -58,15 +59,57 @@ const LIVE = [['Gross sales', 236, 102, 403, 74], ['Returning customer rate', 65
   assert.equal((await page.textContent('.an-dot')).trim(), 'Today');
   assert.equal(await page.locator('.an-cohort tbody tr').count(), 9, 'All cohorts + 8 months');
 
-  // Orders fill it in.
+  // Hover (live): guide line, dots, and the dark tooltip with today's and yesterday's rows for an hour already past.
+  const tipText = () => page.evaluate(() => { const t = document.querySelector('.an-tip'); return t.classList.contains('on') ? [...t.querySelectorAll('p')].map(p => p.textContent).join(' | ') : ''; });
+  const big = await page.locator('.an-plot').first().boundingBox();
+  await page.mouse.move(big.x + big.width * 1 / 23, big.y + 60); await page.waitForTimeout(400);
+  assert.match(await tipText(), /^Total sales \| \w{3} \d+, \d{4}, 1:00 AM \| \$0\.00 \| \w{3} \d+, \d{4}, 1:00 AM \| \$0\.00$/);
+  assert.equal(await page.locator('.an-plot').first().locator('.an-cross').count(), 1);
+  assert.equal(await page.locator('.an-plot').first().locator('.an-pt').count(), 2);
+  const tipBox = await page.locator('.an-tip').boundingBox();
+  assert.deepEqual([Math.round(tipBox.width), Math.round(tipBox.height)], [196, 128], 'live tooltip size');
+  assert.ok(Math.abs(tipBox.x - (big.x + big.width / 23 + 24)) <= 2, 'tooltip 24px right of the mouse');
+  await page.mouse.move(5, 5); await page.waitForTimeout(400);
+  assert.equal(await tipText(), '', 'tooltip hides when the mouse leaves');
+
+  // Orders fill it in, and the line rises from zero when the page opens (Polaris Viz load spring).
   await page.evaluate(() => Store.addOrders(Array.from({ length: 40 }, (_, i) => ({ items: [{ product: 'nimbus-arc-lamp', price: 89, qty: 1 }], created: new Date(Date.now() - i * 6 * 36e5).toISOString(), email: `buyer${i % 25}@example.com`, name: `Buyer ${i % 25}`, fulfilled: true }))));
-  await page.evaluate(() => showPage('analytics')); await page.waitForTimeout(200);
+  const lineTop = () => page.evaluate(() => Math.min(...document.querySelector('.an-lt').getAttribute('points').split(' ').map(p => Number(p.split(',')[1]))));
+  await page.evaluate(() => showPage('analytics')); await page.waitForTimeout(40);
+  const early = await lineTop();
+  await page.waitForTimeout(1200);
+  const settled = await lineTop();
+  assert.ok(early > settled + 50, `the line rises into place: ${early} then ${settled}`);
   assert.equal((await page.textContent('.an-dot')).trim(), 'Last 30 days');
   assert.equal(await page.textContent('#sectionView .an-c.wide .an-big'), '$3,560.00');
   assert.equal(await page.locator('#sectionView .an-none').count(), 2, 'only the two POS cards stay empty');
   assert.match(await page.textContent('.an-kpi:nth-child(2) .an-v'), /^\d+(\.\d)?%$/, 'returning customer rate');
+  assert.equal(await page.locator('.an-kpi .an-spark').count(), 4, 'sparklines show the trend');
+
+  // Keyboard: arrow keys walk the points.
+  await page.focus('.an-plot');
+  await page.keyboard.press('End'); await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.evaluate(() => document.querySelector('.an-plot').dataset.at), '28');
+  assert.match(await tipText(), /^Total sales \| \w{3} \d+, \d{4} \| \$[\d,]+\.\d\d$/);
+  await page.keyboard.press('Escape');
+
+  // Bars: hovering one fades the others and shows its value.
+  // Scrolling hides any tooltip; let the scroll land before hovering.
+  await page.evaluate(() => { document.getElementById('main').scrollTop = 1100; });
+  await page.waitForFunction(() => document.querySelector('.an-head').classList.contains('scrolled')); await page.waitForTimeout(300);
+  const devices = page.locator('.an-c', { has: page.locator('.an-t', { hasText: 'Sessions by device type' }) });
+  const bar = await devices.locator('.an-bar').nth(1).boundingBox();
+  await page.mouse.move(bar.x + 30, bar.y + 6); await page.waitForTimeout(400);
+  assert.match(await tipText(), /^Sessions by device type \| Desktop \| [\d,]+$/);
+  assert.equal(await devices.locator('.an-bar').first().evaluate(n => getComputedStyle(n).opacity), '0.3');
+
+  // A live order (mod menu) redraws in place: same scroll spot, one more order.
+  const before = await page.evaluate(() => [document.getElementById('main').scrollTop, Store.get().orders.length]);
+  await page.evaluate(() => ShopMod.liveOrder()); await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(() => [document.getElementById('main').scrollTop, Store.get().orders.length]), [before[0], before[1] + 1]);
+  assert.equal(await page.textContent('.an-kpi:nth-child(4) .an-v'), String(before[1] + 1));
 
   assert.deepEqual(errors, []);
-  console.log('PASS analytics: 24 cards at live positions, dotted titles, empty look, filled from orders');
+  console.log('PASS analytics: 24 cards at live positions, dotted titles, empty look, hover tooltips, motion, keyboard, bars, live orders');
   await browser.close();
 })().catch(err => { console.error(err); process.exit(1); });

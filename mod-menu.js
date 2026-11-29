@@ -5,7 +5,7 @@
 // The card remembers its settings, where it was dragged and whether it was open, collapsed or see-through.
 (() => {
   const KEY = 'shopify-clone-mod-v1';
-  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, badge: 12, name: 'My Store', target: 10000, days: 30, open: false, collapsed: false, ghost: false, pos: null },
+  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, open: false, collapsed: false, ghost: false, pos: null },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep for this page */ } };
   const e = Store.esc, $ = Store.money;
@@ -56,7 +56,26 @@
     done(`${list.length} orders added · ${$(Store.sales())} in sales`);
   };
   const done = msg => { toast(msg); refreshPage(); render(); };
-  const refreshPage = () => { if (!window.dirty) showPage(location.hash.slice(1) || 'home'); };
+  // Analytics redraws in place (keeps the scroll spot, lines morph); other pages redraw unless a form is being edited.
+  const refreshPage = () => { if (window.refreshAnalytics && window.refreshAnalytics()) return; if (!window.dirty) showPage(location.hash.slice(1) || 'home'); };
+
+  // Live orders: while on, a new order arrives every 20-45s (dated now) and the bell count goes up by one, so the
+  // admin looks busy while you watch. Pages that list orders update; a page with unsaved edits is left alone.
+  let nextLive = 0;
+  setInterval(() => {
+    if (!state.liveOrders || document.hidden || !Store.get().products.some(p => Number(p.price) > 0)) return;
+    if (!nextLive) { nextLive = Date.now() + 20000 + Math.random() * 25000; return; }
+    if (Date.now() < nextLive) return;
+    nextLive = Date.now() + 20000 + Math.random() * 25000;
+    liveOrder();
+  }, 2000);
+  function liveOrder() {
+    const o = makeOrder(1, []); o.created = new Date().toISOString();
+    Store.addOrders([o]);
+    state.badge = Math.min(99, state.badge + 1); save(); applyBadge();
+    if (/^#(analytics|orders|customers|live-view|home)?$/.test(location.hash)) refreshPage();
+    render();
+  }
 
   // ---------- Store name (shown everywhere the page says "My Store"), badge, visitors ----------
   const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'S';
@@ -72,7 +91,8 @@
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => rename(n.nodeType === 3 ? n.parentNode || n : n)))).observe(document.documentElement, { childList: true, subtree: true });
   const applyBadge = () => { const b = document.querySelector('.bell .badge'); if (b) { b.textContent = state.badge; b.hidden = !(state.badge > 0); } };
   let live = state.visitors;
-  window.ShopMod = { visitors: () => live };
+  // liveOrder: one live order now (the tests use it instead of waiting 20-45s).
+  window.ShopMod = { visitors: () => live, liveOrder: () => liveOrder() };
   setInterval(() => {
     if (!state.wobble || !state.visitors) { live = state.visitors; } else { live = Math.max(0, Math.round(state.visitors + (Math.random() - .5) * Math.max(2, state.visitors * .2))); }
     const el = document.getElementById('lvVisitors');
@@ -103,6 +123,7 @@
       <input id="modFul" type="range" min="0" max="100" step="5" aria-label="Share of new orders already fulfilled">
       <div class="mod-label">Live visitors</div>
       <div class="mod-row"><input id="modVisitors" type="number" min="0" step="1" aria-label="Visitors right now"><label class="mod-check"><input id="modWobble" type="checkbox"> Move a little</label></div>
+      <label class="mod-check mod-gap"><input id="modLive" type="checkbox"> Live orders (a new one every 20-45s)</label>
       <div class="mod-label">Notifications</div>
       <div class="mod-row"><input id="modBadge" type="number" min="0" max="99" step="1" aria-label="Notification count"></div>
       <div class="mod-label">Store name</div>
@@ -123,6 +144,7 @@
     set('#modTarget', state.target); set('#modDays', state.days); set('#modAov', state.aov); set('#modFul', state.fulfilled);
     set('#modVisitors', state.visitors); set('#modBadge', state.badge); set('#modName', state.name);
     q('#modWobble').checked = state.wobble;
+    q('#modLive').checked = state.liveOrders;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
     q('#modFulOut').textContent = state.fulfilled + '%';
     if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }
@@ -155,6 +177,7 @@
     if (t.id === 'modFul') state.fulfilled = n;
     if (t.id === 'modVisitors') { state.visitors = Math.max(0, Math.round(n) || 0); live = state.visitors; const el = document.getElementById('lvVisitors'); if (el) el.textContent = live; }
     if (t.id === 'modWobble') state.wobble = t.checked;
+    if (t.id === 'modLive') { state.liveOrders = t.checked; nextLive = 0; }
     if (t.id === 'modBadge') { state.badge = Math.min(99, Math.max(0, Math.round(n) || 0)); applyBadge(); }
     save(); render();
   });
