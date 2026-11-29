@@ -1,4 +1,4 @@
-// Shop presets (shops.js + the mod menu's "Shop preset" row; DESIGN.md "Shop presets"): picking a kind of shop and
+// Shop presets (shops.js + the mod menu's "Shop preset" row; DESIGN.md "Shop presets"): picking one of the sixteen
 // pressing Set up fills the store with that shop — products with prices, stock, categories and drawn pictures, its
 // collections, an About page, the store's name — and, with the box ticked, 25 made-up orders. Installing a preset
 // starts from a clean store, so nothing is left over from the one before.
@@ -16,11 +16,41 @@ const { launch, openAdmin } = require('./browser.cjs');
   await page.keyboard.press('Alt+M');
   await card.waitFor();
 
-  // Six kinds of shop, the plant shop first, and orders come with it unless you say otherwise.
-  assert.deepEqual(await card.locator('#modShop option').allTextContents(),
-    ['Plants & pots', 'Watch shop', 'Clothing shop', 'Coffee roaster', 'Skincare shop', 'Bike shop']);
+  // Sixteen kinds of shop, the plant shop first, and orders come with it unless you say otherwise.
+  const labels = await card.locator('#modShop option').allTextContents();
+  assert.equal(labels.length, 16);
+  assert.equal(labels[0], 'Plants & pots');
+  ['Watch shop', 'Clothing shop', 'Bakery', 'Sneaker shop', 'Board game shop', 'Art prints', 'Stationery shop'].forEach(l => assert.ok(labels.includes(l), `${l} is in the list`));
+  assert.equal(new Set(labels).size, labels.length, 'no two shops share a name');
   assert.equal(await card.locator('#modShop').inputValue(), 'plants');
   assert.equal(await card.locator('#modShopOrders').isChecked(), true);
+
+  // Every one of them installs a whole shop: seven products with prices, stock and a picture, four collections
+  // (live's Home page one and the shop's three), none of them empty, a file per picture and an About page.
+  const all = await page.evaluate(() => window.Shops.list().map(s => {
+    window.Shops.setup(s.id);
+    const d = Store.get();
+    return {
+      id: s.id, name: s.name, products: d.products.length, ids: d.products.map(p => p.id), files: d.files.length,
+      sellable: d.products.every(p => p.price > 0 && p.inventory > 0 && p.image.startsWith('data:image/svg+xml') && p.vendor === s.name && p.category),
+      collections: d.collections.length, empty: d.collections.filter(c => !c.products.length).length,
+      stray: d.collections.some(c => c.products.some(id => !d.products.some(p => p.id === id))),
+      about: d.pages.some(p => p.id === 'about' && /made-up/.test(p.content)),
+    };
+  }));
+  assert.equal(all.length, 16);
+  all.forEach(s => {
+    assert.equal(s.products, 7, `${s.id}: seven products`);
+    assert.equal(new Set(s.ids).size, 7, `${s.id}: no two products share a handle`);
+    assert.equal(s.sellable, true, `${s.id}: every product is priced, in stock, pictured and filed under a category`);
+    assert.equal(s.files, 7, `${s.id}: a file per picture`);
+    assert.equal(s.collections, 4, `${s.id}: Home page plus three`);
+    assert.equal(s.empty, 0, `${s.id}: no empty collection`);
+    assert.equal(s.stray, false, `${s.id}: collections only hold products that exist`);
+    assert.equal(s.about, true, `${s.id}: an About page`);
+  });
+  assert.equal(new Set(all.map(s => s.name)).size, 16, 'every shop has its own store name');
+  await page.evaluate(() => Store.reset());
 
   // A watch shop, catalogue only.
   await card.locator('#modShopOrders').uncheck();
@@ -86,6 +116,6 @@ const { launch, openAdmin } = require('./browser.cjs');
   assert.deepEqual(await page.evaluate(() => Store.get().products.map(p => p.id)), ['nimbus-arc-lamp']);
 
   assert.deepEqual(errors, []);
-  console.log('PASS shop presets: six kinds, catalogue with pictures and collections, About page, store name, 25 orders, clean install, reset');
+  console.log('PASS shop presets: sixteen kinds, catalogue with pictures and collections, About page, store name, 25 orders, clean install, reset');
   await browser.close();
 })().catch(err => { console.error(err); process.exit(1); });

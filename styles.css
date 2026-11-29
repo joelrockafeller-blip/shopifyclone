@@ -1013,7 +1013,8 @@ body.settings-mode .sub-li { display: none; }
 .mod-row { display: flex; gap: 6px; align-items: center; }
 .mod-row > button, .mod-row > select { flex: 1; }
 .mod-row > select { flex: 0 0 82px; padding: 0 6px; }
-.mod-row > select.mod-wide { flex: 1 1 auto; }
+.mod-row > select.mod-wide { flex: 1 1 0; min-width: 0; }
+.mod-row > select.mod-wide + button { flex: 0 0 auto; }
 .mod-card button:not(.mod-head button), .mod-card select { height: 28px; padding: 0 10px; border-radius: 8px; background: #303030; color: #fff; font-weight: 500; }
 .mod-card button:not(.mod-head button):hover { background: #3d3d3d; }
 .mod-card input[type="number"], .mod-card input[type="text"] { width: 100%; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: #262626; color: #fff; outline: none; }

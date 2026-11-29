@@ -62,6 +62,10 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Ten more shop presets (sixteen in all: jewellery, books, candles, pets, bakery, sneakers,
+  board games, home & kitchen, art prints, stationery). verify-shops now installs every one of them and checks
+  its catalogue, collections and About page. 14/14 passing.
+
 - 2026-11-29 Claude: Mod menu sets a whole shop up in one press (shops.js): six made-up shops (plants, watches,
   clothing, coffee, skincare, bikes) with products, drawn pictures, collections, an About page, the store name
   and 25 orders. Store.installShop starts from a clean store. New verify-shops test; 14/14 passing.

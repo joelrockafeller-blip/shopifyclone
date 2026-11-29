@@ -467,14 +467,18 @@ section is ASSUMED and UNVERIFIED: re-measure it on a store with orders before t
 
 ## Shop presets (ours, not on live; user's request 2026-11-29)
 
-The mod menu's "Shop preset" row: a picker of six made-up shops and a Set up button, with "and 25 orders" ticked by
+The mod menu's "Shop preset" row: a picker of sixteen made-up shops and a Set up button, with "and 25 orders" ticked by
 default. Nothing here is copied from a real store — the names, products, prices, stock and pictures are invented, and
 the pictures are SVG tiles (the shop's two colours and the product's initials) written straight into the page as data
 URIs, so nothing is downloaded and the Files page has something to list.
 
-- The six: Plants & pots (Fern & Form), Watch shop (Northbank Watch Co.), Clothing shop (Linen & Lark), Coffee roaster
-  (Cinder Roast Coffee), Skincare shop (Still Water Skin), Bike shop (Grit & Gravel Bikes). Seven products each,
-  priced from $9 to $1,200 so the Average order slider has something to work with, one or two of them on sale.
+- The sixteen: Plants & pots (Fern & Form), Watch shop (Northbank Watch Co.), Clothing shop (Linen & Lark), Coffee
+  roaster (Cinder Roast Coffee), Skincare shop (Still Water Skin), Bike shop (Grit & Gravel Bikes), Jewellery shop
+  (Quartz Row), Bookshop (Second Spine Books), Candle shop (Low Tide Candles), Pet shop (Paw & Paddock), Bakery
+  (Sunday Crumb Bakery), Sneaker shop (Eighth Street Sneakers), Board game shop (Hex & Hearth Games), Home & kitchen
+  (Copper Kettle Kitchen), Art prints (Paper Harbour Prints), Stationery shop (Margin & Rule). Seven products each,
+  priced from $9 to $1,200 so the Average order slider has something to work with, one or two of them on sale, and
+  every product in a category one of the shop's collections is named after.
 - Setting one up starts from a clean store (`Store.installShop`): products, collections, files and the About page are
   the shop's; orders, customers and drafts go, since their lines would point at products that no longer exist. The
   default menus and the two default pages stay, as live's dev store has them, and a "Home page" collection is kept
