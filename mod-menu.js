@@ -6,7 +6,7 @@
 // The card remembers its settings, where it was dragged and whether it was open, collapsed or see-through.
 (() => {
   const KEY = 'shopify-clone-mod-v1';
-  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, shop: 'plants', shopOrders: true, flash: '', open: false, collapsed: false, ghost: false, pos: null },
+  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, shop: 'plants', shopOrders: true, push: false, flash: '', open: false, collapsed: false, ghost: false, pos: null },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep for this page */ } };
   const e = Store.esc, $ = Store.money;
@@ -92,6 +92,7 @@
   function liveOrder() {
     const o = makeOrder(1, []); o.created = new Date().toISOString();
     Store.addOrders([o]);
+    if (state.push && window.ChaChing && ChaChing.granted()) ChaChing.ring(ChaChing.forOrder(Store.get().orders[0]));
     state.badge = Math.min(99, state.badge + 1); save(); applyBadge();
     if (/^#(analytics|orders|customers|live-view|home)?$/.test(location.hash)) refreshPage();
     render();
@@ -148,6 +149,8 @@
       <div class="mod-label">Live visitors</div>
       <div class="mod-row"><input id="modVisitors" type="number" min="0" step="1" aria-label="Visitors right now"><label class="mod-check"><input id="modWobble" type="checkbox"> Move a little</label></div>
       <label class="mod-check mod-gap"><input id="modLive" type="checkbox"> Live orders (a new one every 20-45s)</label>
+      <div class="mod-row mod-gap"><label class="mod-check"><input id="modPush" type="checkbox"> Push to my phone</label><button type="button" data-mod="testpush" class="mod-quiet">Test</button></div>
+      <p class="mod-why" id="modPushWhy"></p>
       <div class="mod-label">Notifications</div>
       <div class="mod-row"><input id="modBadge" type="number" min="0" max="99" step="1" aria-label="Notification count"></div>
       <div class="mod-label">Store name</div>
@@ -211,6 +214,11 @@
     pickBtn.querySelector('span').textContent = shopLabel(state.shop);
     options().forEach(b => b.setAttribute('aria-selected', String(b.dataset.shop === state.shop)));
     q('#modShopOrders').checked = state.shopOrders;
+    const push = window.ChaChing;
+    q('#modPush').checked = state.push && !!(push && push.granted());
+    q('#modPush').disabled = !(push && push.available());
+    q('[data-mod="testpush"]').disabled = !(push && push.available());
+    q('#modPushWhy').textContent = !push || !push.available() ? 'Only on the hosted clone, over https' : state.push ? 'Every order rings your phone' : '';
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
@@ -229,6 +237,7 @@
     else if (act === 'add25') addOrders(25);
     else if (act === 'add100') addOrders(100);
     else if (act === 'fill') fillTarget();
+    else if (act === 'testpush') { ChaChing.ring({ total: $(89), item: 'Nimbus Arc Lamp', city: 'London' }).then(r => toast(r.ok ? 'Push sent' : r.why)); return; }
     else if (act === 'pick') { if (picker.hidden) openPick(); else closePick(true); return; }
     else if (act === 'shop') return setupShop();
     else if (act === 'clear') { Store.clearFakeOrders(); done('Made-up orders cleared'); }
@@ -248,6 +257,12 @@
     if (t.id === 'modFul') state.fulfilled = n;
     if (t.id === 'modVisitors') { state.visitors = Math.max(0, Math.round(n) || 0); live = state.visitors; const el = document.getElementById('lvVisitors'); if (el) el.textContent = live; }
     if (t.id === 'modShopOrders') state.shopOrders = t.checked;
+    if (t.id === 'modPush') {
+      state.push = t.checked;
+      save();
+      if (t.checked) ChaChing.subscribe().then(r => { if (!r.ok) { state.push = false; save(); toast(r.why); } else toast('Push on — orders will ring your phone'); render(); });
+      else ChaChing.unsubscribe();
+    }
     if (t.id === 'modWobble') state.wobble = t.checked;
     if (t.id === 'modLive') { state.liveOrders = t.checked; nextLive = 0; }
     if (t.id === 'modBadge') { state.badge = Math.min(99, Math.max(0, Math.round(n) || 0)); applyBadge(); }

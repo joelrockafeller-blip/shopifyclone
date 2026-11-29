@@ -521,6 +521,24 @@ the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run 
   published, but the provenance is recorded all the same.
 - A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
 
+## Phone push (ours, not on live; user's request 2026-11-29)
+
+The Shopify app rings a seller's phone on every sale. The hosted clone does the same, through OneSignal.
+
+- `onesignal.js` loads OneSignal's web SDK on the hosted copy only. On 127.0.0.1 it does nothing at all: the local
+  clone has no Worker behind it and the tests must not call out to anyone, so `ChaChing.available()` is false and
+  the mod menu greys the switch out.
+- `OneSignalSDKWorker.js` sits at the site root because a web push service worker has to be served from the site's
+  own origin; it only imports OneSignal's own worker.
+- Nothing is pushed from the page: a page cannot notify another device, and the REST key must never sit in a public
+  page. An order POSTs to `/api/cha-ching` on our own Cloudflare Worker (`worker.js`), which reads the key from its
+  secret `ONESIGNAL_REST_KEY` and asks OneSignal to send to every subscription.
+- The mod menu has "Push to my phone" with a Test button. Turning it on asks for notification permission there and
+  then, so the admin is never interrupted by a prompt of its own; turning it off opts the device out.
+- What lands: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London", opening the clone's Orders page.
+- iPhone: web push only works once the site is added to the Home Screen (iOS 16.4+). Android Chrome works as is.
+- App: "recolne App" (c5651bee-87cd-480c-a337-e2e9b913cbe6), site https://shopifyclone.reclone.workers.dev.
+
 ## Payouts (ours; the dev store has never taken a payment, 2026-11-29)
 
 payouts.js. Finance and Payouts keep live's measured empty states until the store sells; from the first order they

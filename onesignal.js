@@ -1,0 +1,73 @@
+// Phone push (ours, not on live; DESIGN.md "Phone push"). On the hosted copy of the clone, every made-up order can
+// ring the phone the way the Shopify app's "Cha-ching" does.
+//
+// How it hangs together: this file loads OneSignal's web SDK and asks for notification permission the first time
+// the switch in the mod menu is turned on; the browser subscribes against OneSignalSDKWorker.js at the site root.
+// Sending is not done here — a page cannot push to another device, and the REST key must not be in a public page —
+// so an order POSTs to /api/cha-ching on our own Worker (worker.js), which holds the key as a secret and asks
+// OneSignal to send it.
+//
+// Off on 127.0.0.1: the local clone has no Worker behind it, and the tests must not call out to anyone. Everything
+// below is skipped there, so window.ChaChing.available() is false and the mod menu greys its switch out.
+(() => {
+  const APP_ID = 'c5651bee-87cd-480c-a337-e2e9b913cbe6';
+  const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  const available = !local && 'serviceWorker' in navigator && 'Notification' in window;
+  let ready = false;
+
+  if (available) {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    const sdk = document.createElement('script');
+    sdk.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+    sdk.defer = true;
+    document.head.append(sdk);
+    window.OneSignalDeferred.push(async OneSignal => {
+      // No prompt of its own: the switch in the mod menu asks, so the admin is never interrupted by one.
+      await OneSignal.init({ appId: APP_ID, serviceWorkerPath: 'OneSignalSDKWorker.js', autoResubscribe: true, promptOptions: { slidedown: { enabled: false } } });
+      ready = true;
+    });
+  }
+
+  const onSignal = fn => new Promise(resolve => {
+    if (!available) return resolve(null);
+    window.OneSignalDeferred.push(async OneSignal => resolve(await fn(OneSignal)));
+  });
+
+  // Turning the switch on: ask the browser, then report what the phone said.
+  async function subscribe() {
+    if (!available) return { ok: false, why: 'Push only works on the hosted clone' };
+    if (Notification.permission === 'denied') return { ok: false, why: 'Notifications are blocked for this site' };
+    await onSignal(async OneSignal => {
+      if (Notification.permission !== 'granted') await OneSignal.Notifications.requestPermission();
+      if (Notification.permission === 'granted') await OneSignal.User.PushSubscription.optIn();
+    });
+    const on = await onSignal(OneSignal => !!OneSignal.User.PushSubscription.optedIn);
+    return on ? { ok: true } : { ok: false, why: 'Not subscribed yet' };
+  }
+  const unsubscribe = () => onSignal(OneSignal => OneSignal.User.PushSubscription.optOut());
+
+  // One order, one push. The Worker holds the key; this only says what happened.
+  async function ring({ total, item, city } = {}) {
+    if (!available) return { ok: false, why: 'Push only works on the hosted clone' };
+    try {
+      const r = await fetch('/api/cha-ching', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ total, item, city }) });
+      const out = await r.json().catch(() => ({}));
+      return r.ok ? { ok: true } : { ok: false, why: (out.error || `The Worker said ${r.status}`) };
+    } catch (e) {
+      return { ok: false, why: 'Could not reach the push endpoint' };
+    }
+  }
+
+  window.ChaChing = {
+    available: () => available,
+    ready: () => ready,
+    granted: () => available && Notification.permission === 'granted',
+    subscribe, unsubscribe, ring,
+    // What an order says on the lock screen: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London".
+    forOrder(order) {
+      const line = order.items && order.items[0];
+      const product = line && Store.product(line.product);
+      return { total: Store.money(order.total), item: product ? product.title : 'New order', city: '' };
+    },
+  };
+})();

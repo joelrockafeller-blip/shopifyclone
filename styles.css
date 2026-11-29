@@ -1180,6 +1180,9 @@ body.settings-mode .sub-li { display: none; }
 .an-funnel:hover .an-fc:not(:hover) .an-fbar { opacity: .3; }
 .an-fbar { transition: opacity .2s; }
 .mod-gap { margin-top: 8px; }
+.mod-why { margin: 6px 0 0; color: #8a8a8a; }
+.mod-card input:disabled, .mod-card button:disabled { opacity: .45; }
+.mod-card input:disabled + *, .mod-check:has(input:disabled) { color: #8a8a8a; }
 
 /* Home with sales (home-sales.js). Sizes read from a 2026 admin walkthrough video, scaled by the 620px Sidekick box;
    ASSUMED within a few px (DESIGN.md "Home with sales"). */

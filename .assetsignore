@@ -8,5 +8,6 @@ assets/shops/credits.json
 package.json
 package-lock.json
 wrangler.toml
+worker.js
 .assetsignore
 .gitignore

@@ -6,7 +6,12 @@
 name = "shopifyclone"
 compatibility_date = "2026-11-28"
 
+# The Worker serves the static files and handles /api/cha-ching (the phone push). ONESIGNAL_REST_KEY is a secret
+# set on the Worker itself, not kept here.
+main = "worker.js"
+
 [assets]
 directory = "./"
+binding = "ASSETS"
 # Unknown paths get index.html, which then reads the hash route (live's own 404 page is drawn by app.js).
 not_found_handling = "single-page-application"
