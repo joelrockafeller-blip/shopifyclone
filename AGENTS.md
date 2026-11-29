@@ -56,11 +56,15 @@ The live admin needs a signed-in store, so references come from several places (
 
 - `index.html` (shell, Home, Products), `styles.css`, `icons.js` (live's icon paths), `app.js` (routing, search),
   `pages.js` (section pages), `product.js` (product page), `store.js` (saved data), `actions.js` (forms,
-  save bar, toasts, list pages built from the data).
+  save bar, toasts, list pages built from the data), `shops.js` (the mod menu's made-up shop presets).
 - `assets/`: images. `DESIGN.md`: the record of everything measured.
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-29 Claude: Mod menu sets a whole shop up in one press (shops.js): six made-up shops (plants, watches,
+  clothing, coffee, skincare, bikes) with products, drawn pictures, collections, an About page, the store name
+  and 25 orders. Store.installShop starts from a clean store. New verify-shops test; 14/14 passing.
 
 - 2026-11-29 Claude: Home after the first sale (home-sales.js): topbar metrics strip with sparklines, the
   643x457 hover card, date picker, channel menu, greeting, fulfil task and Orders count. Analytics lines are

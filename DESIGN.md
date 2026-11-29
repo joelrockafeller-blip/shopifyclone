@@ -465,6 +465,28 @@ section is ASSUMED and UNVERIFIED: re-measure it on a store with orders before t
 - Numbers come from the store's own orders, with sessions modelled as Analytics models them (orders x 38 plus steady
   daily traffic) so the two screens agree.
 
+## Shop presets (ours, not on live; user's request 2026-11-29)
+
+The mod menu's "Shop preset" row: a picker of six made-up shops and a Set up button, with "and 25 orders" ticked by
+default. Nothing here is copied from a real store — the names, products, prices, stock and pictures are invented, and
+the pictures are SVG tiles (the shop's two colours and the product's initials) written straight into the page as data
+URIs, so nothing is downloaded and the Files page has something to list.
+
+- The six: Plants & pots (Fern & Form), Watch shop (Northbank Watch Co.), Clothing shop (Linen & Lark), Coffee roaster
+  (Cinder Roast Coffee), Skincare shop (Still Water Skin), Bike shop (Grit & Gravel Bikes). Seven products each,
+  priced from $9 to $1,200 so the Average order slider has something to work with, one or two of them on sale.
+- Setting one up starts from a clean store (`Store.installShop`): products, collections, files and the About page are
+  the shop's; orders, customers and drafts go, since their lines would point at products that no longer exist. The
+  default menus and the two default pages stay, as live's dev store has them, and a "Home page" collection is kept
+  with the first three products, which is what the dev store shows.
+- Collections: one per category, plus a window like "New in" or "Best sellers" that holds the three newest.
+- The store is renamed after the shop, through the mod menu's own rename, so the page reloads; the toast ("Watch shop
+  set up · 7 products · 25 orders") waits in the saved state and appears once the page is back.
+- With the box ticked, 25 orders are made the same way the +25 button makes them (the Average order and Already
+  fulfilled sliders apply), so Home, Orders, Customers and Analytics all have something to show at once.
+- A long store name now stays on the sidebar button's one 30px line and ends in an ellipsis. ASSUMED: live has only
+  ever been seen as "My Store", which fits, so what it does with a longer one is not known.
+
 ## Seller reference index (started 2026-11-28; timestamps still to do)
 
 Found with Agent Reach (YouTube, Reddit, web search). Nothing downloaded. Transcripts and timestamps are NOT

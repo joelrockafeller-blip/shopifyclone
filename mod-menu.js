@@ -1,11 +1,12 @@
 // Mod menu (user's request, 2026-11-28; ours, not on live): a hidden draggable card, opened with Alt+M or by typing
-// "mod" outside a text field. It makes the store look like it sells: made-up paid orders (+5 / +25 / +100, or enough to
+// "mod" outside a text field. It sets the store up as a shop of a kind in one press (shops.js: a plant shop, a watch
+// shop, clothing, coffee, skincare, bikes) and makes it look like it sells: made-up paid orders (+5 / +25 / +100, or enough to
 // reach a sales target over 7, 30 or 90 days), their average size and how many are already fulfilled, the Live View
 // visitor count, the notification badge and the store's name. "Clear made-up orders" removes only its own orders.
 // The card remembers its settings, where it was dragged and whether it was open, collapsed or see-through.
 (() => {
   const KEY = 'shopify-clone-mod-v1';
-  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, open: false, collapsed: false, ghost: false, pos: null },
+  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, shop: 'plants', shopOrders: true, flash: '', open: false, collapsed: false, ghost: false, pos: null },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep for this page */ } };
   const e = Store.esc, $ = Store.money;
@@ -56,6 +57,25 @@
     done(`${list.length} orders added · ${$(Store.sales())} in sales`);
   };
   const done = msg => { toast(msg); refreshPage(); render(); };
+
+  // ---------- Shop presets (shops.js) ----------
+  // One press fills the admin with a made-up shop of the chosen kind, names the store after it and, if the box is
+  // ticked, gives it 25 orders so it looks like it has been trading. The page reloads, because the store's name is
+  // swapped into text that is already drawn; the message waits in `flash` and appears once the page is back.
+  const setupShop = () => {
+    const s = window.Shops.setup(state.shop);
+    state.shop = s.id;
+    state.name = s.name;
+    let msg = `${s.label} set up · ${s.count} products`;
+    if (state.shopOrders) {
+      const regulars = [];
+      Store.addOrders(Array.from({ length: 25 }, () => makeOrder(state.days, regulars)));
+      msg += ' · 25 orders';
+    }
+    state.flash = msg;
+    save();
+    location.reload();
+  };
   // Analytics redraws in place (keeps the scroll spot, lines morph); other pages redraw unless a form is being edited.
   const refreshPage = () => { if (window.refreshAnalytics && window.refreshAnalytics()) return; if (!window.dirty) showPage(location.hash.slice(1) || 'home'); };
 
@@ -111,6 +131,9 @@
       <button type="button" data-mod="close" aria-label="Close" title="Close (Alt+M)">×</button></header>
     <div class="mod-body">
       <p class="mod-stats"></p>
+      <div class="mod-label">Shop preset</div>
+      <div class="mod-row"><select id="modShop" class="mod-wide" aria-label="Shop preset"></select><button type="button" data-mod="shop">Set up</button></div>
+      <label class="mod-check mod-gap"><input id="modShopOrders" type="checkbox"> and 25 orders</label>
       <div class="mod-label">Add orders</div>
       <div class="mod-row"><button type="button" data-mod="add5">+5</button><button type="button" data-mod="add25">+25</button><button type="button" data-mod="add100">+100</button></div>
       <div class="mod-label">Sales target</div>
@@ -132,6 +155,7 @@
     </div>`;
   document.body.append(card);
   const q = s => card.querySelector(s);
+  q('#modShop').innerHTML = window.Shops.list().map(s => `<option value="${s.id}">${e(s.label)}</option>`).join('');
 
   function render() {
     card.hidden = !state.open;
@@ -142,7 +166,8 @@
     q('.mod-stats').textContent = `${$(Store.sales())} in sales · ${os.length} order${os.length === 1 ? '' : 's'}${fake ? ` (${fake} made up)` : ''}`;
     const set = (sel, v) => { const el = q(sel); if (document.activeElement !== el) el.value = v; };
     set('#modTarget', state.target); set('#modDays', state.days); set('#modAov', state.aov); set('#modFul', state.fulfilled);
-    set('#modVisitors', state.visitors); set('#modBadge', state.badge); set('#modName', state.name);
+    set('#modVisitors', state.visitors); set('#modBadge', state.badge); set('#modName', state.name); set('#modShop', state.shop);
+    q('#modShopOrders').checked = state.shopOrders;
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
@@ -161,6 +186,7 @@
     else if (act === 'add25') addOrders(25);
     else if (act === 'add100') addOrders(100);
     else if (act === 'fill') fillTarget();
+    else if (act === 'shop') return setupShop();
     else if (act === 'clear') { Store.clearFakeOrders(); done('Made-up orders cleared'); }
     else if (act === 'reset') { Store.reset(); done('Store reset'); }
     else if (act === 'name') {
@@ -176,6 +202,8 @@
     if (t.id === 'modAov') state.aov = n;
     if (t.id === 'modFul') state.fulfilled = n;
     if (t.id === 'modVisitors') { state.visitors = Math.max(0, Math.round(n) || 0); live = state.visitors; const el = document.getElementById('lvVisitors'); if (el) el.textContent = live; }
+    if (t.id === 'modShop') state.shop = t.value;
+    if (t.id === 'modShopOrders') state.shopOrders = t.checked;
     if (t.id === 'modWobble') state.wobble = t.checked;
     if (t.id === 'modLive') { state.liveOrders = t.checked; nextLive = 0; }
     if (t.id === 'modBadge') { state.badge = Math.min(99, Math.max(0, Math.round(n) || 0)); applyBadge(); }
@@ -208,6 +236,8 @@
   });
 
   Store.on(render);
+  // A message left by the press that reloaded the page (setting a shop up, renaming the store).
+  if (state.flash) { const m = state.flash; state.flash = ''; save(); setTimeout(() => toast(m), 400); }
   rename(document.documentElement);
   applyBadge();
   render();

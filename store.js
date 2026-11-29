@@ -124,6 +124,23 @@
       data.orders.sort((a, b) => b.created.localeCompare(a.created));
       save();
     },
+    // Shop presets (shops.js, from the mod menu): start a clean store and put a whole made-up shop in it. Orders,
+    // customers and drafts go, since their lines point at products that are about to be replaced; the default menus
+    // and pages stay, as live's dev store has them, with the shop's own About page added.
+    installShop(shop) {
+      data = seed();
+      data.products = shop.products.map((p, i) => ({
+        id: slugify(p.title), title: p.title, description: p.description || '', price: p.price, compareAt: p.compareAt || '',
+        status: 'Active', inventory: p.inventory || 0, category: p.category || '', vendor: shop.name, type: p.type || '',
+        image: p.image || '', sku: '', created: new Date(Date.now() - (shop.products.length - i) * 864e5).toISOString(),
+      }));
+      const home = { id: 'home-page', title: 'Home page', description: '', products: data.products.slice(0, 3).map(p => p.id), created: now() };
+      data.collections = [home, ...shop.collections.map(c => ({ id: slugify(c.title), title: c.title, description: c.description || '', products: c.products.map(slugify), created: now() }))];
+      data.files = data.products.filter(p => p.image).map((p, i) => ({ id: 'f' + (i + 1), name: p.id + '.svg', url: p.image, alt: p.title, size: p.image.length, type: 'image/svg+xml', created: p.created }));
+      data.pages = [...data.pages, ...(shop.pages || []).map(pg => ({ id: slugify(pg.title), title: pg.title, content: pg.content, visible: true, updated: now() }))];
+      data.shop = shop.id;
+      save();
+    },
     clearFakeOrders() {
       data.orders.filter(o => o.fake).forEach(o => { const c = this.customer(o.customer); if (c) { c.orders--; c.spent -= o.total; } });
       data.orders = data.orders.filter(o => !o.fake);
