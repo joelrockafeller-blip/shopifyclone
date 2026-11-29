@@ -1022,3 +1022,52 @@ body.settings-mode .sub-li { display: none; }
 .mod-card .mod-quiet { background: transparent; box-shadow: inset 0 0 0 1px #3d3d3d; }
 .mod-card .mod-danger { background: #c70a24; }
 .mod-card .mod-danger:hover { background: #a00c1f; }
+
+/* Analytics (live /analytics, 1920x945, 2026-11-28): KPI cards from y102, 74 tall; then a 3-column grid (543px
+   columns, 16px gaps; wide cards 1101) of 20px-corner cards with 16px padding. Titles 13px/600 with a 2px dotted
+   #ddd underline (the text's own border); values 20px/600; the KPI value 13px/600 at +41. Inner chart/bar layouts
+   are look-alikes from live screenshots. */
+.an-pills { margin-top: 15px; }
+.an-dot { position: relative; }
+.an-dot::after { content: ""; position: absolute; top: -2px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: #0b4659; }
+.an-kpis { margin-top: 19px; }
+.an-kpi { height: 74px; padding: 16px 16px 0; border-radius: 20px; }
+.an-t { margin: 0; font-size: 13px; font-weight: 600; line-height: 16px; }
+.an-t span { border-bottom: 2px dotted #ddd; }
+.an-v { margin: 7px 0 0; font-size: 13px; font-weight: 600; line-height: 16px; }
+.an-kpi .spark { right: 32px; bottom: 17px; width: 62px; height: 2px; background: #8fdbfa; }
+.an-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; padding-bottom: 40px; }
+.an-c { position: relative; padding: 16px; border-radius: 20px; overflow: hidden; }
+.an-c.wide { grid-column: span 2; }
+.an-c.h389 { height: 389px; } .an-c.h254 { height: 254px; } .an-c.h344 { height: 344px; }
+.an-big { margin: 8px 0 6px; font-size: 20px; font-weight: 600; line-height: 24px; }
+.an-c .chart { margin-top: 4px; }
+.an-c .legend { margin-top: 6px; font-size: 11px; }
+.an-none { position: absolute; left: 0; right: 0; top: 50%; margin: 0; text-align: center; color: #303030; transform: translateY(-50%); }
+.an-c .an-line { margin-top: 0; }
+.an-c .an-line:first-of-type { margin-top: 18px; }
+.an-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.an-bar { display: grid; grid-template-columns: minmax(0, 1.1fr) 1.4fr auto; align-items: center; gap: 10px; font-size: 12px; }
+.an-bl { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #303030; }
+.an-track { height: 16px; border-radius: 4px; background: #f3f3f3; overflow: hidden; }
+.an-track i { display: block; height: 100%; border-radius: 4px; background: #13acf0; }
+.an-bar b { min-width: 64px; text-align: right; font-weight: 500; }
+.an-funnel { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 22px; height: 220px; }
+.an-funnel > div { padding: 0 10px; border-left: 1px solid #ebebeb; }
+.an-funnel > div:first-child { padding-left: 0; border-left: 0; }
+.an-fl { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: #303030; }
+.an-funnel b { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; }
+.an-funnel small { display: block; margin-top: 2px; font-size: 11px; color: #303030; }
+.an-arrow { font-size: 9px; }
+.an-cohort { width: 100%; margin-top: 10px; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+.an-cohort th { padding: 0 0 10px; text-align: center; font-weight: 400; color: #303030; }
+.an-cohort th:first-child, .an-cohort td:first-child { text-align: left; width: 70px; }
+.an-cohort th:nth-child(2), .an-cohort td:nth-child(2) { width: 60px; text-align: right; padding-right: 18px; }
+.an-cohort td { height: 29px; text-align: center; color: #303030; }
+.an-cohort tr.all td { font-weight: 600; color: #101010; }
+.an-cohort td.c { background: #f7f8ff; color: #2c6ecb; }
+.an-ch { margin: 14px 0 0; font-size: 11px; color: #616161; }
+.an-zero { margin: 82px 0 0; font-size: 11px; color: #616161; }
+.an-foot { position: absolute; left: 0; right: 0; bottom: 18px; }
+@media (max-width: 1100px) { .an-grid, .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .an-grid, .an-kpis { grid-template-columns: minmax(0, 1fr); } .an-c.wide { grid-column: auto; } .an-c { height: auto !important; min-height: 254px; } .an-cohort { display: block; overflow-x: auto; } }

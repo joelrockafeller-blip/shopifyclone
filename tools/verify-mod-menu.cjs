@@ -45,8 +45,8 @@ const { launch, openAdmin } = require('./browser.cjs');
   await go('customers');
   assert.ok(await page.locator('#sectionView .tr.link').count() >= 1);
   await go('analytics');
-  assert.equal(await page.locator('#sectionView .an-chart polyline').count(), 1);
-  assert.match(await page.textContent('#sectionView .an-chart .big'), /^\$[\d,]+\.\d\d$/);
+  assert.equal(await page.locator('#sectionView .an-c.wide polyline').count(), 1);
+  assert.match(await page.textContent('#sectionView .an-c.wide .an-big'), /^\$[\d,]+\.\d\d$/);
 
   // Live visitors, notification badge.
   await card.locator('#modVisitors').fill('42');

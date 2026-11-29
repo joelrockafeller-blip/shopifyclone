@@ -62,6 +62,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-28 Claude: Analytics rebuilt from live (analytics.js): all 24 cards at live positions, empty look, and data
+  from orders. New verify-analytics test.
+
 - 2026-11-28 Claude: mod menu (mod-menu.js, Alt+M or type "mod"): made-up orders and sales targets, Analytics drawn
   from orders, Live View visitors, badge, store name. New verify-mod-menu test.
 

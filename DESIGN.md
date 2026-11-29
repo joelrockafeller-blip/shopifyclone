@@ -13,7 +13,8 @@ from. Guesses are marked `ASSUMED:`; things that couldn't be read are `UNVERIFIE
 | Product page (Nimbus Arc Lamp) | Built from live at 1920x945 (2026-11-28); editor/side icons ASSUMED |
 | Global search (Ctrl K) | Built from live at 1920x945 (2026-11-28); results list ASSUMED |
 | Orders, Discounts (empty states), Customers, Markets | Built from live at 1920x945 (2026-11-28) |
-| Growth, Content (Metaobjects), Finance, Analytics | Look-alike from live screenshots (deep pages; numbers approximate) |
+| Growth, Content (Metaobjects), Finance | Look-alike from live screenshots (deep pages; numbers approximate) |
+| Analytics | Built from live (card grid measured 2026-11-28); inner charts look-alike |
 | Settings > General (+ settings menu, condensed rail) | Built from live at 1920x945 (2026-11-28) |
 | Products > Collections, Inventory | Built from live at 1920x945 (2026-11-28) |
 | Drafts, Gift cards, Transfers, Purchase orders, Companies, Blog posts | Empty-state cards with live's art (art y109 checked on Drafts; others ASSUMED same card) |
@@ -348,6 +349,31 @@ styles (ASSUMED, not read from live). Classes use the `su-` prefix (Settings alr
   delete. Seeds: live's two pages (Your Privacy Choices, Contact). Empty states keep live's art and copy.
 - Not made working: Metaobjects, Purchase orders, Transfers, Segments, Companies, Markets and Finance stay as built.
 - Test: tools/verify-setup.cjs.
+
+## Analytics (live /analytics, 1920x945, read 2026-11-28)
+
+`analytics.js`. Live draws the page inside shadow DOM (read by walking shadow roots). Scroll content is 3,243 tall.
+- Header: "Refreshed today at <time>" (the current time); pills "Today" (a small dark dot on its top-right corner),
+  yesterday's date, "$ USD $". Pill text y63.
+- KPI cards from y102: four 403x74 at x236/655/1074/1493; title (16, 18) 13px/600, value 13px/600 at +41, a light
+  blue sparkline at the bottom right.
+- Grid of 543px columns 16px apart (wide = 1101), 20px corners, 16px padding, titles 13px/600 #101010 at (16, 18)
+  with `border-bottom: 2px dotted #ddd`; big values 20px/600. Rows (page y, height):
+  192/389 Total sales over time (wide) · Total sales breakdown; 597/254 Total sales by sales channel · Average order
+  value over time · Total sales by product; 867/344 Sessions over time · Conversion rate over time · Conversion rate
+  breakdown (four columns: Sessions, Added to cart, Reached checkout, Completed checkout); 1227/344 Sessions by
+  device type · Sessions by location · Total sales by social referrer; 1587/389 Customer cohort analysis (wide;
+  Cohort, Customers, Month 0-7; All cohorts + the last 8 months as a triangle) · Sessions by landing page; 1992/344
+  Sessions by social referrer · Total sales by referrer · Performance by marketing channel; 2352/344 Sessions by
+  referrer · Total sales by POS location · Products by sell-through rate; 2712/344 POS staff sales total.
+- Empty store (as live): line charts flat at 0, solid up to the current time and dashed after, hourly labels,
+  legend today / yesterday; 11 cards "No data for this date range"; Performance by marketing channel shows
+  "Direct", "– $0" and a Direct legend; sell-through lists each product as "<title> · Default Title · None".
+- With orders (ours, ASSUMED): the range reads "Last 30 days", charts show daily values for 30 days, and the split
+  cards draw labelled bars. Sales, orders, returning rate, cohorts and sell-through are computed from the orders;
+  sessions are about 38 per order plus steady daily traffic, and device / location / referrer / landing page /
+  funnel shares are fixed made-up splits of those. The two POS cards stay empty (the store has no POS).
+- Test: tools/verify-analytics.cjs (positions are live's).
 
 ## Mod menu (ours, not on live; user's request 2026-11-28)
 
