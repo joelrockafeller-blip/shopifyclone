@@ -521,6 +521,18 @@ the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run 
   published, but the provenance is recorded all the same.
 - A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
 
+## Orders on a phone (ours, 2026-11-29)
+
+The desktop's eight columns squeezed into unreadable slivers at 375px (the user's screenshot). The same cells are
+laid out as the app's order rows instead, in CSS alone, so there is one source of truth for the list:
+
+- The number (15px/600) and the total (15px/600) on the first line, the customer under the number and Paid under
+  the total, then the date (13px `#616161`) and the fulfilment state, then the item count.
+- Rows are 12px/16px padded with a 1px `#ebebeb` rule between them, inside the usual 20px card. The row checkbox
+  and the column heads go, since neither means anything once the row is stacked.
+- ASSUMED: we have seen the app's Orders tab only empty, so the shape is our reading of the app's other lists.
+  Every value in the row is live's own, from the same renderer the desktop uses.
+
 ## Phone frame: fullscreen, no zoom, white to the bottom (2026-11-29)
 
 From the user's screenshots of the clone on a phone, next to the app's own:

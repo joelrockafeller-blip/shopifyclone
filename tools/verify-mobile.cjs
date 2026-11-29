@@ -70,6 +70,26 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   await page.waitForTimeout(200);
   assert.equal(await page.isVisible('#productsView'), true);
 
+  // Orders: the desktop's eight columns stack into the app's order rows (DESIGN.md "Orders on a phone").
+  await page.evaluate(() => Store.addOrders([{ items: [{ product: 'nimbus-arc-lamp', price: 65, qty: 1 }], created: new Date().toISOString(), email: 'lily@example.com', name: 'Lily Anderson', fulfilled: false }]));
+  await page.evaluate(() => { location.hash = 'orders'; });
+  await page.waitForSelector('.m-orders .tr:not(.th)');
+  assert.equal(await page.isVisible('.m-orders .tr.th'), false, 'no column heads once the row is stacked');
+  const cells = await page.evaluate(() => {
+    const r = document.querySelector('.m-orders .tr:not(.th)');
+    const cell = i => { const el = r.children[i]; const b = el.getBoundingClientRect(); return { text: el.textContent.trim(), x: Math.round(b.x), y: Math.round(b.y), hidden: getComputedStyle(el).display === 'none' }; };
+    return { row: Math.round(r.getBoundingClientRect().width), check: cell(0), id: cell(1), date: cell(2), who: cell(3), total: cell(4), paid: cell(5), ful: cell(6), items: cell(7) };
+  });
+  assert.equal(cells.check.hidden, true, 'the row checkbox goes');
+  assert.match(cells.id.text, /^#\d+$/);
+  assert.equal(cells.who.text, 'Lily Anderson');
+  assert.equal(cells.total.text, '$65.00');
+  assert.equal(cells.ful.text, 'Unfulfilled');
+  assert.ok(cells.total.x > cells.id.x, 'the total sits to the right of the number');
+  assert.ok(cells.id.y < cells.who.y && cells.who.y < cells.date.y && cells.date.y < cells.items.y, 'number, customer, date, items down the left');
+  assert.ok(cells.paid.y > cells.total.y && cells.ful.y > cells.paid.y, 'the badges follow the total down the right');
+  assert.ok(cells.row <= 375, `the row fits the screen: ${cells.row}px`);
+
   // The menu button opens the app's black sheet, not the desktop sidebar.
   await page.click('#mobileMenu');
   const sheet = page.locator('#phoneMenu');
@@ -82,9 +102,9 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   assert.equal(await sheet.locator('.mm-item[data-page="agentic"] .mm-chev').count(), 0, 'Agentic carries no chevron in the app');
   assert.match(await sheet.locator('.mm-foot').textContent(), /Quick sale/);
   // The page you are on sits in its pill with its sub-pages under it.
-  assert.equal(await sheet.locator('.mm-item.on').getAttribute('data-page'), 'products');
-  assert.equal(await page.isVisible('.mm-item[data-page="products"] + .mm-subs'), true);
-  assert.deepEqual((await sheet.locator('.mm-item[data-page="products"] + .mm-subs .mm-t').allTextContents()).slice(0, 2), ['Collections', 'Inventory']);
+  assert.equal(await sheet.locator('.mm-item.on').getAttribute('data-page'), 'orders');
+  assert.equal(await page.isVisible('.mm-item[data-page="orders"] + .mm-subs'), true);
+  assert.deepEqual((await sheet.locator('.mm-item[data-page="orders"] + .mm-subs .mm-t').allTextContents()).slice(0, 2), ['Drafts', 'Shipping labels']);
   // A chevron opens another section without leaving the page.
   await sheet.locator('.mm-item[data-page="finance"] .mm-chev').click();
   assert.equal(await page.isVisible('.mm-item[data-page="finance"] + .mm-subs'), true);

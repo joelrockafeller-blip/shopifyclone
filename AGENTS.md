@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Orders at phone width stacks into the app's order rows (number and total, customer and
+  Paid, date and fulfilment, item count) in CSS over the same renderer. verify-mobile checks the layout.
+
 - 2026-11-29 Claude: Phone frame: white to the bottom (no black band under the capsule), fullscreen from the
   Home Screen (manifest + apple metas), and no pinch or double-tap zoom.
 

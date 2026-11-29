@@ -40,8 +40,12 @@
   const ordersList = () => {
     const os = Store.get().orders;
     if (!os.length) return null;
+    // The table is wrapped so a phone can lay the same cells out as the app's order rows (DESIGN.md "Orders on a
+    // phone"); on a desktop the wrapper does nothing.
     return H('order', 'Orders', `<button class="btn-white b13">Export</button><a class="btn-primary" href="#draft/new">Create order</a>`) + filter('Search and filter orders') +
-      table(ORDER_COLS, '<span class="c-check"><span class="cb"></span></span><span>Order</span><span>Date</span><span>Customer</span><span class="right p6">Total</span><span>Payment status</span><span>Fulfillment status</span><span>Items</span>', os.map(orderRow));
+      '<div class="m-orders">' +
+      table(ORDER_COLS, '<span class="c-check"><span class="cb"></span></span><span>Order</span><span>Date</span><span>Customer</span><span class="right p6">Total</span><span>Payment status</span><span>Fulfillment status</span><span>Items</span>', os.map(orderRow)) +
+      '</div>';
   };
   const DRAFT_COLS = '36px 120fr 220fr 260fr 160fr 160fr';
   const draftsList = () => {
