@@ -62,6 +62,12 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Home after the first sale (home-sales.js): topbar metrics strip with sparklines, the
+  643x457 hover card, date picker, channel menu, greeting, fulfil task and Orders count. Analytics lines are
+  smooth curves now (Polaris Viz's monotone), shared with Home through window.AnCharts. New verify-home-sales
+  test; 13/13 passing. Sizes are ASSUMED from a walkthrough video (DESIGN.md "Home with sales") — re-measure
+  on a store with orders.
+
 - 2026-11-28 Claude: Analytics charts are active: live's hover tooltip and guide line, keyboard, Polaris Viz load and
   morph springs, bar hover, real sparklines; mod menu "Live orders". All in analytics.js / mod-menu.js.
 

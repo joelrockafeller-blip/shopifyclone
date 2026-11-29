@@ -430,6 +430,41 @@ in localStorage `shopify-clone-mod-v1`.
 - Clear made-up removes only the menu's orders and the customers they created; Reset store is Settings' reset.
 - Test: tools/verify-mod-menu.cjs.
 
+## Home with sales (home-sales.js, 2026-11-29)
+
+The dev store has never sold, so live's selling Home could not be opened. Sizes come from a 2026 admin walkthrough
+video (youtube.com/watch?v=bvttW8pBAME, 0:57-1:25) scaled by the one element on screen whose size we measured on live,
+the 620px Sidekick box; what each metric means comes from the Help Center page "Shopify Home page". Everything in this
+section is ASSUMED and UNVERIFIED: re-measure it on a store with orders before trusting a number.
+
+- With no orders, Home stays exactly as live's new-store Home. The strip appears with the first order.
+- Topbar strip, 56px tall, inset 16px: on the left the range and channel buttons ("Last 30 days · All channels",
+  13px/16px `#303030`, 2px 4px padding, radius 6, `#f1f1f1` on hover, the separator `#616161`); centred, four metrics
+  66px apart (Sessions, Total sales, Orders, Conversion rate) as a 13px `#616161` label over a 600-weight value with a
+  24x12 sparkline (`#8a8a8a`, 1.5px); on the right "Live visitors" with an 8px `#3ad501` dot, a 3px 15%-opacity ring
+  and a 2s pulse. The hovered metric's label darkens to `#303030`.
+- The status pill and Help button give way to the strip (`.topbar.selling` hides them).
+- Hero greets by the hour: "Good morning / afternoon / evening!" over "Let's keep growing your business", in the
+  empty Home's own hero type.
+- Under Sidekick, pill tasks 35px tall (radius 9999, white, 13px/500, a 21px `#f1f1f1` count), 8px apart, 17px below
+  the Sidekick box; the cards below then start 73px down. Only "Fulfill orders" so far, counting unfulfilled orders.
+- Sidebar: Orders carries the same count, a 20px pill, radius 6, `#3d3d3d` on `#e3e3e3`, 12px/600.
+- Hovering a metric drops a 643x457 card, radius 20, centred under the four metrics and 16px below the strip (clamped
+  16px inside the window), on a 200ms close delay so the pointer can travel into it. Inside: the period's value 24px/600
+  at 24/26, "<metric> over time" 13px/600 at 24/64, a one-line description (our wording) 13px `#616161` at 24/84, and a
+  28px pencil at right 25/top 26. The chart sits at top 124, bottom 357, 28px right inset, 18px extra axis padding;
+  the legend 31px off the bottom.
+- The card's chart is Analytics' own (`window.AnCharts`, analytics.js): the period solid, the period before it dashed,
+  the same hover tooltip, guide line and load/morph springs. Lines are smooth monotone curves, which is what Polaris
+  Viz draws (d3 monotone, no overshoot past a point) — the straight polylines we had before were ours, not live's.
+- Date picker (live's choices, from the video): Today, Yesterday | Last N days/weeks/months with "Include today",
+  Period to date | BFCM by year, Quarters | Custom range picked by two calendar clicks. Two months side by side,
+  the range and Cancel / Apply along the bottom, Apply disabled until something changes. Today and Yesterday are read
+  by the hour; everything else by the day.
+- Channel menu: All channels, Online Store (a check on the chosen one).
+- Numbers come from the store's own orders, with sessions modelled as Analytics models them (orders x 38 plus steady
+  daily traffic) so the two screens agree.
+
 ## Seller reference index (started 2026-11-28; timestamps still to do)
 
 Found with Agent Reach (YouTube, Reddit, web search). Nothing downloaded. Transcripts and timestamps are NOT

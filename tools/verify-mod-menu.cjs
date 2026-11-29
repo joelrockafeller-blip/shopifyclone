@@ -45,7 +45,7 @@ const { launch, openAdmin } = require('./browser.cjs');
   await go('customers');
   assert.ok(await page.locator('#sectionView .tr.link').count() >= 1);
   await go('analytics');
-  assert.equal(await page.locator('#sectionView .an-c.wide polyline').count(), 1);
+  assert.equal(await page.locator('#sectionView .an-c.wide .an-lt').count(), 1);
   assert.match(await page.textContent('#sectionView .an-c.wide .an-big'), /^\$[\d,]+\.\d\d$/);
 
   // Live visitors, notification badge.

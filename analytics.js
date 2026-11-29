@@ -29,24 +29,44 @@
   // drawn per chart so a redraw morphs from them instead of growing from zero again.
   const charts = {}, lastSeen = {};
   let chartSeq = 0;
-  const plot = ({ name, tipFmt, tipLabels, bottom, today, yesterday, top, yFmt, xLabels, solidTo = null, legend, brush }) => {
-    const ys = [top, top / 2, 0].map(yFmt), L = Math.round(42 + Math.max(...ys.map(textW))), h = bottom - 85;
+  // Lines are smooth monotone curves (live: a selling store's charts curve between points; Polaris Viz draws them
+  // with d3's monotone curve, which never overshoots a point).
+  const curve = (vals, top, h) => {
+    const n = vals.length, X = i => i / (n - 1) * 1000, Y = v => top ? h - v / top * h : h;
+    const x = vals.map((_, i) => X(i)), y = vals.map(Y);
+    if (n < 3) return 'M' + x.map((xi, i) => `${xi.toFixed(1)},${y[i].toFixed(1)}`).join(' L');
+    const sl = x.slice(0, -1).map((xi, i) => (y[i + 1] - y[i]) / (x[i + 1] - xi)), t = y.map(() => 0);
+    t[0] = sl[0]; t[n - 1] = sl[n - 2];
+    for (let i = 1; i < n - 1; i++) t[i] = sl[i - 1] * sl[i] <= 0 ? 0 : (sl[i - 1] + sl[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (sl[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+      const a = t[i] / sl[i], b = t[i + 1] / sl[i], q = a * a + b * b;
+      if (q > 9) { const k = 3 / Math.sqrt(q); t[i] = k * a * sl[i]; t[i + 1] = k * b * sl[i]; }
+    }
+    let d = `M${x[0].toFixed(1)},${y[0].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) { const dx = (x[i + 1] - x[i]) / 3; d += ` C${(x[i] + dx).toFixed(1)},${(y[i] + t[i] * dx).toFixed(1)} ${(x[i + 1] - dx).toFixed(1)},${(y[i + 1] - t[i + 1] * dx).toFixed(1)} ${x[i + 1].toFixed(1)},${y[i + 1].toFixed(1)}`; }
+    return d;
+  };
+  const areaOf = (vals, top, h) => `${curve(vals, top, h)} L1000,${h} L0,${h}Z`;
+  const plot = ({ name, tipFmt, tipLabels, bottom, today, yesterday, top, yFmt, xLabels, solidTo = null, legend, brush, plotTop = 85, right = 20, padLeft = 0 }) => {
+    const ys = [top, top / 2, 0].map(yFmt), L = Math.round(padLeft + 42 + Math.max(...ys.map(textW))), h = bottom - plotTop;
     const id = 'c' + ++chartSeq;
     charts[id] = { name, tipFmt, tipLabels, today, yesterday, top, h, solidTo, from: lastSeen[name] };
     lastSeen[name] = today.slice();
     const n = today.length, pts = a => a.map((v, i) => `${(i / (n - 1) * 1000).toFixed(1)},${(top ? h - v / top * h : h).toFixed(1)}`);
     const P = pts(today);
     const path = (p, attrs) => p.length > 1 ? `<polyline points="${p.join(' ')}" fill="none" vector-effect="non-scaling-stroke" stroke-width="2" ${attrs}/>` : '';
-    return `<div class="an-plot" data-chart="${id}" tabindex="0" role="img" aria-label="${name} chart. Use the arrow keys to move between points." style="top:85px;left:${L}px;height:${h}px"><svg viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">
+    const line = (d, attrs) => `<path d="${d}" fill="none" vector-effect="non-scaling-stroke" stroke-width="2" ${attrs}/>`;
+    return `<div class="an-plot" data-chart="${id}" tabindex="0" role="img" aria-label="${name} chart. Use the arrow keys to move between points." style="top:${plotTop}px;left:${L}px;right:${right}px;height:${h}px"><svg viewBox="0 0 1000 ${h}" preserveAspectRatio="none" aria-hidden="true">
         ${[0, h / 2, h].map(y => `<line x1="0" x2="1000" y1="${y}" y2="${y}" stroke="#f2f2f2" vector-effect="non-scaling-stroke"/>`).join('')}
-        ${yesterday ? path(pts(yesterday), 'class="an-ly" stroke="rgba(10, 151, 213, .5)" stroke-dasharray="2 6"') : ''}
-        ${top && solidTo === null ? `<path class="an-area" d="M0 ${h} L${P.join(' L')} L1000 ${h}Z" fill="rgba(19, 172, 240, .08)"/>` : ''}
-        ${path(solidTo === null ? P : P.slice(0, solidTo), 'class="an-lt" stroke="#13acf0" stroke-linejoin="round"')}
+        ${yesterday ? line(curve(yesterday, top, h), 'class="an-ly" stroke="rgba(10, 151, 213, .5)" stroke-dasharray="2 6"') : ''}
+        ${top && solidTo === null ? `<path class="an-area" d="${areaOf(today, top, h)}" fill="rgba(19, 172, 240, .08)"/>` : ''}
+        ${solidTo === null ? line(curve(today, top, h), 'class="an-lt" stroke="#13acf0" stroke-linejoin="round"') : path(P.slice(0, solidTo), 'class="an-lt" stroke="#13acf0" stroke-linejoin="round"')}
         ${solidTo === null ? '' : path(P.slice(solidTo - 1, solidTo + 1), 'stroke="#13acf0" stroke-dasharray="0.1 5" stroke-linecap="round"')}
       </svg></div>
-      ${ys.map((t, i) => `<span class="an-y" style="top:${85 + i * h / 2 - 8}px;right:calc(100% - ${L - 21}px)">${t}</span>`).join('')}
-      ${xLabels.map(([t, f]) => `<span class="an-x" style="top:${bottom + 14}px;left:calc(${L}px + (100% - ${L + 20}px) * ${f})">${t}</span>`).join('')}
-      ${brush ? `<span class="an-brush" style="top:${bottom + 38}px;left:${L}px"></span>` : ''}
+      ${ys.map((t, i) => `<span class="an-y" style="top:${plotTop + i * h / 2 - 8}px;right:calc(100% - ${L - 21}px)">${t}</span>`).join('')}
+      ${xLabels.map(([t, f]) => `<span class="an-x" style="top:${bottom + 14}px;left:calc(${L}px + (100% - ${L + right}px) * ${f})">${t}</span>`).join('')}
+      ${brush ? `<span class="an-brush" style="top:${bottom + 38}px;left:${L}px"></span>`: ''}
       <div class="an-legend">${legend.map(([t, alt]) => `<span><i${alt ? ' class="alt"' : ''}></i>${t}</span>`).join('')}</div>`;
   };
   const niceTop = v => { if (v <= 0) return 0; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p) * p; };
@@ -184,27 +204,26 @@
     };
     requestAnimationFrame(step);
   };
-  const pointsFor = (vals, top, h) => vals.map((v, i) => `${(i / (vals.length - 1) * 1000).toFixed(1)},${(top ? h - v / top * h : h).toFixed(1)}`);
-  function animate(first) {
-    document.querySelectorAll('#sectionView .an-plot[data-chart]').forEach(el => {
+  function animate(first, root = document.getElementById('sectionView')) {
+    root.querySelectorAll('.an-plot[data-chart]').forEach(el => {
       const c = charts[el.dataset.chart];
       if (!c || !c.top) return;
       const from = c.from && c.from.length === c.today.length ? c.from : c.today.map(() => 0);
       if (from.every((v, i) => v === c.today[i])) return;
       const line = el.querySelector('.an-lt'), area = el.querySelector('.an-area');
       const at = p => c.today.map((v, i) => from[i] + (v - from[i]) * p);
-      const draw = (p, which) => { const P = pointsFor(at(p), c.top, c.h); if (which !== 'area' && line && c.solidTo === null) line.setAttribute('points', P.join(' ')); if (which !== 'line' && area) area.setAttribute('d', `M0 ${c.h} L${P.join(' L')} L1000 ${c.h}Z`); };
+      const draw = (p, which) => { const vals = at(p); if (which !== 'area' && line && c.solidTo === null) line.setAttribute('d', curve(vals, c.top, c.h)); if (which !== 'line' && area) area.setAttribute('d', areaOf(vals, c.top, c.h)); };
       draw(0);
       const morph = !!c.from && c.from.length === c.today.length;
       spring(morph ? 190 : 140, morph ? 26 : 18, false, p => draw(p, 'line'));
       spring(morph ? 190 : 120, morph ? 26 : 20, true, p => draw(p, 'area'));
     });
     if (!first) return;
-    document.querySelectorAll('#sectionView .an-track i, #sectionView .an-sbar').forEach(b => { b.style.transformOrigin = 'left'; b.style.transform = 'scaleX(0)'; });
-    document.querySelectorAll('#sectionView .an-fbar').forEach(b => { b.style.transformOrigin = 'bottom'; b.style.transform = 'scaleY(0)'; });
+    root.querySelectorAll('.an-track i, .an-sbar').forEach(b => { b.style.transformOrigin = 'left'; b.style.transform = 'scaleX(0)'; });
+    root.querySelectorAll('.an-fbar').forEach(b => { b.style.transformOrigin = 'bottom'; b.style.transform = 'scaleY(0)'; });
     spring(140, 18, false, p => {
-      document.querySelectorAll('#sectionView .an-track i, #sectionView .an-sbar').forEach(b => { b.style.transform = p === 1 ? '' : `scaleX(${Math.max(0, p)})`; });
-      document.querySelectorAll('#sectionView .an-fbar').forEach(b => { b.style.transform = p === 1 ? '' : `scaleY(${Math.max(0, p)})`; });
+      root.querySelectorAll('.an-track i, .an-sbar').forEach(b => { b.style.transform = p === 1 ? '' : `scaleX(${Math.max(0, p)})`; });
+      root.querySelectorAll('.an-fbar').forEach(b => { b.style.transform = p === 1 ? '' : `scaleY(${Math.max(0, p)})`; });
     });
   }
 
@@ -245,15 +264,15 @@
     if (c.yesterday) { rows.push([c.tipLabels[i][1], c.tipFmt(c.yesterday[i]), true]); el.insertAdjacentHTML('beforeend', `<span class="an-pt alt" style="left:${x}px;top:${y(c.yesterday[i])}px"></span>`); }
     showTip(c.name, rows, mouse ? mouse[0] : r.left + x, mouse ? mouse[1] : r.top + y(c.today[i]));
   };
-  const view = document.getElementById('sectionView');
+  const view = document.getElementById('main');
   view.addEventListener('mousemove', ev => {
     const el = ev.target.closest('.an-plot[data-chart]');
     if (el) { const c = charts[el.dataset.chart], r = el.getBoundingClientRect(); return pointAt(el, Math.round((ev.clientX - r.left) / r.width * (c.today.length - 1)), [ev.clientX, ev.clientY]); }
     const bar = ev.target.closest('.an-bar');
-    if (bar) return showTip(bar.closest('.an-c').querySelector('.an-t').textContent, [[bar.querySelector('.an-bl').textContent, bar.querySelector('b').textContent]], ev.clientX, ev.clientY);
+    if (bar) return showTip(bar.closest('.an-c, .hs-pop').querySelector('.an-t, .hs-pt').textContent, [[bar.querySelector('.an-bl').textContent, bar.querySelector('b').textContent]], ev.clientX, ev.clientY);
     const fc = ev.target.closest('.an-fc');
     if (fc) return showTip(fc.querySelector('.an-fl').textContent, [['Share of sessions', fc.querySelector('b').textContent], ['Sessions at this step', fc.querySelector('small').firstChild.textContent]], ev.clientX, ev.clientY);
-    hideTip();
+    if (tip.classList.contains('on')) hideTip();
   });
   view.addEventListener('mouseleave', hideTip);
   view.addEventListener('focusin', ev => { const el = ev.target.closest('.an-plot[data-chart]'); if (el) pointAt(el, el.dataset.at ? Number(el.dataset.at) : charts[el.dataset.chart].today.length - 1); });
@@ -268,5 +287,7 @@
   });
   document.getElementById('main').addEventListener('scroll', hideTip, { passive: true });
   window.addEventListener('hashchange', hideTip);
+  // Shared with Home's sales charts (home-sales.js).
+  window.AnCharts = { plot, animate, curve, niceTop, money0, noise, day, fmtDay, hideTip, forget: name => { delete lastSeen[name]; } };
   document.getElementById('main').addEventListener('scroll', ev => { const h = document.querySelector('#sectionView .an-head'); if (h) h.classList.toggle('scrolled', ev.target.scrollTop > 0); });
 })();

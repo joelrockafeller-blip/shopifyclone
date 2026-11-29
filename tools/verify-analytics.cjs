@@ -74,7 +74,8 @@ const LIVE = [['Gross sales', 236, 102, 403, 74], ['Returning customer rate', 65
 
   // Orders fill it in, and the line rises from zero when the page opens (Polaris Viz load spring).
   await page.evaluate(() => Store.addOrders(Array.from({ length: 40 }, (_, i) => ({ items: [{ product: 'nimbus-arc-lamp', price: 89, qty: 1 }], created: new Date(Date.now() - i * 6 * 36e5).toISOString(), email: `buyer${i % 25}@example.com`, name: `Buyer ${i % 25}`, fulfilled: true }))));
-  const lineTop = () => page.evaluate(() => Math.min(...document.querySelector('.an-lt').getAttribute('points').split(' ').map(p => Number(p.split(',')[1]))));
+  // The line is a smooth path now (live's curve), so its top comes from the box it draws in, in viewBox units.
+  const lineTop = () => page.evaluate(() => Math.round(document.querySelector('.an-lt').getBBox().y));
   await page.evaluate(() => showPage('analytics')); await page.waitForTimeout(40);
   const early = await lineTop();
   await page.waitForTimeout(1200);
