@@ -14,7 +14,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== '/api/cha-ching') return env.ASSETS.fetch(request);
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
-    if (!env.ONESIGNAL_REST_KEY) return json({ error: 'No ONESIGNAL_REST_KEY secret on this Worker' }, 501);
+    // The names of the bindings this deployment can see, so a missing or misnamed secret is easy to spot. Names
+    // only — never a value.
+    if (!env.ONESIGNAL_REST_KEY) return json({ error: 'No ONESIGNAL_REST_KEY secret on this Worker', bindings: Object.keys(env) }, 501);
 
     let body = {};
     try { body = await request.json(); } catch { /* an empty body still rings */ }
