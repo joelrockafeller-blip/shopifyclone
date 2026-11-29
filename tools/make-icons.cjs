@@ -1,7 +1,8 @@
 // Makes the home-screen icons from the same glyph the sidebar uses (the user asked for that icon, 2026-11-29;
 // DESIGN.md "App icon"). Run from the repo root with the clone served:
 //   python tools/serve.py && node tools/make-icons.cjs
-// It writes assets/icon-180.png (apple-touch-icon), icon-192.png and icon-512.png (the manifest).
+// It writes assets/icon-180.png (apple-touch-icon), icon-192.png and icon-512.png (the manifest), and
+// icon-256.png (the notification icon OneSignal shows).
 const fs = require('node:fs');
 const path = require('node:path');
 const { launch } = require('./browser.cjs');
@@ -18,7 +19,7 @@ const OUT = path.join(__dirname, '..', 'assets');
     img{width:62%;height:62%;object-fit:contain}</style><img src="${GLYPH}" />`);
   await page.waitForSelector('img');
   await page.waitForFunction(() => { const i = document.querySelector('img'); return i.complete && i.naturalWidth > 0; });
-  for (const size of [512, 192, 180]) {
+  for (const size of [512, 256, 192, 180]) {   // 256 is the size OneSignal wants for a notification icon
     await page.setViewportSize({ width: size, height: size });
     await page.screenshot({ path: path.join(OUT, `icon-${size}.png`), omitBackground: false });
     console.log(`assets/icon-${size}.png  ${Math.round(fs.statSync(path.join(OUT, `icon-${size}.png`)).size / 1024)} KB`);
