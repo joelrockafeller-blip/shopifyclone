@@ -521,6 +521,30 @@ the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run 
   published, but the provenance is recorded all the same.
 - A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
 
+## Analytics on a phone (the Shopify iOS app, screenshots 2026-11-29)
+
+The first real phone reference we have had. The user's screenshots are of the **app**, not the mobile web admin,
+which we still have not seen; the clone follows the app at phone width. Scale: the home indicator is 134pt wide and
+measures 332px in the screenshots, so about 2.45 image pixels to the point (a 375pt phone).
+
+- Header: "Analytics" at 26px/700, letter-spacing -0.5, with a 26px grey circle holding a chevron after it; a plus
+  and a "..." at the right, 28px apart. No "Refreshed today at ..." line and none of the desktop's buttons. The bar
+  is white, sticks to the top and takes a 1px shadow once the page scrolls under it.
+- Pills, 8px under the title, scrolling sideways: "Today" with a calendar, the comparison date with the two-arrow
+  compare icon (no chevron), and "$ ⇄ USD $". 36px tall, 12px padding, 14px text, `#ebebeb`, 10px apart. The date
+  pill carries a 7px `#0b7cd4` dot while a filter is on. The app says "Today" whatever the store has sold, which is
+  why the phone and the desktop differ here.
+- Cards: one column, 16px in from each edge, 12px apart, 20px radius, a 1px `#ebebeb` hairline instead of the
+  desktop's shadow. The page itself goes edge to edge.
+- Type inside a card: title 17px/22 with its 2px dotted underline, KPI value 21px/26, the big chart figure 26px/32,
+  axis labels and legend 13px, "No data for this date range" 15px `#4a4a4a`.
+- KPI cards are 84px tall with 16px padding and a 120x28 sparkline at the right.
+- Charts keep their desktop geometry but thin their date labels to five, or they collide at this width.
+- Total sales breakdown: 44px rows, every other one on `#f7f7f7`, labels `#005bd3`, value 17px/600, change at the
+  right. Conversion rate breakdown: four equal columns inside the card, labels clipped with an ellipsis as the app
+  does ("Reached che...", "Complet...").
+- Crossing 768px redraws the page, so the two headers never get stuck in the wrong one.
+
 ## Phone push (ours, not on live; user's request 2026-11-29)
 
 The Shopify app rings a seller's phone on every sale. The hosted clone does the same, through OneSignal.

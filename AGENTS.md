@@ -18,9 +18,10 @@ The live admin needs a signed-in store, so references come from several places (
 1. **The live admin**, once the user has signed in to a free dev store in their Chrome ("MOTHERSHIP"). Measure
    computed styles and positions there, never guess from a screenshot.
 2. **Polaris** (Shopify's design system): its docs and GitHub source hold the real tokens, components and icons.
-3. **Agent Reach** (installed, `agent-reach` CLI): YouTube admin walkthroughs (search, subtitles), GitHub, web pages,
+3. **The user's own screenshots of the Shopify iOS app** (phone layouts; the mobile web admin is still unseen).
+4. **Agent Reach** (installed, `agent-reach` CLI): YouTube admin walkthroughs (search, subtitles), GitHub, web pages,
    Reddit. Read-only.
-4. **Shopify Help Center** for what each screen and setting does.
+5. **Shopify Help Center** for what each screen and setting does.
 
 ## How we work
 
@@ -62,6 +63,10 @@ The live admin needs a signed-in store, so references come from several places (
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-29 Claude: Analytics on a phone now follows the Shopify app (user's screenshots, the first real
+  phone reference): big title with chevron, plus and ..., the three pills, one column of 16px-inset cards at
+  the app's type sizes, thinned date labels, funnel kept inside its card. verify-mobile covers it.
 
 - 2026-11-29 Claude: Phone push on the hosted clone (onesignal.js, worker.js): the mod menu's "Push to my
   phone" subscribes the device, and every live order rings it through /api/cha-ching, which holds the OneSignal

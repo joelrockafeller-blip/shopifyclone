@@ -65,7 +65,8 @@
         ${solidTo === null ? '' : path(P.slice(solidTo - 1, solidTo + 1), 'stroke="#13acf0" stroke-dasharray="0.1 5" stroke-linecap="round"')}
       </svg></div>
       ${ys.map((t, i) => `<span class="an-y" style="top:${plotTop + i * h / 2 - 8}px;right:calc(100% - ${L - 21}px)">${t}</span>`).join('')}
-      ${xLabels.map(([t, f]) => `<span class="an-x" style="top:${bottom + 14}px;left:calc(${L}px + (100% - ${L + right}px) * ${f})">${t}</span>`).join('')}
+      ${(innerWidth < 768 && xLabels.length > 5 ? xLabels.filter((_, i) => i % Math.ceil(xLabels.length / 5) === 0) : xLabels)
+        .map(([t, f]) => `<span class="an-x" style="top:${bottom + 14}px;left:calc(${L}px + (100% - ${L + right}px) * ${f})">${t}</span>`).join('')}
       ${brush ? `<span class="an-brush" style="top:${bottom + 38}px;left:${L}px"></span>`: ''}
       <div class="an-legend">${legend.map(([t, alt]) => `<span><i${alt ? ' class="alt"' : ''}></i>${t}</span>`).join('')}</div>`;
   };
@@ -147,8 +148,14 @@
     const card = (cls, inner) => `<div class="sc an-c ${cls}">${inner}</div>`;
     // The title bar stays at the top while the page scrolls (live: a sticky 52px white bar; its 1px
     // rgba(0,0,0,.07) bottom line shows once the page has scrolled).
-    return `<div class="an-head">${head('chart-vertical', `Analytics <span class="an-sub">Refreshed today at ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>`, `<button class="btn-white b13 icon-only" aria-label="More">•••</button><button class="btn-white b13 more">Try targets<span data-icon="chevron-down"></span></button>${dark('New exploration')}`)}</div>
-    <div class="an-pills"><button class="btn-tint g pill an-dot">${I('calendar16')}${has ? 'Last 30 days' : 'Today'}${I('chevron-down')}</button><button class="btn-tint g pill">${I('calendar16')}${fmtDay(yest)}${I('chevron-down')}</button><button class="btn-tint g pill">$ USD $</button></div>
+    // On a phone the bar is the Shopify app's instead (DESIGN.md "Analytics on a phone"): a big title with a
+    // chevron, a plus and a ..., and the date pill reads Today with a dot on it. Measured from screenshots of the
+    // app, so the markup differs between the two widths; crossing the breakpoint redraws the page.
+    const phone = innerWidth < 768;
+    return `<div class="an-head">${head('chart-vertical', `Analytics <span class="an-chev" data-icon="chevron-down"></span><span class="an-sub">Refreshed today at ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>`,
+      `<button class="an-m" aria-label="New exploration" data-icon="plus-circle"></button><button class="an-m an-m-more" aria-label="More">•••</button>` +
+      `<button class="btn-white b13 icon-only" aria-label="More">•••</button><button class="btn-white b13 more">Try targets<span data-icon="chevron-down"></span></button>${dark('New exploration')}`)}</div>
+    <div class="an-pills"><button class="btn-tint g pill an-dot">${I('calendar16')}${phone ? 'Today' : (has ? 'Last 30 days' : 'Today')}${I('chevron-down')}</button><button class="btn-tint g pill">${phone ? I('transfer') : I('calendar16')}${fmtDay(yest)}${phone ? '' : I('chevron-down')}</button><button class="btn-tint g pill">${phone ? '$' + I('transfer') + 'USD $' : '$ USD $'}</button></div>
     <div class="an-kpis">${kpis}</div>
     <div class="an-grid">
       ${card('wide h389', `${title('Total sales over time')}<p class="an-big">${$(sales)}</p>${chartOf('Total sales', $, sums, 303, money0, 10, 2)}`)}
@@ -285,6 +292,8 @@
     if (to !== undefined) { ev.preventDefault(); pointAt(el, to); }
     if (ev.key === 'Escape') hideTip();
   });
+  let wasPhone = innerWidth < 768;
+  addEventListener('resize', () => { const now = innerWidth < 768; if (now !== wasPhone) { wasPhone = now; if (window.refreshAnalytics) refreshAnalytics(); } });
   document.getElementById('main').addEventListener('scroll', hideTip, { passive: true });
   window.addEventListener('hashchange', hideTip);
   // Shared with Home's sales charts (home-sales.js).

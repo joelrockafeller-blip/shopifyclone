@@ -1266,3 +1266,75 @@ body.settings-mode .sub-li { display: none; }
 .hs-apply:disabled { background: #e3e3e3; color: #b5b5b5; }
 @media (max-width: 1100px) { .hs-metrics { gap: 28px; } .hs-live { display: none; } }
 @media (max-width: 760px) { .hs-metrics, .hs-pop { display: none; } }
+
+/* The app's phone-only header buttons; the desktop keeps live's own. */
+.an-m, .an-chev { display: none; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Analytics on a phone (DESIGN.md "Analytics on a phone"). Measured from screenshots of the Shopify iOS app taken
+   2026-11-29 on a 375pt phone (the home indicator, 134pt wide, gives about 2.45 image px to the point). This is the
+   first real reference we have had for a phone, so these are live's own numbers rather than guesses — but they are
+   the app's, not the mobile web admin's, which we have still never seen.
+   --------------------------------------------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* The app's header: a big title with a chevron, a plus and a ..., and no "Refreshed" line or desktop buttons. */
+  /* The page itself goes edge to edge; the cards carry the app's 16px margin (and the sticky bar, its own). */
+  #sectionView:has(.an-head) { padding-left: 0; padding-right: 0; }
+  /* The bar stays at the top as the page scrolls, with the content passing under it, as in the app. */
+  #sectionView .an-head { padding: 0; background: #fff; }
+  #sectionView .an-head.scrolled { box-shadow: rgba(0, 0, 0, .07) 0 1px 0 0; }
+  #sectionView .an-head .lp-head { align-items: flex-start; padding: 8px 16px 4px; }
+  #sectionView .an-head .lp-ico, #sectionView .an-sub,
+  #sectionView .an-head .btn-white, #sectionView .an-head .btn-primary { display: none; }
+  #sectionView .an-head h1 { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; line-height: 32px; letter-spacing: -0.5px; }
+  .an-chev { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9999px; background: #f1f1f1; color: #303030; }
+  .an-chev svg { width: 16px; height: 16px; }
+  #sectionView .an-head .lp-actions { gap: 14px; padding-top: 4px; }
+  #sectionView .an-head .an-m { display: grid; place-items: center; width: 28px; height: 28px; color: #303030; font-size: 17px; }
+  .an-m svg { width: 26px; height: 26px; }
+  .an-m-more { letter-spacing: 1px; }
+
+  /* The pills scroll sideways; the date one carries a dot while a filter is on. */
+  .an-pills { gap: 10px; margin: 8px 0 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+  .an-pills::-webkit-scrollbar { display: none; }
+  .an-pills .pill { flex: none; height: 36px; padding: 0 12px; gap: 5px; border-radius: 9999px; background: #ebebeb; color: #1a1a1a; font-size: 14px; font-weight: 450; }
+  .an-pills .pill svg { width: 17px; height: 17px; }
+  .an-dot::after { top: 1px; right: 1px; width: 7px; height: 7px; background: #0b7cd4; }
+
+  /* Cards: one column, 16px in from each side, 16px apart, 20px radius, a hairline instead of the desktop shadow. */
+  #sectionView .an-kpis, #sectionView .an-grid { gap: 12px; margin: 12px 0 0; padding: 0 16px; }
+  #sectionView .an-kpi, #sectionView .an-c { box-shadow: none; border: 1px solid #ebebeb; border-radius: 20px; }
+  #sectionView .an-kpi { height: 84px; padding: 16px; }
+  #sectionView .an-t { font-size: 17px; line-height: 22px; }
+  #sectionView .an-t span { border-bottom-width: 2px; }
+  #sectionView .an-kpi .an-v { margin-top: 2px; font-size: 21px; line-height: 26px; }
+  #sectionView .an-kpi .an-spark { right: 16px; bottom: 18px; width: 120px; height: 28px; }
+  #sectionView .an-kpi .spark { right: 16px; bottom: 30px; width: 44px; }
+  #sectionView .an-big { font-size: 26px; line-height: 32px; letter-spacing: -0.4px; }
+  #sectionView .an-y, #sectionView .an-x { font-size: 13px; line-height: 16px; color: #4a4a4a; }
+  #sectionView .an-legend { bottom: 16px; gap: 18px; font-size: 13px; line-height: 16px; }
+  #sectionView .an-none { font-size: 15px; color: #4a4a4a; }
+
+  /* Total sales breakdown: blue labels, every other row on grey, the change dash at the right. */
+  #sectionView .an-bd { font-size: 17px; }
+  #sectionView .an-bd .an-br { height: 44px; padding: 0 12px; border-radius: 8px; }
+  #sectionView .an-bd .an-br:nth-child(even) { background: #f7f7f7; }
+  #sectionView .an-bd .an-bl, #sectionView .an-bd a { color: #005bd3; }
+  #sectionView .an-bd b { font-size: 17px; font-weight: 600; }
+
+  /* Conversion rate breakdown: four columns of equal width with a rule between them, labels clipped as in the app
+     ("Reached che…", "Complet…"), and the bars kept inside the card. */
+  #sectionView .an-funnel { left: 16px; right: 16px; width: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #sectionView .an-fc { min-width: 0; overflow: hidden; }
+  #sectionView .an-fc .an-fbar { left: 0; right: 8px; width: auto; }
+  #sectionView .an-fc + .an-fc .an-fbar { left: 10px; }
+  #sectionView .an-fc { padding-top: 76px; }
+  #sectionView .an-fl { font-size: 13px; }
+  #sectionView .an-fc b { font-size: 17px; line-height: 21px; }
+  #sectionView .an-fc small { font-size: 13px; }
+
+  /* Sell-through and the cohort table keep their shapes, at the app's type sizes. */
+  #sectionView .an-stl { font-size: 13px; }
+  #sectionView .an-cohort { font-size: 13px; }
+  #sectionView .an-bars { font-size: 15px; }
+}
