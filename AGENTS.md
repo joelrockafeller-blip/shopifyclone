@@ -62,6 +62,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-28 Claude: Analytics header pinned like live; chart labels, lines, legends, funnel, sell-through and
+  marketing cards moved to live's measured spots (tested in verify-analytics).
+
 - 2026-11-28 Claude: Analytics rebuilt from live (analytics.js): all 24 cards at live positions, empty look, and data
   from orders. New verify-analytics test.
 

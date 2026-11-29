@@ -1025,40 +1025,71 @@ body.settings-mode .sub-li { display: none; }
 
 /* Analytics (live /analytics, 1920x945, 2026-11-28): KPI cards from y102, 74 tall; then a 3-column grid (543px
    columns, 16px gaps; wide cards 1101) of 20px-corner cards with 16px padding. Titles 13px/600 with a 2px dotted
-   #ddd underline (the text's own border); values 20px/600; the KPI value 13px/600 at +41. Inner chart/bar layouts
-   are look-alikes from live screenshots. */
-.an-pills { margin-top: 15px; }
+   #ddd underline (the text's own border); values 20px/600; the KPI value 13px/600 at +41. Chart insides, funnel,
+   sell-through and marketing cards at live's measured spots (DESIGN.md "Analytics"). */
+.an-head { position: sticky; top: 0; z-index: 30; margin: -12px -10px 0 -16px; padding: 12px 10px 12px 16px; background: #fff; }
+.an-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(0, 0, 0, .07); opacity: 0; transition: opacity .15s; }
+.an-head.scrolled::after { opacity: 1; }
+.an-pills { margin-top: 3px; }
 .an-dot { position: relative; }
 .an-dot::after { content: ""; position: absolute; top: -2px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: #0b4659; }
 .an-kpis { margin-top: 19px; }
 .an-kpi { height: 74px; padding: 16px 16px 0; border-radius: 20px; }
 .an-t { margin: 0; font-size: 13px; font-weight: 600; line-height: 16px; }
 .an-t span { border-bottom: 2px dotted #ddd; }
-.an-v { margin: 7px 0 0; font-size: 13px; font-weight: 600; line-height: 16px; }
-.an-kpi .spark { right: 32px; bottom: 17px; width: 62px; height: 2px; background: #8fdbfa; }
+.an-kpi .an-v { margin: 5px 0 0; font-size: 13px; font-weight: 600; line-height: 16px; }
+.an-kpi .spark { right: 31px; bottom: 15.5px; width: 63px; height: 1.5px; border-radius: 1px; background: linear-gradient(90deg, #8fdbfa, #13acf0); }
 .an-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; padding-bottom: 40px; }
 .an-c { position: relative; padding: 16px; border-radius: 20px; overflow: hidden; }
 .an-c.wide { grid-column: span 2; }
 .an-c.h389 { height: 389px; } .an-c.h254 { height: 254px; } .an-c.h344 { height: 344px; }
-.an-big { margin: 8px 0 6px; font-size: 20px; font-weight: 600; line-height: 24px; }
-.an-c .chart { margin-top: 4px; }
-.an-c .legend { margin-top: 6px; font-size: 11px; }
-.an-none { position: absolute; left: 0; right: 0; top: 50%; margin: 0; text-align: center; color: #303030; transform: translateY(-50%); }
-.an-c .an-line { margin-top: 0; }
-.an-c .an-line:first-of-type { margin-top: 18px; }
+.an-big { margin: 6px 0 0; font-size: 20px; font-weight: 600; line-height: 24px; }
+.an-none { position: absolute; left: 0; right: 0; top: calc(50% + 13px); margin: 0; text-align: center; color: #303030; transform: translateY(-50%); }
+/* Charts: plot box from y85 (lines drawn in a stretched SVG, strokes kept 1-2px), labels as text at live's spots. */
+.an-plot { position: absolute; right: 20px; }
+.an-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.an-y, .an-x { position: absolute; font-size: 11px; line-height: 14px; color: #101010; white-space: nowrap; }
+.an-x { transform: translateX(-50%); }
+.an-brush { position: absolute; right: 20px; height: 4px; border-radius: 2px; background: #f1f1f1; }
+.an-legend { position: absolute; left: 0; right: 0; bottom: 21px; display: flex; justify-content: center; gap: 21px; font-size: 11px; line-height: 14px; color: #4a4a4a; }
+.an-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #13acf0; vertical-align: 0; }
+.an-legend i.alt { background: #8fdbfa; }
+.an-c.h254 .an-legend { bottom: 19px; }
+/* Breakdown: rows 41 apart from text y57, labels at x22, values 13px/700. */
+.an-c .an-line { height: 41px; grid-template-columns: 1fr auto 47px; padding: 0 6px; }
+.an-c .an-line:first-of-type { margin-top: 8px; }
+.an-c .an-line b { font-weight: 700; }
+/* Split cards (with orders; ASSUMED look). */
 .an-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
 .an-bar { display: grid; grid-template-columns: minmax(0, 1.1fr) 1.4fr auto; align-items: center; gap: 10px; font-size: 12px; }
 .an-bl { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #303030; }
 .an-track { height: 16px; border-radius: 4px; background: #f3f3f3; overflow: hidden; }
 .an-track i { display: block; height: 100%; border-radius: 4px; background: #13acf0; }
 .an-bar b { min-width: 64px; text-align: right; font-weight: 500; }
-.an-funnel { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 22px; height: 220px; }
-.an-funnel > div { padding: 0 10px; border-left: 1px solid #ebebeb; }
-.an-funnel > div:first-child { padding-left: 0; border-left: 0; }
-.an-fl { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: #303030; }
-.an-funnel b { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; }
-.an-funnel small { display: block; margin-top: 2px; font-size: 11px; color: #303030; }
-.an-arrow { font-size: 9px; }
+/* Conversion funnel: quarter-width columns from x16, dividers at each column's left edge. */
+.an-funnel { position: absolute; left: 16px; top: 0; bottom: 0; width: 100%; display: grid; grid-template-columns: repeat(4, 25%); }
+.an-fc { position: relative; padding-top: 88px; }
+.an-fc + .an-fc { padding-left: 10px; }
+.an-fc + .an-fc::before { content: ""; position: absolute; left: 0; top: 80px; bottom: 16px; width: 1px; background: #ebebeb; }
+.an-fl { display: block; max-width: calc(100% - 26px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 15px; color: #101010; }
+.an-fc b { display: block; margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 17px; }
+.an-fc small { display: flex; align-items: center; margin-top: 3px; font-size: 12px; font-weight: 500; line-height: 15px; color: #101010; }
+.an-arr { width: 6px; height: 6px; margin: 0 3px; }
+.an-fc em { font-style: normal; font-size: 11px; font-weight: 650; color: #616161; }
+.an-fbar { position: absolute; bottom: 16px; width: 102px; background: #305ee8; }
+.an-fc + .an-fc .an-fbar { left: 10px; }
+/* Sell-through: product name, then two rows on a blue axis. */
+.an-stl { position: absolute; left: 16px; right: 16px; top: 47px; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; line-height: 14px; color: #70707b; }
+.an-str { position: absolute; left: 16px; right: 16px; height: 131px; display: flex; align-items: center; }
+.an-axis { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(#13acf0, rgba(19, 172, 240, .6)); }
+.an-axis.b { background: linear-gradient(rgba(19, 172, 240, .6), rgba(19, 172, 240, .35)); }
+.an-sbar { height: 24px; margin-left: 1px; border-radius: 0 4px 4px 0; background: #13acf0; }
+.an-sv { margin-left: 10px; font-size: 11px; line-height: 14px; color: #101010; }
+.an-dash { width: 11px; height: 2px; margin-left: 11px; background: #8a8a8a; }
+/* Performance by marketing channel, empty: "Direct" at y52, a tick at y172 with "$0", a Direct legend. */
+.an-ch { position: absolute; left: 16px; top: 52px; margin: 0; font-size: 11px; line-height: 14px; color: #70707b; }
+.an-tick { position: absolute; left: 16px; top: 172px; width: 6px; height: 1px; background: #9d9da5; }
+.an-zero { position: absolute; left: 26px; top: 165px; margin: 0; font-size: 11px; line-height: 14px; color: #101010; }
 .an-cohort { width: 100%; margin-top: 10px; border-collapse: separate; border-spacing: 0; font-size: 11px; }
 .an-cohort th { padding: 0 0 10px; text-align: center; font-weight: 400; color: #303030; }
 .an-cohort th:first-child, .an-cohort td:first-child { text-align: left; width: 70px; }
@@ -1066,8 +1097,5 @@ body.settings-mode .sub-li { display: none; }
 .an-cohort td { height: 29px; text-align: center; color: #303030; }
 .an-cohort tr.all td { font-weight: 600; color: #101010; }
 .an-cohort td.c { background: #f7f8ff; color: #2c6ecb; }
-.an-ch { margin: 14px 0 0; font-size: 11px; color: #616161; }
-.an-zero { margin: 82px 0 0; font-size: 11px; color: #616161; }
-.an-foot { position: absolute; left: 0; right: 0; bottom: 18px; }
 @media (max-width: 1100px) { .an-grid, .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .an-grid, .an-kpis { grid-template-columns: minmax(0, 1fr); } .an-c.wide { grid-column: auto; } .an-c { height: auto !important; min-height: 254px; } .an-cohort { display: block; overflow-x: auto; } }
+@media (max-width: 760px) { .an-grid, .an-kpis { grid-template-columns: minmax(0, 1fr); } .an-c.wide { grid-column: auto; } .an-cohort { display: block; overflow-x: auto; } }

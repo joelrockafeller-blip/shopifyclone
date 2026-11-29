@@ -355,6 +355,8 @@ styles (ASSUMED, not read from live). Classes use the `su-` prefix (Settings alr
 `analytics.js`. Live draws the page inside shadow DOM (read by walking shadow roots). Scroll content is 3,243 tall.
 - Header: "Refreshed today at <time>" (the current time); pills "Today" (a small dark dot on its top-right corner),
   yesterday's date, "$ USD $". Pill text y63.
+- The title bar is sticky: a 52px white band (y4-56 inside the frame, content at y16) that stays at the top while
+  the page scrolls; its 1px rgba(0,0,0,.07) bottom line appears only once the page has scrolled. The pills scroll.
 - KPI cards from y102: four 403x74 at x236/655/1074/1493; title (16, 18) 13px/600, value 13px/600 at +41, a light
   blue sparkline at the bottom right.
 - Grid of 543px columns 16px apart (wide = 1101), 20px corners, 16px padding, titles 13px/600 #101010 at (16, 18)
@@ -366,6 +368,23 @@ styles (ASSUMED, not read from live). Classes use the `su-` prefix (Settings alr
   Cohort, Customers, Month 0-7; All cohorts + the last 8 months as a triangle) · Sessions by landing page; 1992/344
   Sessions by social referrer · Total sales by referrer · Performance by marketing channel; 2352/344 Sessions by
   referrer · Total sales by POS location · Products by sell-through rate; 2712/344 POS staff sales total.
+- Chart insides (text tops relative to the card): big value (16, 42); plot from y85 to y303 (389-tall card), y170
+  (AOV) or y234 (344-tall), ending 20px from the card's right; y labels 11px end 21px left of the plot (plot left 61
+  for "$10", 53 for "10", 71 for "100%"), tops at gridline - 8; gridlines #f2f2f2; x labels 14px under the plot,
+  centred on hourly points (0-23); legend text 35px above the card's bottom (33 on the 254 card), dots 8px, items
+  21px apart. Today's line #13acf0 2px is solid to the hour before now and dotted (0.1 5) through this hour;
+  yesterday's is rgba(10,151,213,.5) dashed 2 6 over the full width. Sessions / Conversion have a light bar 38px
+  under the plot (ASSUMED size, seen in screenshots).
+- Conversion rate breakdown: columns a quarter of the card wide from x16 (labels at 16 / 162 / 298 / 433, the last
+  cut to "Completed c…"), label 12px y88, share 14px/500 y106, count 12px/500 y126 + 6px arrow + rate 11px/650
+  #616161; 102px #305ee8 bars standing on y328; 1px dividers (ASSUMED colour).
+- Total sales breakdown rows: 41 apart from text y57, label x22, value 13px/700 at x436.
+- KPI sparkline: 63 x 1.5 at (309, 57).
+- Products by sell-through rate: first product's name 11px #70707b at (16, 47); rows of 131px from y64 and y197,
+  each on a 1px blue axis; rate 11px at x27 (row centre); a 0% row adds an 11 x 2 #8a8a8a dash at x55.
+- Performance by marketing channel, empty: "Direct" 11px #70707b at (16, 52), a 6px #9d9da5 tick at y172 with
+  "$0" at (26, 165), legend "Direct".
+- "No data for this date range" is centred 13px below the card's middle.
 - Empty store (as live): line charts flat at 0, solid up to the current time and dashed after, hourly labels,
   legend today / yesterday; 11 cards "No data for this date range"; Performance by marketing channel shows
   "Direct", "– $0" and a Direct legend; sell-through lists each product as "<title> · Default Title · None".

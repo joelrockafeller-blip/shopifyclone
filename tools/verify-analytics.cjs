@@ -25,6 +25,33 @@ const LIVE = [['Gross sales', 236, 102, 403, 74], ['Returning customer rate', 65
   assert.deepEqual(cards.map(c => c.slice(0, 5)), LIVE, 'cards at live positions');
   cards.forEach(c => { assert.deepEqual(c.slice(5, 7), [16, 18], c[0] + ' title spot'); assert.equal(c[7], '2px dotted rgb(221, 221, 221)', c[0] + ' underline'); });
 
+  // Inside the cards (live's spots, ±1px): text tops relative to their card.
+  const textAt = (name, text) => page.evaluate(([name, text]) => {
+    const c = [...document.querySelectorAll('#sectionView .an-c, #sectionView .an-kpi')].find(x => x.querySelector('.an-t').textContent.trim() === name), cr = c.getBoundingClientRect();
+    const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.trim() === text) { const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); return [Math.round(r.x - cr.x), Math.round(r.y - cr.y)]; }
+  }, [name, text]);
+  const near = (got, want, what) => assert.ok(Math.abs(got[0] - want[0]) <= 1 && Math.abs(got[1] - want[1]) <= 1, `${what}: ${got} vs live ${want}`);
+  near(await textAt('Gross sales', '$0.00'), [16, 41], 'KPI value');
+  near(await textAt('Total sales over time', '$0.00'), [16, 42], 'big value');
+  near(await textAt('Total sales over time', '$10'), [21, 77], 'y label');
+  near(await textAt('Total sales over time', '$0'), [25, 295], 'y label');
+  near(await textAt('Total sales over time', '12 AM'), [45, 317], 'x label');
+  near(await textAt('Total sales over time', '10 PM'), [1021, 317], 'x label');
+  near(await textAt('Average order value over time', '9 PM'), [469, 184], 'x label');
+  near(await textAt('Conversion rate over time', '100%'), [21, 77], 'y label');
+  near(await textAt('Conversion rate over time', '12 AM'), [56, 248], 'x label');
+  near(await textAt('Total sales breakdown', 'Gross sales'), [22, 57], 'breakdown row');
+  near(await textAt('Conversion rate breakdown', 'Reached checkout'), [298, 88], 'funnel column');
+  near(await textAt('Conversion rate breakdown', 'Completed checkout'), [433, 88], 'funnel column');
+  near(await textAt('Products by sell-through rate', 'Nimbus Arc Lamp · Default Title · None'), [16, 47], 'sell-through label');
+  near(await textAt('Performance by marketing channel', '$0'), [26, 165], 'marketing $0');
+
+  // The title bar stays at the top while the page scrolls; its line shows once scrolled.
+  await page.evaluate(() => { document.getElementById('main').scrollTop = 1500; }); await page.waitForTimeout(200);
+  assert.deepEqual(await page.evaluate(() => { const h = document.querySelector('.an-head'), r = h.getBoundingClientRect(); return [Math.round(r.y), Math.round(r.height), h.classList.contains('scrolled')]; }), [4, 52, true]);
+  await page.evaluate(() => { document.getElementById('main').scrollTop = 0; }); await page.waitForTimeout(200);
+
   // Empty store: live's empty look.
   assert.equal(await page.locator('#sectionView .an-none').count(), 11, 'the 11 cards live shows as No data');
   assert.match(await page.textContent('.an-sub'), /^Refreshed today at \d{1,2}:\d\d [AP]M$/);
