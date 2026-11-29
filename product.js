@@ -40,7 +40,8 @@
         <div class="pd-editor"><div class="pd-toolbar">${ic('text-format')}<button class="pd-para">Paragraph${ic('chevron-down')}</button><span class="pd-sep"></span>${['bold', 'italic', 'underline', 'text-color', 'align', 'link', 'image', 'play', 'table', 'list', 'list-num', 'outdent', 'indent', 'clear'].map(n => `<button class="pd-tool" aria-label="${n}" data-icon="${n}"></button>`).join('')}<button class="pd-tool pd-code" aria-label="Show HTML" data-icon="code"></button></div>
           <div class="pd-text" contenteditable="true" data-f="description">${e(v.description)}</div></div>
         <label class="pd-label">Media</label>
-        <div class="pd-media">${v.image ? `<img src="${e(v.image)}" alt="${e(v.title)}" />` : ''}<button class="pd-add" aria-label="Add media" data-icon="plus"></button></div>
+        <div class="pd-media">${v.image ? `<img src="${e(v.image)}" alt="${e(v.title)}" /><button type="button" class="pd-rm" aria-label="Remove media">×</button>` : ''}<button type="button" class="pd-add" aria-label="${v.image ? 'Replace media' : 'Add media'}" data-icon="plus"></button>
+          <input type="hidden" data-f="image" value="${e(v.image)}" /><input type="file" class="pd-file" accept="image/*" hidden /></div>
         <div class="pd-label-row"><label class="pd-label">Category</label>${isLamp ? '<span class="pd-suggest">1 suggestion</span>' : ''}</div>
         ${isLamp ? sel('Desk Lamps <span class="muted">in Lamps</span>', 'wide') : `<label class="pd-select pd-field wide"><input data-f="category" value="${e(v.category)}" placeholder="Choose a product category" /></label>`}
         <p class="pd-help">Sets tax rates and adds metafields that improve search, filters and selling across channels</p>

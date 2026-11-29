@@ -132,7 +132,8 @@
     <div class="mod-body">
       <p class="mod-stats"></p>
       <div class="mod-label">Shop preset</div>
-      <div class="mod-row"><select id="modShop" class="mod-wide" aria-label="Shop preset"></select><button type="button" data-mod="shop">Set up</button></div>
+      <div class="mod-row"><button type="button" id="modShop" class="mod-pickbtn" data-mod="pick" aria-haspopup="listbox" aria-expanded="false"><span></span><i></i></button><button type="button" data-mod="shop">Set up</button></div>
+      <div class="mod-pick" id="modShopList" role="listbox" aria-label="Shop preset" hidden></div>
       <label class="mod-check mod-gap"><input id="modShopOrders" type="checkbox"> and 25 orders</label>
       <div class="mod-label">Add orders</div>
       <div class="mod-row"><button type="button" data-mod="add5">+5</button><button type="button" data-mod="add25">+25</button><button type="button" data-mod="add100">+100</button></div>
@@ -155,7 +156,47 @@
     </div>`;
   document.body.append(card);
   const q = s => card.querySelector(s);
-  q('#modShop').innerHTML = window.Shops.list().map(s => `<option value="${s.id}">${e(s.label)}</option>`).join('');
+  // ---------- The shop picker (ours: a dark list like the rest of the card, grouped by what the shop sells,
+  // since a native drop-down on Windows is a white box that has nothing to do with the card) ----------
+  const SHOPS = window.Shops.list();
+  const shopLabel = id => (SHOPS.find(s => s.id === id) || SHOPS[0]).label;
+  const groups = SHOPS.reduce((g, s) => { (g[s.group] = g[s.group] || []).push(s); return g; }, {});
+  q('#modShopList').innerHTML = Object.entries(groups).map(([group, list]) =>
+    `<p class="mod-pg">${e(group)}</p>` + list.map(s => `<button type="button" role="option" data-shop="${s.id}" aria-selected="false">${e(s.label)}</button>`).join('')).join('');
+  const picker = q('#modShopList'), pickBtn = q('#modShop');
+  const options = () => [...picker.querySelectorAll('[data-shop]')];
+  function openPick() {
+    picker.style.top = pickBtn.offsetTop + pickBtn.offsetHeight + 4 + 'px';
+    picker.hidden = false;
+    pickBtn.setAttribute('aria-expanded', 'true');
+    const on = picker.querySelector('[aria-selected="true"]') || options()[0];
+    on.scrollIntoView({ block: 'nearest' });
+    on.focus();
+  }
+  function closePick(focus) {
+    if (picker.hidden) return;
+    picker.hidden = true;
+    pickBtn.setAttribute('aria-expanded', 'false');
+    if (focus) pickBtn.focus();
+  }
+  picker.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-shop]');
+    if (!b) return;
+    state.shop = b.dataset.shop;
+    save(); render();
+    closePick(true);
+  });
+  picker.addEventListener('keydown', ev => {
+    const all = options(), i = all.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      const next = all[(i + (ev.key === 'ArrowDown' ? 1 : all.length - 1) + all.length) % all.length];
+      next.scrollIntoView({ block: 'nearest' });
+      next.focus();
+    } else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); all[ev.key === 'Home' ? 0 : all.length - 1].focus(); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); closePick(true); }
+  });
+  document.addEventListener('mousedown', ev => { if (!picker.hidden && !picker.contains(ev.target) && !ev.target.closest('#modShop')) closePick(false); });
 
   function render() {
     card.hidden = !state.open;
@@ -166,7 +207,9 @@
     q('.mod-stats').textContent = `${$(Store.sales())} in sales · ${os.length} order${os.length === 1 ? '' : 's'}${fake ? ` (${fake} made up)` : ''}`;
     const set = (sel, v) => { const el = q(sel); if (document.activeElement !== el) el.value = v; };
     set('#modTarget', state.target); set('#modDays', state.days); set('#modAov', state.aov); set('#modFul', state.fulfilled);
-    set('#modVisitors', state.visitors); set('#modBadge', state.badge); set('#modName', state.name); set('#modShop', state.shop);
+    set('#modVisitors', state.visitors); set('#modBadge', state.badge); set('#modName', state.name);
+    pickBtn.querySelector('span').textContent = shopLabel(state.shop);
+    options().forEach(b => b.setAttribute('aria-selected', String(b.dataset.shop === state.shop)));
     q('#modShopOrders').checked = state.shopOrders;
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
@@ -186,6 +229,7 @@
     else if (act === 'add25') addOrders(25);
     else if (act === 'add100') addOrders(100);
     else if (act === 'fill') fillTarget();
+    else if (act === 'pick') { if (picker.hidden) openPick(); else closePick(true); return; }
     else if (act === 'shop') return setupShop();
     else if (act === 'clear') { Store.clearFakeOrders(); done('Made-up orders cleared'); }
     else if (act === 'reset') { Store.reset(); done('Store reset'); }
@@ -193,6 +237,7 @@
       const n = q('#modName').value.trim() || 'My Store';
       if (n !== state.name) { state.name = n; save(); location.reload(); return; }
     }
+    closePick(false);
     save(); render();
   });
   card.addEventListener('input', ev => {
@@ -202,7 +247,6 @@
     if (t.id === 'modAov') state.aov = n;
     if (t.id === 'modFul') state.fulfilled = n;
     if (t.id === 'modVisitors') { state.visitors = Math.max(0, Math.round(n) || 0); live = state.visitors; const el = document.getElementById('lvVisitors'); if (el) el.textContent = live; }
-    if (t.id === 'modShop') state.shop = t.value;
     if (t.id === 'modShopOrders') state.shopOrders = t.checked;
     if (t.id === 'modWobble') state.wobble = t.checked;
     if (t.id === 'modLive') { state.liveOrders = t.checked; nextLive = 0; }
@@ -229,6 +273,7 @@
   // Alt+M, or typing "mod" anywhere but a text field.
   let typed = '';
   document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && !picker.hidden) { closePick(true); return; }
     if (ev.altKey && ev.key.toLowerCase() === 'm') { ev.preventDefault(); toggle(); return; }
     if (ev.target.closest('input, textarea, [contenteditable="true"], select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     typed = (typed + ev.key.toLowerCase()).slice(-3);

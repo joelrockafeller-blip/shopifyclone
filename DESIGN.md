@@ -467,18 +467,30 @@ section is ASSUMED and UNVERIFIED: re-measure it on a store with orders before t
 
 ## Shop presets (ours, not on live; user's request 2026-11-29)
 
-The mod menu's "Shop preset" row: a picker of sixteen made-up shops and a Set up button, with "and 25 orders" ticked by
+The mod menu's "Shop preset" row: a picker of twenty-four made-up shops and a Set up button, with "and 25 orders" ticked by
 default. Nothing here is copied from a real store — the names, products, prices, stock and pictures are invented, and
 the pictures are SVG tiles (the shop's two colours and the product's initials) written straight into the page as data
 URIs, so nothing is downloaded and the Files page has something to list.
 
-- The sixteen: Plants & pots (Fern & Form), Watch shop (Northbank Watch Co.), Clothing shop (Linen & Lark), Coffee
-  roaster (Cinder Roast Coffee), Skincare shop (Still Water Skin), Bike shop (Grit & Gravel Bikes), Jewellery shop
-  (Quartz Row), Bookshop (Second Spine Books), Candle shop (Low Tide Candles), Pet shop (Paw & Paddock), Bakery
-  (Sunday Crumb Bakery), Sneaker shop (Eighth Street Sneakers), Board game shop (Hex & Hearth Games), Home & kitchen
-  (Copper Kettle Kitchen), Art prints (Paper Harbour Prints), Stationery shop (Margin & Rule). Seven products each,
-  priced from $9 to $1,200 so the Average order slider has something to work with, one or two of them on sale, and
-  every product in a category one of the shop's collections is named after.
+- The picker is ours, not a native drop-down: a dark list in the card's own colours, grouped by what the shop sells,
+  with the chosen one in green with a tick. It opens under the button, scrolls at 290px, walks with the arrow keys
+  and Home/End, chooses with Enter, closes on Escape, on an outside click or when another button in the card is
+  pressed. A native `<select>` on Windows draws a white system list that has nothing to do with the card, which is
+  why it went.
+- The twenty-four, by group:
+  - Fashion: Casual clothing (Linen & Lark), Sneaker shop (Eighth Street Sneakers), Streetwear (Backlot Supply),
+    Formalwear (Thread & Collar), Activewear (Sixth Mile Athletic), Vintage clothing (Second Season Vintage).
+  - Jewellery & watches: Watch shop (Northbank Watch Co.), Jewellery shop (Quartz Row).
+  - Food & drink: Coffee roaster (Cinder Roast Coffee), Bakery (Sunday Crumb Bakery), Tea shop (Kettle Hill Tea).
+  - Home & garden: Plants & pots (Fern & Form), Candle shop (Low Tide Candles), Home & kitchen (Copper Kettle
+    Kitchen), Furniture shop (Oak & Awl).
+  - Beauty: Skincare shop (Still Water Skin), Haircare shop (Rain Street Haircare).
+  - Sport & outdoors: Bike shop (Grit & Gravel Bikes), Outdoor gear (Ridge Line Outfitters).
+  - Hobbies: Bookshop (Second Spine Books), Board game shop (Hex & Hearth Games), Art prints (Paper Harbour Prints),
+    Stationery shop (Margin & Rule).
+  - Pets: Pet shop (Paw & Paddock).
+  Seven products each, priced from $9 to $1,450 so the Average order slider has something to work with, one or two of
+  them on sale, and every product in a category one of the shop's collections is named after.
 - Setting one up starts from a clean store (`Store.installShop`): products, collections, files and the About page are
   the shop's; orders, customers and drafts go, since their lines would point at products that no longer exist. The
   default menus and the two default pages stay, as live's dev store has them, and a "Home page" collection is kept
@@ -490,6 +502,55 @@ URIs, so nothing is downloaded and the Files page has something to list.
   fulfilled sliders apply), so Home, Orders, Customers and Analytics all have something to show at once.
 - A long store name now stays on the sidebar button's one 30px line and ends in an ellipsis. ASSUMED: live has only
   ever been seen as "My Store", which fits, so what it does with a longer one is not known.
+
+### Photos
+
+`tools/fetch-shop-images.cjs` fetches a photo for every preset product and writes `assets/shops/<shop>/<handle>.jpg`,
+the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run it with the clone served:
+`python tools/serve.py`, then `node tools/fetch-shop-images.cjs` (or name shops: `… watches tea`).
+
+- Photos come from Openverse (api.openverse.org), asking for the commercial-use, modification-allowed set, so
+  everything is openly licensed. Where Openverse is rate limited or has nothing, the script falls back to Wikimedia
+  Commons, and then to the shop's own keyword instead of the category's.
+- One search per shop category, not per product: a shop's rings and its earrings get their own pictures without
+  running the search count up. Searches are cached in `tools/.shop-photo-cache.json` (not committed); empty answers
+  are not cached, so a later run tries again.
+- `tools/crop-shop-images.py` downloads each one, centre-crops it square and saves it at 480x480, quality 80 —
+  about 40 KB, enough for the 238px product page picture at 2x.
+- `credits.json` keeps the title, creator, licence and page of every photo. The clone is local only and never
+  published, but the provenance is recorded all the same.
+- A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
+
+## Live View (ours; the dev store has never had a visitor, 2026-11-29)
+
+live-view.js. The empty screen was measured on live; everything with traffic in it is ASSUMED, from Shopify's help
+pages on what each card counts and from screen recordings.
+
+- The globe is a canvas, not an image: land from `assets/world-land.js` (Natural Earth 1:110m by way of world-atlas,
+  public domain, decoded from TopoJSON and rounded to a tenth of a degree, 96 rings), drawn in an orthographic
+  projection. It turns at about 0.08 degrees a frame, and can be dragged; only the near side of each ring is drawn.
+- Visitors: the mod menu's count (mod-menu.js) is handed out over 47 cities by weight, a made-up store's spread with
+  London, New York, Los Angeles and Sydney taking the most. Each city with traffic gets a breathing dot.
+- Orders: every new order bursts a green ring out of the city it is dated to and drops a card into the feed at the
+  top left of the globe ("$65.00 · Birthday Cake, 8in · Auckland, New Zealand"). The city is picked from the order
+  number, so the same order always lands in the same place.
+- Cards: Visitors right now, Total sales, Sessions and Orders for today; Customer behavior (active carts, checking
+  out, purchased, with a bar for each); Sessions by location (the top five countries with bars); New vs returning.
+  With no traffic and no orders they fall back to live's "No data for this date range".
+- The loop stops when the page is hidden, so nothing paints in the background.
+
+## Product media (ours; live opens a picker onto the store's own files, 2026-11-29)
+
+The Media box on the product page works now, so a preset's picture can be swapped for one of your own.
+
+- The dashed plus, or the picture itself, opens this computer's file picker (images only, 2 MB, the Files page's own
+  cap). The file goes in as a data URI in a hidden `image` field, which the save bar then saves like any other
+  field, so it survives a reload and shows in the product list, order lines and Home.
+- Hovering the picture shows a small x at its top right that takes it off again; the box goes back to the dashed
+  plus. Both count as unsaved changes.
+- ASSUMED: live opens its own media picker onto the store's files with a toolbar over the selected image. We have
+  not read that screen, so this is our own shape, in live's measured box (238.7px image, 116.3px dashed square).
+- The Files page (Content > Files) already took uploads; this is the same 2 MB cap and the same data URI.
 
 ## Seller reference index (started 2026-11-28; timestamps still to do)
 

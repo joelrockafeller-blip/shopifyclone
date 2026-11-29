@@ -484,6 +484,11 @@ a { color: inherit; text-decoration: none; }
 .pd-media { display: flex; gap: 6px; margin-top: 12px; }
 .pd-media img { width: 238.7px; height: 238.7px; border-radius: 12px; border: 1px solid #c0c0c0; object-fit: cover; }
 .pd-add { width: 116.3px; height: 116.3px; border-radius: 12px; border: 1px dashed #c0c0c0; background: #f7f7f7; display: grid; place-items: center; }
+/* Ours: the picture can be swapped for one of your own, or taken off again (live opens its own file picker). */
+.pd-media { position: relative; }
+.pd-media img { cursor: pointer; }
+.pd-rm { position: absolute; left: 206px; top: 8px; width: 24px; height: 24px; border-radius: 8px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 15px; line-height: 24px; opacity: 0; transition: opacity .12s; }
+.pd-media:hover .pd-rm, .pd-rm:focus-visible { opacity: 1; }
 .pd-label-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; margin-bottom: 8px; }
 .pd-label-row .pd-label { margin: 0; }
 .pd-suggest { height: 20px; padding: 0 8px; border-radius: 9999px; background: #ede6fe; color: #20016f; font-size: 13px; line-height: 20px; }
@@ -889,9 +894,28 @@ body.settings-mode .sub-li { display: none; }
 .lv-cb p { margin: 0; font-size: 12px; }
 .lv-cb b { display: block; font-weight: 400; font-size: 13px; }
 .lv-globe { position: relative; display: grid; place-items: center; }
-.globe { width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #e8f7f4, #c9e6f2 60%, #b9d9ee); box-shadow: 0 0 80px rgba(19, 172, 240, .2), inset -30px -40px 80px rgba(0, 0, 0, .05);
-  -webkit-mask: radial-gradient(circle, #000 69%, transparent 70%); }
-.globe::after { content: ""; position: absolute; }
+/* Live View's globe is drawn on a canvas now (live-view.js); the ball itself is painted there, not in CSS. */
+.lv-canvas { width: min(640px, 100%); aspect-ratio: 1; touch-action: none; cursor: grab; }
+.lv-canvas.turning { cursor: grabbing; }
+.lv-feed { position: absolute; left: 0; top: 10px; width: 232px; margin: 0; padding: 0; list-style: none; }
+.lv-feed li { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; padding: 8px 10px; margin-bottom: 6px; border-radius: 10px; background: #fff;
+  box-shadow: rgba(0, 0, 0, .06) 0 0 0 1px, rgba(0, 0, 0, .08) 0 2px 6px -2px; font-size: 12px; animation: lv-in .35s ease both; }
+.lv-feed b { font-size: 13px; font-weight: 600; }
+.lv-feed span { align-self: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #616161; }
+.lv-feed em { grid-column: 1 / -1; font-style: normal; color: #8a8a8a; }
+@keyframes lv-in { from { opacity: 0; transform: translateY(6px); } }
+.lv-bar { display: grid; grid-template-columns: 120px 1fr 28px; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; }
+.lv-bar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lv-bar i { height: 8px; border-radius: 4px; background: #13acf0; min-width: 4px; }
+.lv-bar b { text-align: right; font-weight: 500; }
+.lv-funnel, .lv-split { display: flex; gap: 4px; margin-top: 12px; }
+.lv-funnel i, .lv-split i { height: 8px; border-radius: 4px; background: #13acf0; }
+.lv-funnel .checkout { background: #5ac8f0; }
+.lv-funnel .purchased, .lv-split .ret { background: #00a45a; }
+.lv-split .new { background: #13acf0; }
+.lv-key { display: flex; gap: 14px; margin: 10px 0 0; font-size: 12px; color: #616161; }
+.lv-key i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; background: #13acf0; }
+.lv-key .ret { background: #00a45a; }
 .lv-globe .legend { position: absolute; right: 20px; bottom: 30px; }
 .legend i.o { background: #8a6ef0; }
 .pg-warn { display: flex; align-items: center; gap: 8px; margin-top: 13px; padding: 6px 8px 6px 12px; border-radius: 12px; background: #fff1a8; }
@@ -1013,8 +1037,21 @@ body.settings-mode .sub-li { display: none; }
 .mod-row { display: flex; gap: 6px; align-items: center; }
 .mod-row > button, .mod-row > select { flex: 1; }
 .mod-row > select { flex: 0 0 82px; padding: 0 6px; }
-.mod-row > select.mod-wide { flex: 1 1 0; min-width: 0; }
-.mod-row > select.mod-wide + button { flex: 0 0 auto; }
+/* Shop picker (mod-menu.js): the card's own list instead of a native drop-down, grouped by what the shop sells. */
+.mod-pickbtn { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1 1 0; min-width: 0; }
+.mod-pickbtn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mod-pickbtn i { flex: none; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid #b5b5b5; margin-top: 3px; }
+.mod-pickbtn[aria-expanded="true"] { background: #3d3d3d; box-shadow: 0 0 0 2px #005bd3; }
+.mod-row > .mod-pickbtn + button { flex: 0 0 auto; }
+.mod-pick { position: absolute; left: 14px; right: 14px; z-index: 5; max-height: 290px; overflow: auto; overscroll-behavior: contain; padding: 6px; border-radius: 12px;
+  background: #262626; box-shadow: rgba(0, 0, 0, .5) 0 12px 28px -6px, inset 0 0 0 1px #3d3d3d; }
+.mod-pick[hidden] { display: none; }
+.mod-pg { margin: 8px 0 2px; padding: 0 8px; color: #8a8a8a; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.mod-pg:first-child { margin-top: 2px; }
+.mod-card .mod-pick button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 28px; padding: 0 8px; background: transparent; font-weight: 450; }
+.mod-card .mod-pick button:hover, .mod-card .mod-pick button:focus-visible { background: #3d3d3d; outline: none; }
+.mod-card .mod-pick button[aria-selected="true"] { color: #36fba1; }
+.mod-card .mod-pick button[aria-selected="true"]::after { content: ""; width: 6px; height: 10px; margin-right: 2px; border: solid #36fba1; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
 .mod-card button:not(.mod-head button), .mod-card select { height: 28px; padding: 0 10px; border-radius: 8px; background: #303030; color: #fff; font-weight: 500; }
 .mod-card button:not(.mod-head button):hover { background: #3d3d3d; }
 .mod-card input[type="number"], .mod-card input[type="text"] { width: 100%; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: #262626; color: #fff; outline: none; }

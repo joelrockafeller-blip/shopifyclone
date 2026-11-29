@@ -15,7 +15,7 @@
   // [title, price, inventory, category, description] — and [, , , , , compareAt] where the shop runs a sale.
   const SHOPS = [
     {
-      id: 'plants', label: 'Plants & pots', name: 'Fern & Form', colors: ['#e6ece2', '#41684a'],
+      id: 'plants', group: 'Home & garden', label: 'Plants & pots', photo: 'houseplant pot', name: 'Fern & Form', colors: ['#e6ece2', '#41684a'],
       about: 'A made-up plant shop. We pot everything by hand the morning it ships.',
       products: [
         ['Terracotta Dome Pot', 34, 48, 'Planters', 'Unglazed terracotta with a drainage hole and a matching saucer, 6 inches across'],
@@ -29,7 +29,7 @@
       collections: [['Planters', 'Pots, saucers and hangers'], ['Houseplants', 'Potted and ready to go'], ['Plant care', 'Soil, water, light']],
     },
     {
-      id: 'watches', label: 'Watch shop', name: 'Northbank Watch Co.', colors: ['#e8eaef', '#2d3448'],
+      id: 'watches', group: 'Jewellery & watches', label: 'Watch shop', photo: 'wristwatch', name: 'Northbank Watch Co.', colors: ['#e8eaef', '#2d3448'],
       about: 'A made-up watch shop. Mechanical movements, regulated in the shop before they ship.',
       products: [
         ['Harbour Automatic 40', 480, 12, 'Watches', 'Automatic three-hander, 40mm steel case, sapphire crystal, 50m water resistant'],
@@ -43,7 +43,7 @@
       collections: [['Watches', 'The whole line'], ['Straps', 'Leather and steel, 20mm'], ['Accessories', 'Rolls, cases, tools']],
     },
     {
-      id: 'clothing', label: 'Clothing shop', name: 'Linen & Lark', colors: ['#f0e9e3', '#6b4b3e'],
+      id: 'clothing', group: 'Fashion', label: 'Casual clothing', photo: 'linen clothing', name: 'Linen & Lark', colors: ['#f0e9e3', '#6b4b3e'],
       about: 'A made-up clothing shop. Small runs, natural fibres, cut in sizes XS to 3XL.',
       products: [
         ['Oversized Linen Shirt', 88, 54, 'Shirts', 'Washed European linen, dropped shoulder, shell buttons'],
@@ -57,7 +57,7 @@
       collections: [['New in', 'The latest run'], ['Knitwear', 'Merino and lambswool'], ['Accessories', 'Socks, bags, small things']],
     },
     {
-      id: 'coffee', label: 'Coffee roaster', name: 'Cinder Roast Coffee', colors: ['#ece4dc', '#5a3a28'],
+      id: 'coffee', group: 'Food & drink', label: 'Coffee roaster', photo: 'coffee beans', name: 'Cinder Roast Coffee', colors: ['#ece4dc', '#5a3a28'],
       about: 'A made-up coffee roaster. We roast on Mondays and ship the same afternoon.',
       products: [
         ['Morning Blend, Whole Bean', 18, 240, 'Coffee', 'Brazil and Colombia, medium roast, cocoa and brown sugar, 340g'],
@@ -71,7 +71,7 @@
       collections: [['Coffee', 'Beans and bottles'], ['Brewing', 'Cones, filters, grinders'], ['Subscriptions', 'A bag every two weeks']],
     },
     {
-      id: 'skincare', label: 'Skincare shop', name: 'Still Water Skin', colors: ['#e4edee', '#2f5b60'],
+      id: 'skincare', group: 'Beauty', label: 'Skincare shop', photo: 'skincare bottle', name: 'Still Water Skin', colors: ['#e4edee', '#2f5b60'],
       about: 'A made-up skincare shop. Short ingredient lists, no fragrance, every batch dated.',
       products: [
         ['Gentle Gel Cleanser', 26, 140, 'Cleansers', 'Low-foam gel with glycerin, rinses clean without tightness, 150ml'],
@@ -85,7 +85,7 @@
       collections: [['Best sellers', 'What people come back for'], ['Serums', 'Actives in small bottles'], ['Sets', 'Routines in one box']],
     },
     {
-      id: 'bikes', label: 'Bike shop', name: 'Grit & Gravel Bikes', colors: ['#e9e9e4', '#3c4a34'],
+      id: 'bikes', group: 'Sport & outdoors', label: 'Bike shop', photo: 'bicycle', name: 'Grit & Gravel Bikes', colors: ['#e9e9e4', '#3c4a34'],
       about: 'A made-up bike shop. Every build is checked on the stand and taken for a lap before it leaves.',
       products: [
         ['Gravel Frameset', 1200, 6, 'Framesets', 'Butted steel frame and carbon fork, clearance for 45mm tyres'],
@@ -99,7 +99,7 @@
       collections: [['Complete bikes', 'Ready to ride'], ['Wheels', 'Wheelsets and tyres'], ['Kit', 'Helmets, tape, tools']],
     },
     {
-      id: 'jewellery', label: 'Jewellery shop', name: 'Quartz Row', colors: ['#f1e8ee', '#5c3b55'],
+      id: 'jewellery', group: 'Jewellery & watches', label: 'Jewellery shop', photo: 'jewellery', name: 'Quartz Row', colors: ['#f1e8ee', '#5c3b55'],
       about: 'A made-up jewellery shop. Everything is made in the back of the shop and stamped with the year.',
       products: [
         ['Thin Gold Band', 240, 30, 'Rings', '14k solid gold, 1.6mm, brushed or polished, sizes 4 to 12'],
@@ -113,7 +113,7 @@
       collections: [['Rings', 'Bands and signets'], ['Earrings', 'Hoops, studs and drops'], ['Necklaces', 'Chains and pendants']],
     },
     {
-      id: 'books', label: 'Bookshop', name: 'Second Spine Books', colors: ['#ece6da', '#4a4034'],
+      id: 'books', group: 'Hobbies', label: 'Bookshop', photo: 'books', name: 'Second Spine Books', colors: ['#ece6da', '#4a4034'],
       about: 'A made-up bookshop. New and second-hand, with a note in the front of every used copy.',
       products: [
         ['The Longest Winter — hardback', 28, 40, 'New books', 'A made-up novel about a lighthouse keeper and a hard year'],
@@ -127,7 +127,7 @@
       collections: [['New books', 'Just in'], ['Second-hand', 'Read once, read again'], ['Gifts', 'For someone who reads']],
     },
     {
-      id: 'candles', label: 'Candle shop', name: 'Low Tide Candles', colors: ['#efe7dd', '#6d5a3f'],
+      id: 'candles', group: 'Home & garden', label: 'Candle shop', photo: 'candle', name: 'Low Tide Candles', colors: ['#efe7dd', '#6d5a3f'],
       about: 'A made-up candle shop. Poured in small batches, each one dated on the bottom of the jar.',
       products: [
         ['Sea Grass Candle', 38, 85, 'Candles', 'Soy wax in a frosted jar, salt and cut grass, 45 hours'],
@@ -141,7 +141,7 @@
       collections: [['Candles', 'Jars and tins'], ['Diffusers', 'Reeds and refills'], ['Best sellers', 'What people come back for']],
     },
     {
-      id: 'pets', label: 'Pet shop', name: 'Paw & Paddock', colors: ['#e7ecdf', '#4e5c38'],
+      id: 'pets', group: 'Pets', label: 'Pet shop', photo: 'dog', name: 'Paw & Paddock', colors: ['#e7ecdf', '#4e5c38'],
       about: 'A made-up pet shop. Everything here has been chewed, pulled or slept on by a tester first.',
       products: [
         ['Rope Tug Toy', 16, 180, 'Toys', 'Three-strand cotton rope, knotted both ends, washable'],
@@ -155,7 +155,7 @@
       collections: [['Toys', 'Rope, rubber, squeak'], ['Beds', 'Somewhere to land'], ['Feeding', 'Bowls and treats']],
     },
     {
-      id: 'bakery', label: 'Bakery', name: 'Sunday Crumb Bakery', colors: ['#f3e8d8', '#7a4e2c'],
+      id: 'bakery', group: 'Food & drink', label: 'Bakery', photo: 'bakery', name: 'Sunday Crumb Bakery', colors: ['#f3e8d8', '#7a4e2c'],
       about: 'A made-up bakery. Baked overnight, out of the oven at six, gone by two.',
       products: [
         ['Country Sourdough', 9, 60, 'Bread', 'A 900g loaf, 36-hour ferment, dark crust'],
@@ -169,7 +169,7 @@
       collections: [['Bread', 'Loaves, daily'], ['Pastry', 'Morning things'], ['Cakes', 'To order']],
     },
     {
-      id: 'sneakers', label: 'Sneaker shop', name: 'Eighth Street Sneakers', colors: ['#e8e8ea', '#242428'],
+      id: 'sneakers', group: 'Fashion', label: 'Sneaker shop', photo: 'sneakers', name: 'Eighth Street Sneakers', colors: ['#e8e8ea', '#242428'],
       about: 'A made-up sneaker shop. Pairs are checked, cleaned and photographed before they are listed.',
       products: [
         ['Court Low, White', 120, 64, 'Sneakers', 'Leather court shoe on a gum sole, sizes 5 to 13'],
@@ -183,7 +183,7 @@
       collections: [['Sneakers', 'The whole wall'], ['Laces & care', 'Keep them going'], ['New in', 'Latest drops']],
     },
     {
-      id: 'games', label: 'Board game shop', name: 'Hex & Hearth Games', colors: ['#e6e3ef', '#403a63'],
+      id: 'games', group: 'Hobbies', label: 'Board game shop', photo: 'board game', name: 'Hex & Hearth Games', colors: ['#e6e3ef', '#403a63'],
       about: 'A made-up game shop. Demo copies of everything are on the table at the back.',
       products: [
         ['Saltmarsh — board game', 54, 36, 'Board games', 'A made-up tile-laying game for 2 to 4, about an hour'],
@@ -197,7 +197,7 @@
       collections: [['Board games', 'On the table'], ['Card games', 'Small box, quick'], ['Dice & accessories', 'The bits']],
     },
     {
-      id: 'home', label: 'Home & kitchen', name: 'Copper Kettle Kitchen', colors: ['#eceae4', '#6b4a2f'],
+      id: 'home', group: 'Home & garden', label: 'Home & kitchen', photo: 'kitchen', name: 'Copper Kettle Kitchen', colors: ['#eceae4', '#6b4a2f'],
       about: 'A made-up kitchen shop. We only stock things we have cooked with for a season.',
       products: [
         ['Cast Iron Skillet, 10in', 78, 42, 'Cookware', 'Pre-seasoned cast iron with a helper handle'],
@@ -211,7 +211,7 @@
       collections: [['Cookware', 'Pans and pots'], ['Knives', 'Blades and boards'], ['Tableware', 'What it lands on']],
     },
     {
-      id: 'prints', label: 'Art prints', name: 'Paper Harbour Prints', colors: ['#eae9e4', '#33403f'],
+      id: 'prints', group: 'Hobbies', label: 'Art prints', photo: 'art print', name: 'Paper Harbour Prints', colors: ['#eae9e4', '#33403f'],
       about: 'A made-up print shop. Runs are numbered, and the plates are destroyed when a run sells out.',
       products: [
         ['Harbour at Six — A2 print', 65, 50, 'Prints', 'Four-colour risograph on 220gsm, numbered to 150'],
@@ -225,7 +225,7 @@
       collections: [['Prints', 'Numbered runs'], ['Frames', 'Oak, two sizes'], ['Paper goods', 'Cards and calendars']],
     },
     {
-      id: 'stationery', label: 'Stationery shop', name: 'Margin & Rule', colors: ['#e9ebe6', '#3f4a3d'],
+      id: 'stationery', group: 'Hobbies', label: 'Stationery shop', photo: 'stationery', name: 'Margin & Rule', colors: ['#e9ebe6', '#3f4a3d'],
       about: 'A made-up stationery shop. Paper is tested with four inks before we stock it.',
       products: [
         ['Dot Grid Notebook, A5', 26, 120, 'Notebooks', '160 pages of 100gsm paper, lies flat, cloth spine'],
@@ -238,12 +238,128 @@
       ],
       collections: [['Notebooks', 'Bound and stapled'], ['Pens', 'Pens and ink'], ['Planners', 'Weeks and letters']],
     },
+    {
+      id: 'streetwear', group: 'Fashion', label: 'Streetwear', photo: 'streetwear hoodie', name: 'Backlot Supply', colors: ['#e5e5e7', '#1f1f22'],
+      about: 'A made-up streetwear label. Small drops, heavy cotton, nothing restocked twice.',
+      products: [
+        ['Heavyweight Hoodie', 120, 85, 'Tops', '460gsm cotton fleece, boxy, double-stitched at the cuffs'],
+        ['Boxy Logo Tee', 55, 180, 'Tops', '240gsm cotton, dropped shoulder, printed in one colour'],
+        ['Coaches Jacket', 135, 40, 'Outerwear', 'Lined nylon with snap buttons and a flannel body'],
+        ['Cargo Pants', 115, 56, 'Bottoms', 'Ripstop cotton, six pockets, drawcord hem', 135],
+        ['Mesh Shorts', 65, 90, 'Bottoms', 'Lined mesh with a drop hem and a woven tab'],
+        ['Corduroy Cap', 42, 120, 'Caps & bags', 'Six-panel corduroy, brass clasp, unstructured front'],
+        ['Shoulder Bag', 78, 48, 'Caps & bags', 'Ripstop sling with a webbing strap and two zips'],
+      ],
+      collections: [['Tops', 'Tees and fleece'], ['Bottoms', 'Pants and shorts'], ['Caps & bags', 'The rest of the fit']],
+    },
+    {
+      id: 'formal', group: 'Fashion', label: 'Formalwear', photo: 'suit tailoring', name: 'Thread & Collar', colors: ['#e3e6eb', '#232b3a'],
+      about: 'A made-up tailor. Everything is cut in two fits and altered in the shop for free.',
+      products: [
+        ['Two-Piece Wool Suit', 695, 18, 'Suits', 'Half-canvassed, super 110s wool, notch lapel, two fits', 790],
+        ['Dinner Jacket', 540, 10, 'Suits', 'Grosgrain shawl lapel, one button, black barathea'],
+        ['Poplin Dress Shirt', 125, 70, 'Shirts', 'Two-ply cotton poplin, cutaway collar, French cuffs'],
+        ['Oxford Shirt', 98, 85, 'Shirts', 'Washed oxford cloth with a button-down collar'],
+        ['Silk Tie', 85, 110, 'Accessories', 'Woven silk, 7cm, hand rolled and tipped'],
+        ['Leather Oxford Shoes', 320, 24, 'Shoes', 'Goodyear welted calf leather on a leather sole'],
+        ['Suit Garment Bag', 72, 36, 'Accessories', 'Canvas bag with a full-length zip and a shoulder loop'],
+      ],
+      collections: [['Suits', 'Jackets and trousers'], ['Shirts', 'Poplin and oxford'], ['Shoes', 'Welted, resoleable']],
+    },
+    {
+      id: 'activewear', group: 'Fashion', label: 'Activewear', photo: 'activewear leggings gym', name: 'Sixth Mile Athletic', colors: ['#e2eaea', '#23494a'],
+      about: 'A made-up activewear label. Tested on long runs before anything gets made in quantity.',
+      products: [
+        ['Compression Leggings', 92, 140, 'Bottoms', 'Four-way stretch with a high waist and a zip pocket'],
+        ['Running Shorts, 5in', 58, 160, 'Bottoms', 'Lined shorts with a phone pocket in the waistband'],
+        ['Seamless Training Top', 64, 120, 'Tops', 'Knitted in one piece, mesh through the back'],
+        ['Merino Base Layer', 110, 55, 'Tops', 'Lightweight merino for cold starts, flat seams', 128],
+        ['Training Jacket', 145, 38, 'Outerwear', 'Wind-resistant shell with taped seams and a drop hem'],
+        ['Grip Socks, 3 pairs', 28, 200, 'Kit', 'Ribbed ankle socks with a grip sole'],
+        ['Cork Yoga Mat', 86, 44, 'Kit', 'Cork over natural rubber, 4mm, with a carry strap'],
+      ],
+      collections: [['Tops', 'Train and layer'], ['Bottoms', 'Shorts and tights'], ['Kit', 'Socks, mats, bottles']],
+    },
+    {
+      id: 'vintage', group: 'Fashion', label: 'Vintage clothing', photo: 'vintage clothing rack', name: 'Second Season Vintage', colors: ['#ece3d6', '#5e4a33'],
+      about: 'A made-up vintage shop. One of everything, washed and mended before it goes on the rail.',
+      products: [
+        ['70s Suede Jacket', 240, 1, 'Outerwear', 'Tan suede, one size (fits like a medium), relined'],
+        ['Wool Overcoat', 185, 1, 'Outerwear', 'Grey herringbone, double breasted, buttons replaced'],
+        ['Faded Band Tee', 65, 1, 'Tops', 'Single stitch, soft from washing, small hole at the hem'],
+        ['Striped Rugby Shirt', 78, 1, 'Tops', 'Heavy cotton with a rubber-button collar'],
+        ['Straight Leg Jeans', 95, 2, 'Denim', 'Rigid denim, honest fades, hemmed once already'],
+        ['Carpenter Jeans', 85, 1, 'Denim', 'Workwear cut with a hammer loop and paint marks'],
+        ['Leather Belt', 45, 4, 'Accessories', 'Thick leather, brass buckle, extra holes punched free'],
+      ],
+      collections: [['Outerwear', 'Coats and jackets'], ['Denim', 'Jeans, one of each'], ['Tops', 'Tees and shirts']],
+    },
+    {
+      id: 'tea', group: 'Food & drink', label: 'Tea shop', photo: 'loose leaf tea', name: 'Kettle Hill Tea', colors: ['#e7ece1', '#3f5436'],
+      about: 'A made-up tea shop. Loose leaf, weighed to order, with brewing notes on every tin.',
+      products: [
+        ['Breakfast Blend, 100g', 16, 180, 'Black tea', 'Assam and Ceylon, strong enough for milk'],
+        ['Earl Grey, 100g', 18, 150, 'Black tea', 'Black tea with real bergamot oil, no flavouring'],
+        ['Sencha, 100g', 24, 95, 'Green tea', 'Steamed Japanese green, grassy, brews at 70C'],
+        ['Jasmine Pearls, 50g', 28, 70, 'Green tea', 'Hand-rolled pearls, scented over fresh jasmine'],
+        ['Rooibos & Vanilla, 100g', 15, 120, 'Herbal', 'Caffeine free, sweet without sugar'],
+        ['Cast Iron Teapot, 600ml', 95, 22, 'Teaware', 'Enamel lined with a stainless infuser basket', 112],
+        ['Glass Infuser Mug', 32, 64, 'Teaware', 'Double-walled glass with a lid that doubles as a rest'],
+      ],
+      collections: [['Black tea', 'Breakfast and after'], ['Green tea', 'Lighter, lower temperature'], ['Teaware', 'Pots and mugs']],
+    },
+    {
+      id: 'furniture', group: 'Home & garden', label: 'Furniture shop', photo: 'wooden furniture chair', name: 'Oak & Awl', colors: ['#eae5dc', '#584632'],
+      about: 'A made-up furniture workshop. Solid timber, joined not screwed, finished with oil.',
+      products: [
+        ['Oak Dining Table, 180cm', 1450, 4, 'Tables', 'Solid white oak on tapered legs, seats six', 1650],
+        ['Side Table', 320, 14, 'Tables', 'Round ash top on three turned legs, 50cm across'],
+        ['Spindle Chair', 395, 20, 'Seating', 'Steam-bent back, shaped seat, stacks in twos'],
+        ['Reading Armchair', 890, 6, 'Seating', 'Oak frame with a wool seat and a webbed base'],
+        ['Open Bookcase', 740, 8, 'Storage', 'Five shelves in solid ash, through-tenons, 180cm tall'],
+        ['Two-Drawer Nightstand', 460, 12, 'Storage', 'Hand-cut dovetails, oiled oak, soft-close runners'],
+        ['Wall Peg Rail', 110, 40, 'Storage', 'Turned pegs in an oak rail, 90cm, fixings included'],
+      ],
+      collections: [['Tables', 'Dining and side'], ['Seating', 'Chairs to sit in'], ['Storage', 'Shelves and drawers']],
+    },
+    {
+      id: 'haircare', group: 'Beauty', label: 'Haircare shop', photo: 'shampoo bottle hair', name: 'Rain Street Haircare', colors: ['#e8e4ef', '#463a5c'],
+      about: 'A made-up haircare shop. Sulphate free, scented with essential oil or not at all.',
+      products: [
+        ['Daily Shampoo, 300ml', 28, 160, 'Wash', 'Gentle surfactants, rinses clean, no sulphates'],
+        ['Clarifying Shampoo, 300ml', 30, 90, 'Wash', 'Once a fortnight, lifts product and hard water'],
+        ['Slip Conditioner, 300ml', 30, 140, 'Condition', 'Detangles wet hair, light enough for fine hair'],
+        ['Weekly Hair Mask, 200ml', 38, 85, 'Condition', 'Shea and hydrolysed protein, ten minutes', 45],
+        ['Curl Cream, 150ml', 32, 110, 'Styling', 'Holds a curl without crunch, works on damp hair'],
+        ['Sea Salt Spray, 200ml', 26, 130, 'Styling', 'Texture and grip, matte finish'],
+        ['Wide Tooth Comb', 18, 240, 'Tools', 'Sawcut cellulose acetate, polished teeth'],
+      ],
+      collections: [['Wash', 'Shampoos'], ['Condition', 'Conditioners and masks'], ['Styling', 'Creams and sprays']],
+    },
+    {
+      id: 'outdoor', group: 'Sport & outdoors', label: 'Outdoor gear', photo: 'hiking backpack tent', name: 'Ridge Line Outfitters', colors: ['#e3e9e3', '#2f4733'],
+      about: 'A made-up outdoor shop. Everything here has been out in weather we would not recommend.',
+      products: [
+        ['Two-Person Tent', 420, 16, 'Shelter', 'Three season, 2.1kg packed, taped fly and a vestibule'],
+        ['Down Sleeping Bag', 340, 20, 'Shelter', '800 fill, comfort to -4C, 950g with the stuff sack', 395],
+        ['45L Hiking Pack', 215, 28, 'Packs', 'Framed pack with a load lifter and a rain cover'],
+        ['Daypack, 20L', 95, 60, 'Packs', 'Simple top-loader with a bottle pocket each side'],
+        ['Hardshell Jacket', 285, 34, 'Clothing', 'Three-layer waterproof, pit zips, helmet hood'],
+        ['Merino Hiking Socks', 26, 180, 'Clothing', 'Cushioned sole, flat toe seam, two pairs'],
+        ['Camp Stove', 78, 44, 'Cooking', 'Screw-top canister stove, 90g, boils a litre in four minutes'],
+      ],
+      collections: [['Shelter', 'Tents and bags'], ['Packs', 'Day and multi-day'], ['Cooking', 'Stoves and pots']],
+    },
   ];
+
+  // A fetched photo where there is one (shop-photos.js, written by tools/fetch-shop-images.cjs), else the tile.
+  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const picture = (shopId, title, img) => (window.ShopPhotos || {})[`${shopId}/${slug(title)}`] || img(title);
 
   const bundle = s => {
     const img = tile(s.colors[0], s.colors[1]);
     const products = s.products.map(([title, price, inventory, category, description, compareAt]) =>
-      ({ title, price, inventory, category, description, compareAt: compareAt || '', type: category, image: img(title) }));
+      ({ title, price, inventory, category, description, compareAt: compareAt || '', type: category, image: picture(s.id, title, img) }));
     // A collection named after a category holds that category; one named for a window ("New in") holds the newest.
     const collections = s.collections.map(([title, description]) => {
       const hit = products.filter(p => p.category === title);
@@ -253,7 +369,9 @@
   };
 
   window.Shops = {
-    list: () => SHOPS.map(s => ({ id: s.id, label: s.label, name: s.name, products: s.products.length })),
+    list: () => SHOPS.map(s => ({ id: s.id, group: s.group, label: s.label, name: s.name, products: s.products.length })),
+    // The raw presets, for tools/fetch-shop-images.cjs.
+    all: () => SHOPS,
     // Installs the shop and reports what went in. The caller sets the store's name and reloads (the name is swapped
     // into text that is already on the page, so it needs a fresh draw).
     setup(id) {

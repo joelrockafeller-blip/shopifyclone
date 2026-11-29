@@ -1,5 +1,6 @@
-// The working admin: add/edit/delete a product, create a discount, a draft order paid into an order, fulfil it,
-// and check that stock, customers, search and the saved data follow (DESIGN.md "Working admin").
+// The working admin: add/edit/delete a product, put a picture of your own on one, create a discount, a draft order
+// paid into an order, fulfil it, and check that stock, customers, search and the saved data follow
+// (DESIGN.md "Working admin").
 const assert = require('node:assert/strict');
 const { launch, openAdmin, BASE } = require('./browser.cjs');
 
@@ -96,6 +97,32 @@ const { launch, openAdmin, BASE } = require('./browser.cjs');
   await toastSays('Product deleted');
   await page.waitForFunction(() => location.hash === '#products');
   assert.equal(await page.locator('#productsView .tr:not(.th)').count(), 1);
+
+  // Media: a picture of your own on a product, swapped and taken off again (DESIGN.md "Product media").
+  // A 1x1 PNG stands in for a photo; it goes in as a data URI and saves with the product.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await page.goto(BASE + '#product/nimbus-arc-lamp');
+  await page.waitForSelector('.pd-media');
+  assert.equal(await page.locator('.pd-media img').count(), 1, 'the lamp has its own picture');
+  const before = await page.getAttribute('.pd-media img', 'src');
+  await page.setInputFiles('.pd-media .pd-file', { name: 'my-photo.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => document.querySelector('.pd-media img').src.startsWith('data:image/png'));
+  assert.ok(await page.isVisible('#saveBar'), 'swapping the picture is an unsaved change');
+  assert.notEqual(await page.getAttribute('.pd-media img', 'src'), before);
+  await page.click('#saveChanges');
+  await toastSays('Product saved');
+  assert.match(await page.evaluate(() => Store.product('nimbus-arc-lamp').image), /^data:image\/png/);
+  await page.goto(BASE + '#products');
+  assert.match(await page.getAttribute('#productsView img.thumb', 'src'), /^data:image\/png/, 'the list shows it too');
+
+  // Taking it off leaves the empty media box, and that saves as well.
+  await page.goto(BASE + '#product/nimbus-arc-lamp');
+  await page.waitForSelector('.pd-media');
+  await page.locator('.pd-rm').click();
+  assert.equal(await page.locator('.pd-media img').count(), 0);
+  await page.click('#saveChanges');
+  await toastSays('Product saved');
+  assert.equal(await page.evaluate(() => Store.product('nimbus-arc-lamp').image), '');
 
   // Reset brings back the starting store
   await page.goto(BASE + '#settings-general');

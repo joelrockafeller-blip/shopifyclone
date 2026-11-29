@@ -136,7 +136,12 @@
       }));
       const home = { id: 'home-page', title: 'Home page', description: '', products: data.products.slice(0, 3).map(p => p.id), created: now() };
       data.collections = [home, ...shop.collections.map(c => ({ id: slugify(c.title), title: c.title, description: c.description || '', products: c.products.map(slugify), created: now() }))];
-      data.files = data.products.filter(p => p.image).map((p, i) => ({ id: 'f' + (i + 1), name: p.id + '.svg', url: p.image, alt: p.title, size: p.image.length, type: 'image/svg+xml', created: p.created }));
+      // Files: the drawn tiles are data URIs and know their own size; a fetched photo is a file on disk, so the
+      // Files page is given a sample size for it rather than a figure we would have to guess at load time.
+      data.files = data.products.filter(p => p.image).map((p, i) => {
+        const drawn = p.image.startsWith('data:');
+        return { id: 'f' + (i + 1), name: p.id + (drawn ? '.svg' : '.jpg'), url: p.image, alt: p.title, size: drawn ? p.image.length : 40960, type: drawn ? 'image/svg+xml' : 'image/jpeg', created: p.created };
+      });
       data.pages = [...data.pages, ...(shop.pages || []).map(pg => ({ id: slugify(pg.title), title: pg.title, content: pg.content, visible: true, updated: now() }))];
       data.shop = shop.id;
       save();

@@ -56,11 +56,22 @@ The live admin needs a signed-in store, so references come from several places (
 
 - `index.html` (shell, Home, Products), `styles.css`, `icons.js` (live's icon paths), `app.js` (routing, search),
   `pages.js` (section pages), `product.js` (product page), `store.js` (saved data), `actions.js` (forms,
-  save bar, toasts, list pages built from the data), `shops.js` (the mod menu's made-up shop presets).
+  save bar, toasts, list pages built from the data), `live-view.js` (the globe and its cards), `shops.js` (the mod menu's made-up shop presets), `shop-photos.js`
+  (written by `tools/fetch-shop-images.cjs`: a photo per preset product, kept in `assets/shops/`).
 - `assets/`: images. `DESIGN.md`: the record of everything measured.
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-29 Claude: Live View rebuilt (live-view.js): a canvas globe with real land that turns and can be
+  dragged, visitor dots by city, a green burst and a feed card for every order, and cards that count what the
+  globe shows. World outlines in assets/world-land.js. New verify-live-view test.
+
+- 2026-11-29 Claude: Shop presets grew to 24 in eight groups (streetwear, formalwear, activewear, vintage, tea,
+  furniture, haircare, outdoor gear) behind a dark grouped picker instead of the native drop-down. Real photos
+  per product, fetched from Openverse/Wikimedia by tools/fetch-shop-images.cjs into assets/shops/ with credits;
+  the drawn tile is the fallback. The product page's Media box now takes a picture of your own (2 MB, data URI,
+  saved by the save bar). Tests: verify-shops rewritten for the picker, verify-working covers media.
 
 - 2026-11-29 Claude: Ten more shop presets (sixteen in all: jewellery, books, candles, pets, bakery, sneakers,
   board games, home & kitchen, art prints, stationery). verify-shops now installs every one of them and checks

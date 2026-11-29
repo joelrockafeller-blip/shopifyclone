@@ -254,13 +254,7 @@ Object.assign(PAGES, {
     <div class="filter-card lt-filter"><label class="filter-search so">${I('search')}<input placeholder="Search reports" /></label><button class="cols-btn" data-icon="sort"></button></div>
     ${rowsTable('580fr 196fr 196fr 196fr 40px', '<span class="pl12">Name</span><span>Category</span><span>Last viewed ' + I('arrow-down') + '</span><span>Created by</span><span></span>',
       REPORTS.map(([n, c]) => `<span class="pl12 rp-name">${n}</span><span>${c}</span><span></span><span>Shopify</span><span>${I('bookmark')}</span>`), 30)}`,
-  'live-view': () => `${head('chart-vertical', 'Live View <span class="lv-now"><i></i>Just now</span>', '<label class="lv-search">' + I('search') + '<input placeholder="Search location" /></label>')}
-    <div class="lv"><div class="lv-left"><div class="lv-k">${(() => { // Visitors come from the mod menu (mod-menu.js); sales and orders are today's.
-        const v = window.ShopMod ? ShopMod.visitors() : 0, day = new Date().toDateString(), today = Store.get().orders.filter(o => new Date(o.created).toDateString() === day);
-        return kpi('Visitors right now', `<span id="lvVisitors">${v}</span>`) + kpi('Total sales', Store.money(today.reduce((t, o) => t + o.total, 0))) + kpi('Sessions', String(v * 3 + today.length * 4)) + kpi('Orders', String(today.length)); })()}</div>
-      <div class="sc lv-card"><h3>Customer behavior</h3><div class="lv-cb"><p>Active carts<b>0</b></p><p>Checking out<b>0</b></p><p>Purchased<b>0</b></p></div></div>
-      <div class="sc lv-card"><h3>Sessions by location</h3><p class="nodata">No data for this date range</p></div><div class="sc lv-card"><h3>New vs returning customers</h3><p class="nodata">No data for this date range</p></div></div>
-      <div class="lv-globe"><div class="globe"></div><div class="legend"><span><i class="o"></i>Orders</span><span><i></i>Visitors right now</span></div></div></div>`,
+  // 'live-view' is built in live-view.js (the globe and its cards); it replaces this entry at load.
   pages: () => `${head('product', 'Pages', dark('Add page'))}
     <div class="pg-warn">${I('info')}<b>Store access is restricted</b> Only visitors with the password can see your online store.<button class="btn-tint">Manage access</button></div>
     <div class="filter-card lt-filter pg-filter"><button class="view-select">All<span data-icon="select"></span></button><label class="filter-search">${I('search')}<input placeholder="Search and filter" /></label><button class="cols-btn" data-icon="layout-columns-3"></button></div>

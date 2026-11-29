@@ -3,3 +3,5 @@ node_modules/
 *.log
 .env
 .env.*
+tools/.shop-photo-cache.json
+tools/.shop-photo-jobs.json

@@ -207,6 +207,37 @@
     }
   });
   document.addEventListener('change', ev => { if (ev.target.classList.contains('pd-native') && ev.target.dataset.f) setDirty(true); });
+  // ---------- Media on the product page (ours; live opens a picker onto the store's own files) ----------
+  // The plus, or the picture itself, opens this computer's file picker; the picture goes in as a data URI, so it
+  // saves with the product like any other field and survives a reload. The same 2 MB cap as the Files page.
+  const MAX_IMAGE = 2 * 1024 * 1024;
+  const mediaBox = () => view().querySelector('.pd-media');
+  const setImage = url => {
+    const box = mediaBox(), hidden = box.querySelector('[data-f="image"]');
+    hidden.value = url;
+    box.querySelector('img')?.remove();
+    box.querySelector('.pd-rm')?.remove();
+    if (url) box.insertAdjacentHTML('afterbegin', `<img src="${e(url)}" alt="" /><button type="button" class="pd-rm" aria-label="Remove media">×</button>`);
+    box.querySelector('.pd-add').setAttribute('aria-label', url ? 'Replace media' : 'Add media');
+    hidden.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('#sectionView .pd-media')) return;
+    if (ev.target.closest('.pd-rm')) { setImage(''); return; }
+    if (ev.target.closest('.pd-add') || ev.target.closest('img')) mediaBox().querySelector('.pd-file').click();
+  });
+  document.addEventListener('change', ev => {
+    if (!ev.target.classList.contains('pd-file')) return;
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) return toast('Pictures only');
+    if (file.size > MAX_IMAGE) return toast(`${file.name} is over 2 MB`);
+    const reader = new FileReader();
+    reader.onload = () => setImage(reader.result);
+    reader.readAsDataURL(file);
+  });
+
   document.getElementById('saveChanges').addEventListener('click', saveProduct);
   document.getElementById('discardChanges').addEventListener('click', () => { setDirty(false); showPage(location.hash.slice(1)); });
 
