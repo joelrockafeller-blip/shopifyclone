@@ -521,6 +521,22 @@ the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run 
   published, but the provenance is recorded all the same.
 - A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
 
+## Payouts (ours; the dev store has never taken a payment, 2026-11-29)
+
+payouts.js. Finance and Payouts keep live's measured empty states until the store sells; from the first order they
+fill in from the store's own orders. Shopify Payments as the Help Center describes it, so every number is ASSUMED:
+
+- A card fee of 2.9% + 30c comes off each order (the US online rate); a payout is its sales less those fees.
+- Orders are paid out two business days after the sale, on a daily schedule. Sales whose payout date is the same
+  day (a weekend's, for instance) are paid together, so there is one row per payout date, newest first.
+- Status follows the calendar: before today is Paid, today or tomorrow is In transit, later is Scheduled.
+- Payouts: four cards (on the way to your bank, next payout with its date, paid out in the last 30 days, fees in
+  the last 30 days) over a table of payout date, status, orders, charges, refunds, fees and total.
+- Finance: the payout balance (everything not yet paid) with the next payout under it, a Shopify Balance card with
+  the bank account, the five most recent payouts and what has been paid out in the last 30 days.
+- The bank account is "•••• 4321", made up like the rest of the store. Refunds are always 0: nothing in the clone
+  refunds an order yet.
+
 ## Live View (ours; the dev store has never had a visitor, 2026-11-29)
 
 live-view.js. The empty screen was measured on live; everything with traffic in it is ASSUMED, from Shopify's help

@@ -861,6 +861,19 @@ body.settings-mode .sub-li { display: none; }
 .cr-cards img { position: absolute; top: 20px; }
 .cr-cards img:first-child { left: 40px; top: 44px; }
 .cr-legal { color: #4a4a4a; font-size: 12px; margin-top: 16px; }
+/* Finance and Payouts with money in them (payouts.js). ASSUMED: live has only ever been seen empty here. */
+.po-big { font-size: 26px; font-weight: 600; line-height: 32px; letter-spacing: -0.4px; }
+.po-sub { margin: 4px 0 0; color: #616161; }
+.fin-bal .po-bank { color: #616161; font-size: 12px; }
+.fin-bal { height: auto; min-height: 112px; }
+.fin-main .tbl { margin-top: 4px; }
+.po-paid { margin: 12px 0 0; color: #616161; }
+.po-k4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 13px 0 16px; }
+.po-kpi { padding: 14px 16px; }
+.po-kpi h3 { margin: 0; font-size: 13px; font-weight: 500; color: #616161; }
+.po-kpi p { margin: 6px 0 2px; font-size: 22px; font-weight: 600; line-height: 28px; letter-spacing: -0.3px; }
+.po-kpi span { color: #8a8a8a; font-size: 12px; }
+.po-note { margin: 14px 0 0; color: #616161; }
 .po-card { display: flex; justify-content: space-between; align-items: center; height: 312px; margin-top: 13px; padding: 0 300px 0 343px; }
 .po-card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 500; letter-spacing: -0.44px; }
 .po-k { display: flex; align-items: center; gap: 4px; margin: 18px 0 8px; font-size: 12px; }

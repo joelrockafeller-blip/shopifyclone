@@ -56,12 +56,16 @@ The live admin needs a signed-in store, so references come from several places (
 
 - `index.html` (shell, Home, Products), `styles.css`, `icons.js` (live's icon paths), `app.js` (routing, search),
   `pages.js` (section pages), `product.js` (product page), `store.js` (saved data), `actions.js` (forms,
-  save bar, toasts, list pages built from the data), `live-view.js` (the globe and its cards), `shops.js` (the mod menu's made-up shop presets), `shop-photos.js`
+  save bar, toasts, list pages built from the data), `live-view.js` (the globe and its cards), `payouts.js` (Finance and Payouts once there are sales), `shops.js` (the mod menu's made-up shop presets), `shop-photos.js`
   (written by `tools/fetch-shop-images.cjs`: a photo per preset product, kept in `assets/shops/`).
 - `assets/`: images. `DESIGN.md`: the record of everything measured.
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-29 Claude: Finance and Payouts fill in from the orders (payouts.js): a payout per payout date, two
+  business days out, 2.9% + 30c off each sale, Paid / In transit / Scheduled, and a Finance balance of what has
+  not landed yet. Empty states stay until the first sale. New verify-payouts test.
 
 - 2026-11-29 Claude: Live View rebuilt (live-view.js): a canvas globe with real land that turns and can be
   dragged, visitor dots by city, a green burst and a feed card for every order, and cards that count what the
