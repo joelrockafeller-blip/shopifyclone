@@ -1,0 +1,12 @@
+{
+  "name": "Shopify admin clone",
+  "short_name": "Shopify",
+  "description": "A local practice copy of an admin UI. Sample data only.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "assets/nimbus-arc-lamp.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

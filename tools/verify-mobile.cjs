@@ -1,4 +1,6 @@
-// Phone frame at 390x844, from live's mobile CSS (2026-11-28; DESIGN.md "Phone frame").
+// Phone frame at 390x844, from live's mobile CSS (2026-11-28; DESIGN.md "Phone frame"), plus the two screens
+// built from the user's screenshots of the Shopify app: Analytics (DESIGN.md "Analytics on a phone") and the
+// menu sheet the capsule's fourth tab opens (DESIGN.md "Phone menu").
 const assert = require('node:assert/strict');
 const { launch, openAdmin } = require('./browser.cjs');
 const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) assert.ok(Math.abs(got[i] - want[i]) <= tol, `${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
@@ -8,18 +10,19 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   const { page, errors } = await openAdmin(browser, 390, 844);
   const box = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10); }, sel);
   assert.equal(await page.isVisible('#nav'), false, 'sidebar hidden below 768px');
-  near(await box('#main'), [0, 0, 390, 788], 0.5, 'main stops at the 56px nav-bar reserve');
+  // The page runs the full height now and the capsule floats over it; it used to stop 56px short, which left a
+  // dark band under it on a real phone (the user's screenshots, 2026-11-29).
+  near(await box('#main'), [0, 0, 390, 844], 0.5, 'the page runs to the bottom of the screen');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)', 'white behind the capsule');
+  assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('sectionView')).paddingBottom) >= 96), 'the last card clears the floating controls');
   near(await box('.mfab-search'), [12, 776, 56, 56], 0.5, 'search FAB');
   near(await box('.m-sidekick'), [322, 776, 56, 56], 0.5, 'Sidekick FAB');
   near(await box('.m-capsule'), [76, 776, 238, 56], 0.5, 'nav capsule min(248, 100% - 152)');
   await page.click('.m-capsule [data-page="products"]');
   await page.waitForSelector('#productsView:not([hidden])');
   assert.ok(await page.isVisible('.m-capsule a.active[data-page="products"]'));
-  await page.click('#mobileMenu');
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('main')).scale === '0.925', null, { timeout: 3000 });
-  near(await box('#nav'), [0, 0, 343.2, 844], 0.5, 'drawer min(360, 88vw)');
-  await page.click('#mobileScrim', { position: { x: 20, y: 400 } });
-  assert.equal(await page.isVisible('#nav'), false, 'scrim closes the drawer');
+  // (The menu button used to slide the desktop sidebar in as a drawer. It opens the app's own sheet now, which is
+  // checked further down.)
   // Analytics as the Shopify app draws it (DESIGN.md "Analytics on a phone"): a big title with a chevron, a plus
   // and a ..., three pills with the date one dotted, and one column of cards 16px in from each edge.
   await page.evaluate(() => { location.hash = 'analytics'; });
@@ -57,6 +60,40 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
     return Math.round(r.right - c.right);
   });
   assert.ok(spill <= 0, `the funnel does not overflow its card: ${spill}px`);
+
+  // The four tabs in the capsule: Home, Orders, Products and the menu (DESIGN.md "Phone menu").
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.m-capsule a')].map(a => a.dataset.page)), ['home', 'orders', 'products']);
+  await page.click('.m-capsule [data-page="orders"]');
+  await page.waitForTimeout(200);
+  assert.match(await page.textContent('#sectionView'), /Orders/);
+  await page.click('.m-capsule [data-page="products"]');
+  await page.waitForTimeout(200);
+  assert.equal(await page.isVisible('#productsView'), true);
+
+  // The menu button opens the app's black sheet, not the desktop sidebar.
+  await page.click('#mobileMenu');
+  const sheet = page.locator('#phoneMenu');
+  await sheet.waitFor();
+  assert.equal(await page.isVisible('#nav'), false, 'the sidebar stays away');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#phoneMenu')).backgroundColor), 'rgb(0, 0, 0)');
+  const labels = await sheet.locator('.mm-item .mm-t').allTextContents();
+  assert.deepEqual(labels, ['Home', 'Orders', 'Products', 'Customers', 'Growth', 'Discounts', 'Content', 'Markets', 'Finance', 'Analytics', 'Online Store', 'Agentic']);
+  assert.deepEqual(await sheet.locator('.mm-sec').allTextContents(), ['Sales channels']);
+  assert.equal(await sheet.locator('.mm-item[data-page="agentic"] .mm-chev').count(), 0, 'Agentic carries no chevron in the app');
+  assert.match(await sheet.locator('.mm-foot').textContent(), /Quick sale/);
+  // The page you are on sits in its pill with its sub-pages under it.
+  assert.equal(await sheet.locator('.mm-item.on').getAttribute('data-page'), 'products');
+  assert.equal(await page.isVisible('.mm-item[data-page="products"] + .mm-subs'), true);
+  assert.deepEqual((await sheet.locator('.mm-item[data-page="products"] + .mm-subs .mm-t').allTextContents()).slice(0, 2), ['Collections', 'Inventory']);
+  // A chevron opens another section without leaving the page.
+  await sheet.locator('.mm-item[data-page="finance"] .mm-chev').click();
+  assert.equal(await page.isVisible('.mm-item[data-page="finance"] + .mm-subs'), true);
+  assert.equal(await page.isVisible('#phoneMenu'), true, 'the sheet stays open');
+  // Picking a page closes it and goes there.
+  await sheet.locator('.mm-item[data-page="analytics"] .mm-row').click();
+  await page.waitForTimeout(250);
+  assert.equal(await page.isVisible('#phoneMenu'), false);
+  assert.equal(await page.evaluate(() => location.hash), '#analytics');
 
   // Desktop keeps the 220px sidebar.
   await page.setViewportSize({ width: 1100, height: 900 });

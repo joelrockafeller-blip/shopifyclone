@@ -57,12 +57,19 @@ The live admin needs a signed-in store, so references come from several places (
 
 - `index.html` (shell, Home, Products), `styles.css`, `icons.js` (live's icon paths), `app.js` (routing, search),
   `pages.js` (section pages), `product.js` (product page), `store.js` (saved data), `actions.js` (forms,
-  save bar, toasts, list pages built from the data), `live-view.js` (the globe and its cards), `payouts.js` (Finance and Payouts once there are sales), `onesignal.js` + `worker.js` (phone push on the hosted copy), `shops.js` (the mod menu's made-up shop presets), `shop-photos.js`
+  save bar, toasts, list pages built from the data), `live-view.js` (the globe and its cards), `phone-menu.js` (the app's menu sheet on a phone), `payouts.js` (Finance and Payouts once there are sales), `onesignal.js` + `worker.js` (phone push on the hosted copy), `shops.js` (the mod menu's made-up shop presets), `shop-photos.js`
   (written by `tools/fetch-shop-images.cjs`: a photo per preset product, kept in `assets/shops/`).
 - `assets/`: images. `DESIGN.md`: the record of everything measured.
 - `tools/serve.py` (local server, port 4190), `tools/browser.cjs` (Playwright launcher), `tools/run-all.cjs`.
 
 ## Status board (newest first; keep each line short)
+
+- 2026-11-29 Claude: Phone frame: white to the bottom (no black band under the capsule), fullscreen from the
+  Home Screen (manifest + apple metas), and no pinch or double-tap zoom.
+
+- 2026-11-29 Claude: The capsule's menu tab opens the app's black menu sheet (phone-menu.js), built from the
+  sidebar, with the open section in a pill and its sub-pages under it; the desktop drawer is gone on a phone.
+  Analytics' phone title bar is opaque white, so cards no longer show through it. verify-mobile covers both.
 
 - 2026-11-29 Claude: Analytics on a phone now follows the Shopify app (user's screenshots, the first real
   phone reference): big title with chevron, plus and ..., the three pills, one column of 16px-inset cards at

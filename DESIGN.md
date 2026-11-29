@@ -521,6 +521,36 @@ the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run 
   published, but the provenance is recorded all the same.
 - A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
 
+## Phone frame: fullscreen, no zoom, white to the bottom (2026-11-29)
+
+From the user's screenshots of the clone on a phone, next to the app's own:
+
+- The page ran to 56px short of the bottom, which left a black band under the floating capsule. It runs the full
+  height now, with the capsule over it and `96px + safe-area` of padding at the end of each page so the last card
+  clears the controls. The body is white behind it all.
+- `viewport-fit=cover`, `maximum-scale=1` and `user-scalable=no`, with `touch-action: manipulation` on `html`, so
+  there is no pinch or double-tap zoom and taps register at once.
+- `manifest.webmanifest` (standalone, white) and the apple-mobile-web-app metas, so Add to Home Screen opens it
+  fullscreen with no Safari chrome. iOS also wants that before it will deliver web push (DESIGN.md "Phone push").
+
+## Phone menu (the Shopify iOS app, screenshot 2026-11-29)
+
+The capsule's fourth tab. It used to slide the desktop sidebar in as a drawer; the app shows a black sheet over the
+whole screen instead, and the clone follows it. Same scale as the Analytics screenshots, about 2.45 image pixels to
+the point.
+
+- A black (`#000`) sheet with a 134x5 grey grab bar at the top, then the same sections the sidebar has, built from
+  the sidebar itself so the two cannot drift apart.
+- Rows are 52px with a 24px icon, a 16px gap and 20px/500 white text; a chevron at the right where the section has
+  sub-pages. Agentic has none in the app, so the sheet gives it none either.
+- The page you are on sits in a `#1f1f1f` pill with a 20px radius, its chevron turned up and its sub-pages listed
+  under it at 48px tall, indented to 48px, in `#e3e3e3` (the sub-page you are on in white).
+- "Sales channels" is a 15px `#b5b5b5` label with a small chevron; "Apps" is left out, as the app leaves it out.
+- At the bottom, floating 28px up: a 56px round gear, a "Quick sale" pill (19px with a contactless icon) and a 56px
+  round close, 12px apart, all `#1c1c1c` with a `#2b2b2b` hairline.
+- Tapping a row goes to that page and closes the sheet; a chevron only opens that section. Escape closes it.
+- The other three tabs are Home, Orders and Products, which they already were.
+
 ## Analytics on a phone (the Shopify iOS app, screenshots 2026-11-29)
 
 The first real phone reference we have had. The user's screenshots are of the **app**, not the mobile web admin,
