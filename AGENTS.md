@@ -64,6 +64,10 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Analytics' phone title bar is a proper opaque band (the desktop's fixed 28px head let the
+  title hang out of it) and clears the iOS status bar. Home Screen icon is the Shopify glyph, rendered by
+  tools/make-icons.cjs into assets/icon-180/192/512.png.
+
 - 2026-11-29 Claude: fullscreen.js: pinch and double-tap zoom really off (iOS ignores the meta), fullscreen
   asked for on the first tap where the browser allows it, and an iPhone-only hint about Add to Home Screen.
 

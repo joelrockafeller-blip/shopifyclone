@@ -562,6 +562,15 @@ From the user's screenshots of the clone on a phone, next to the app's own:
     be dismissed and is remembered in `localStorage` (`shopify-clone-a2hs`).
   - None of it runs on a desktop and the hint is iPhone-only, so the tests never see it.
 
+## App icon (2026-11-29)
+
+The Home Screen icon is the same glyph the sidebar uses, on white, at 62% of the tile — roughly how iOS composes
+an app icon. `tools/make-icons.cjs` renders it with Playwright into `assets/icon-180.png` (apple-touch-icon),
+`icon-192.png` and `icon-512.png` (the manifest), so it can be made again from one command.
+
+Downloaded from live with the user's OK (2026-11-29): the glyph
+`shopify-glyph-color-2026-65613845c170.svg` from Shopify's CDN, used only to render those three files.
+
 ## Phone menu (the Shopify iOS app, screenshot 2026-11-29)
 
 The capsule's fourth tab. It used to slide the desktop sidebar in as a drawer; the app shows a black sheet over the
@@ -589,6 +598,11 @@ measures 332px in the screenshots, so about 2.45 image pixels to the point (a 37
 - Header: "Analytics" at 26px/700, letter-spacing -0.5, with a 26px grey circle holding a chevron after it; a plus
   and a "..." at the right, 28px apart. No "Refreshed today at ..." line and none of the desktop's buttons. The bar
   is white, sticks to the top and takes a 1px shadow once the page scrolls under it.
+- That band has to be an opaque strip across the whole width, and it took two goes (the user's screenshots):
+  the desktop's `.lp-head` is a fixed 28px, so the 32px title hung out of the white, and the desktop's negative
+  margins made the bar wider than the screen, so cards showed through beside the title. On a phone the head sizes
+  to its own content and the margins go. Its top padding carries `env(safe-area-inset-top)`, so from the Home
+  Screen the white reaches the top of the screen and the title clears the clock.
 - Pills, 8px under the title, scrolling sideways: "Today" with a calendar, the comparison date with the two-arrow
   compare icon (no chevron), and "$ ⇄ USD $". 36px tall, 12px padding, 14px text, `#ebebeb`, 10px apart. The date
   pill carries a 7px `#0b7cd4` dot while a filter is on. The app says "Today" whatever the store has sold, which is

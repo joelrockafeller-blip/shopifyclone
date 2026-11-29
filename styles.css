@@ -290,6 +290,9 @@ a { color: inherit; text-decoration: none; }
   /* The app runs the page to the bottom of the screen with the capsule floating over it. We used to stop the page
      56px short, which left a dark band under it (the user's screenshots, 2026-11-29). */
   body { background: #fff; }
+  /* Fullscreen from the Home Screen: the page runs under the status bar, so pages start below it. The Analytics
+     bar does this in its own padding instead, so its white band reaches the top of the screen. */
+  #homeView, #productsView, #sectionView:not(:has(.an-head)) { padding-top: calc(12px + env(safe-area-inset-top)); }
   .main { left: 0; top: 0; right: 0; bottom: 0; border-radius: 0; transition: translate .3s var(--ease), scale .3s var(--ease), border-radius .3s; transform-origin: 0 100%; }
   /* Room at the end of a page so the floating controls never sit on top of the last card. */
   #sectionView, #homeView, #productsView { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
@@ -1288,10 +1291,14 @@ body.settings-mode .sub-li { display: none; }
   /* The app's header: a big title with a chevron, a plus and a ..., and no "Refreshed" line or desktop buttons. */
   /* The page itself goes edge to edge; the cards carry the app's 16px margin (and the sticky bar, its own). */
   #sectionView:has(.an-head) { padding-left: 0; padding-right: 0; }
-  /* The bar stays at the top as the page scrolls, with the content passing under it, as in the app. */
-  #sectionView .an-head { padding: 0; background: #fff; }
-  #sectionView .an-head.scrolled { box-shadow: rgba(0, 0, 0, .07) 0 1px 0 0; }
-  #sectionView .an-head .lp-head { align-items: flex-start; padding: 8px 16px 4px; }
+  /* The bar stays at the top as the page scrolls, with the content passing under it, as in the app. It is its own
+     opaque band across the whole width: the desktop's negative margins made it wider than the screen, so cards
+     showed through beside the title (the user's screenshot, 2026-11-29). Its padding swallows the iOS status bar
+     when the clone runs from the Home Screen, so the title never sits under the clock. */
+  #sectionView .an-head { margin: 0; padding: 0; background: #fff; z-index: 40; isolation: isolate; }
+  #sectionView .an-head::after { left: 0; right: 0; }
+  /* The desktop's head is a fixed 28px, so the app's 32px title spilled out of the white band. */
+  #sectionView .an-head .lp-head { height: auto; min-height: 0; align-items: center; padding: calc(6px + env(safe-area-inset-top)) 16px 10px; }
   #sectionView .an-head .lp-ico, #sectionView .an-sub,
   #sectionView .an-head .btn-white, #sectionView .an-head .btn-primary { display: none; }
   #sectionView .an-head h1 { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; line-height: 32px; letter-spacing: -0.5px; }

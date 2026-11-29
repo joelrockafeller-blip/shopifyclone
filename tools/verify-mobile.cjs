@@ -30,6 +30,16 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   await page.waitForTimeout(200);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#sectionView .an-head h1')).fontSize), '26px');
   assert.equal(await page.isVisible('.an-chev'), true, "the title has the app's chevron");
+  // The white band has to hold the whole title and span the page: the desktop head is a fixed 28px, so the app's
+  // 32px title used to spill out of it and cards showed through beside it (the user's screenshot, 2026-11-29).
+  const bar = await page.evaluate(() => {
+    const h = document.querySelector('#sectionView .an-head'), t = h.querySelector('h1'), p = h.parentElement;
+    const hb = h.getBoundingClientRect(), tb = t.getBoundingClientRect(), pb = p.getBoundingClientRect();
+    return { top: Math.round(tb.top - hb.top), bottom: Math.round(hb.bottom - tb.bottom), left: Math.round(hb.left - pb.left), right: Math.round(pb.right - hb.right), opaque: getComputedStyle(h).backgroundColor };
+  });
+  assert.ok(bar.top >= 0 && bar.bottom >= 0, `the title sits inside the band: ${JSON.stringify(bar)}`);
+  assert.deepEqual([bar.left, bar.right], [0, 0], 'the band spans the page');
+  assert.equal(bar.opaque, 'rgb(255, 255, 255)');
   assert.equal(await page.locator('#sectionView .an-head .an-m').count(), 2, 'plus and ...');
   assert.equal(await page.isVisible('#sectionView .an-head .btn-primary'), false, 'no desktop buttons');
   assert.equal(await page.isVisible('#sectionView .an-sub'), false, 'no "Refreshed" line');
