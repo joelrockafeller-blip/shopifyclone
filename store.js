@@ -7,9 +7,25 @@
       inventory: 0, category: 'Desk Lamps', vendor: 'My Store', type: '', image: 'assets/nimbus-arc-lamp.png', sku: '', created: '2026-11-16T18:44:00' }],
     drafts: [], orders: [], discounts: [], customers: [],
     nextDraft: 1001, nextOrder: 1001,
+    // Store setup pages (setup.js). Seeds match what the dev store shows on live: a Home page collection, the lamp's
+    // image, the three default menus and the two default pages.
+    collections: [{ id: 'home-page', title: 'Home page', description: '', products: ['nimbus-arc-lamp'], created: '2026-11-16T18:44:00' }],
+    giftCards: [],
+    files: [{ id: 'f1', name: 'nimbus-arc-lamp.png', url: 'assets/nimbus-arc-lamp.png', alt: '', size: 1740000, type: 'image/png', created: '2026-11-17T10:40:00' }],
+    menus: [
+      { id: 'main-menu', title: 'Main menu', items: [{ label: 'Home', link: '/' }, { label: 'Catalog', link: '/collections/all' }, { label: 'Contact', link: '/pages/contact' }] },
+      { id: 'footer', title: 'Footer menu', items: [{ label: 'Search', link: '/search' }, { label: 'Your Privacy Choices', link: '/pages/data-sharing-opt-out' }] },
+      { id: 'customer-account-main-menu', title: 'Customer account main menu', items: [{ label: 'Orders', link: '/account/orders' }, { label: 'Profile', link: '/account/profile' }] },
+    ],
+    posts: [],
+    pages: [
+      { id: 'data-sharing-opt-out', title: 'Your Privacy Choices', content: 'As described in our Privacy Policy, we collect personal information when you use our store.', visible: true, updated: '2026-11-16T18:44:00' },
+      { id: 'contact', title: 'Contact', content: '', visible: true, updated: '2026-11-16T18:44:00' },
+    ],
   });
   let data;
-  try { data = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { data = seed(); }
+  // Data saved before a list existed gets that list's starting contents.
+  try { data = Object.assign(seed(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { data = seed(); }
   const listeners = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode: keep in memory */ } listeners.forEach(f => f()); };
   const slugify = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'product';
@@ -81,5 +97,20 @@
     toggleDiscount(id) { const d = data.discounts.find(x => x.id === id); d.status = d.status === 'Active' ? 'Expired' : 'Active'; save(); },
     deleteDiscount(id) { data.discounts = data.discounts.filter(x => x.id !== id); save(); },
     sales: () => data.orders.reduce((t, o) => t + o.total, 0),
+    // Simple lists (collections, giftCards, files, menus, posts, pages): find, add or update, remove.
+    item: (list, id) => data[list].find(x => x.id === id),
+    put(list, fields, id) {
+      if (id && this.item(list, id)) Object.assign(this.item(list, id), fields);
+      else {
+        let base = slugify(fields.title || fields.name || list), nid = base, n = 2;
+        while (this.item(list, nid)) nid = `${base}-${n++}`;
+        data[list].unshift({ id: nid, created: now(), ...fields });
+        id = nid;
+      }
+      save();
+      return id;
+    },
+    remove(list, id) { data[list] = data[list].filter(x => x.id !== id); save(); },
+    now,
   };
 })();

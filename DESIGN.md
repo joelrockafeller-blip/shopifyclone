@@ -85,17 +85,20 @@ look-alike). Assume and mark `ASSUMED:`. Check sizes and fonts against live, tes
 - Text widths of every label match live within 1px (ShopifyInter loaded).
 - Main surface: x220 y4 1696x937, radius 16, white. Scroller client width 1686 (10px scrollbar).
 - Top bar: "Ready to sell" pill (236, 20) 121.5x32 radius 9999, padding 6 12 6 6, letter-spacing normal; dot ::before
-  green `#3ad501` with 4px ring `rgba(58,213,1,.15)` (ASSUMED: dot 8px). Hover shows a popover 307x159 radius 20
-  (title 14px/600, body 13px `#4a4a4a`, dark pill button). ASSUMED: popover wording (ours).
+  green `#3ad501` with 4px ring `rgba(58,213,1,.15)` (ASSUMED: dot 8px). Hover shows a card 320 wide, radius 20,
+  that wraps the pill (user's captures 2026-11-28): the pill stays visible at its top-left in a grey capsule, then
+  "You can sell, but your store isn't public" (14px/600), the body line (13px `#4a4a4a`) and a glossy dark
+  "Launch store" button (#303030 with a light gradient at the bottom, 12px/650). Wording is live's status message.
 - "Questions? (844) 982-1186": number 12px/600, ends at x1890 (16px from the scroller edge), y28.
   ASSUMED: "Questions?" 12px `#616161`, number underlined.
 
 ## Home (live, 1920x945)
 
 - Hero h1 at y132, 600 wide centred on the scroller (centre x1063): 28px/500, line 33.6px, letter-spacing -0.7px.
-  Line 1 text 873.3-1252.8, line 2 838.5-1287.6. "My Store" has a 2px dotted underline.
+  Line 1 text 873.3-1252.8, line 2 838.5-1287.6. "My Store" has a 2px dotted underline right under the letters
+  (offset 2px; user's capture 2026-11-28).
 - Sidekick box (753, 227.2) 620x104, radius 26, white, layered 1px ring shadow. Textarea at +12/+2, 596x60, padding
-  12 0 8 2, placeholder `#757575` (live rotates placeholders; we show one). Bottom row at +64: character 22x22 at
+  12 0 8 2, suggestion `#757575`. Bottom row at +64: character 22x22 at
   x765, Recents pill (1161.7) 82.3x24 12px/500, 1px `#d0d0d0` divider, then +, mic and voice buttons 28x28 at
   1269/1301/1333.
 - Cards grid at y403.2: 6 columns of 142, gap 16, padding 0 2 (936 wide, centred). Cards span 2 columns:
@@ -106,6 +109,12 @@ look-alike). Assume and mark `ASSUMED:`. Check sizes and fonts against live, tes
   bottom-left (616, 700.2). Hidden dismiss button 24x24 top-right of the media shows on hover.
 - Card art is rebuilt from live's positions (theme cards, payment badges, domain bar, shipping box). Card copy is
   our own wording.
+- Sidekick suggestion (live, user's screen recording 2026-11-28): the box's grey line changes every 3s, in order
+  "Customize my current theme", "Which theme should I use?", "What themes are popular?", "Help me choose a theme",
+  then repeats (ASSUMED: only these four were seen in the 11s clip). The old line fades out in ~0.1s; the new one
+  comes in blurred (~4px) and sharpens over ~0.25s, in the same spot. Drawn as `#sidekickHint` over the textarea
+  (a placeholder can't blur) and hidden while the box has text. "My Store" keeps its dotted underline (the same
+  recording shows it).
 
 ## Sub-navigation (live)
 
@@ -319,6 +328,26 @@ starting from the dev store's one product) and is kept in this browser across re
 - Settings > General has "Reset sample data" (ours, not on live) to go back to the starting store.
 - ASSUMED, not checked against live (editing the real store was avoided): the save bar, toast, forms, order page
   and confirm dialog look. They reuse measured parts (cards, fields, pills, badges, buttons).
+
+## Store setup pages (ours; ASSUMED flows, 2026-11-28)
+
+The user wants the basics for setting up a store to work. `setup.js` makes these pages read and write `store.js`
+(new lists `collections`, `giftCards`, `files`, `menus`, `posts`, `pages`; data saved before they existed gets the
+seeds below). List pages keep live's measured tables; the edit forms reuse the product / draft order card and field
+styles (ASSUMED, not read from live). Classes use the `su-` prefix (Settings already owns `st-`).
+- Collections (#collection/new, #collection/<id>): title, description, pick products; save, delete. Seed: "Home
+  page" with the lamp, as on the dev store.
+- Inventory: the On hand column is a number field; Enter or leaving it saves the product's stock.
+- Gift cards (#gift-card/new): code (random 16 characters, editable, at least 8), initial value, optional
+  customer email. The list shows the last four characters, status, balance; deactivate/activate and delete.
+- Files: "+ Files" or dropping files on the page uploads them (kept in the browser as data URLs, 2 MB limit per
+  file); delete. References count products using the file. Seed: the lamp image.
+- Menus (#menu/<id>, #menu/new): title and items (label + link), add and remove items. Seeds: live's Main menu,
+  Footer menu and Customer account main menu with their items.
+- Blog posts (#blog-post/new) and Pages (#page/new, under Online Store): title, content, Visible/Hidden; save,
+  delete. Seeds: live's two pages (Your Privacy Choices, Contact). Empty states keep live's art and copy.
+- Not made working: Metaobjects, Purchase orders, Transfers, Segments, Companies, Markets and Finance stay as built.
+- Test: tools/verify-setup.cjs.
 
 ## Seller reference index (started 2026-11-28; timestamps still to do)
 

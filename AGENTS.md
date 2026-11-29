@@ -62,6 +62,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-28 Claude: store setup pages work (setup.js): collections, inventory stock, gift cards, file uploads,
+  menus, blog posts, pages. Sidekick's suggestion changes every 3s like live. New verify-setup test.
+
 - 2026-11-28 Claude: the admin works: store.js keeps products, drafts, orders, discounts and customers in the
   browser; actions.js has the forms, save bar and toasts. New verify-working test (9 tests passing).
 

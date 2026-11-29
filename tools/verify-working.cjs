@@ -84,7 +84,8 @@ const { launch, openAdmin, BASE } = require('./browser.cjs');
   await page.goto(BASE + '#customers');
   assert.match(await text('#sectionView .tr:not(.th)'), /Jane Doe\s*jane\.doe@example\.com.*1 order\s*\$108\.00/s);
   await page.goto(BASE + '#inventory');
-  assert.match(await text('#sectionView .tr[data-search="desk fan"]'), /Desk Fan.*10\s*10/s);
+  assert.match(await text('#sectionView .tr[data-search="desk fan"]'), /Desk Fan.*10/s);
+  assert.equal(await page.inputValue('#sectionView .tr[data-search="desk fan"] [data-stock]'), '10', 'on hand (now an editable field, setup.js)');
   await page.goto(BASE + '#discounts');
   assert.match(await text('#sectionView .tr:not(.th)'), /SAVE10.*Amount off order1$/s);
 

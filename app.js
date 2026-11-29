@@ -136,6 +136,20 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeSearch();
 });
 document.getElementById('sidekickForm').addEventListener('submit', e => e.preventDefault());
+// Sidekick's suggestion (live, user's recording 2026-11-28): every 3s the line fades out (~0.1s) and the next one
+// comes in blurred and sharpens (~0.25s) in the same spot. Hidden while the box has text.
+{
+  const hints = ['Customize my current theme', 'Which theme should I use?', 'What themes are popular?', 'Help me choose a theme'];
+  const hint = document.getElementById('sidekickHint'), box = document.getElementById('sidekickInput');
+  let n = 0;
+  const sync = () => { hint.hidden = box.value !== ''; };
+  box.addEventListener('input', sync);
+  setInterval(() => {
+    if (document.hidden || !hint.offsetParent) return;
+    hint.classList.add('out');
+    setTimeout(() => { n = (n + 1) % hints.length; hint.textContent = hints[n]; hint.classList.remove('out'); hint.classList.add('in'); requestAnimationFrame(() => requestAnimationFrame(() => hint.classList.remove('in'))); }, 100);
+  }, 3000);
+}
 document.getElementById('helpLink').addEventListener('click', e => e.preventDefault());
 
 // Product page: the breadcrumb shows the product name once the title has scrolled away (live).
