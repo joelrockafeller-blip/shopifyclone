@@ -71,9 +71,12 @@
   const customersList = () => {
     const cs = Store.get().customers;
     if (!cs.length) return null;
+    // Wrapped like the orders list so a phone can stack the same cells (DESIGN.md "Lists on a phone").
     return H('person', 'Customers', '<button class="btn-white b13">Export</button><button class="btn-white b13">Import</button><a class="btn-primary" href="#draft/new">Add customer</a>') + filter('Search customers') +
+      '<div class="m-customers">' +
       table(CUST_COLS, '<span class="c-check"><span class="cb"></span></span><span>Customer name</span><span>Email</span><span>Location</span><span class="right p6">Orders</span><span class="right p6">Amount spent</span>',
-        cs.map(c => row(CUST_COLS, `<span class="c-check"><span class="cb"></span></span><span class="p-name">${e(c.name)}</span><span>${e(c.email)}</span><span class="muted">—</span><span class="right p6">${c.orders} order${c.orders === 1 ? '' : 's'}</span><span class="right p6">${$(c.spent)}</span>`, 'customer/' + c.id)));
+        cs.map(c => row(CUST_COLS, `<span class="c-check"><span class="cb"></span></span><span class="p-name">${e(c.name)}</span><span>${e(c.email)}</span><span class="muted">—</span><span class="right p6">${c.orders} order${c.orders === 1 ? '' : 's'}</span><span class="right p6">${$(c.spent)}</span>`, 'customer/' + c.id))) +
+      '</div>';
   };
 
   // List pages fall back to the measured empty states when there is nothing to show.

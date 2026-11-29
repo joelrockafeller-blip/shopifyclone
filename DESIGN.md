@@ -521,7 +521,7 @@ the `shop-photos.js` map the presets read, and `assets/shops/credits.json`. Run 
   published, but the provenance is recorded all the same.
 - A product with no photo falls back to the drawn tile, so a part-finished fetch still leaves a working shop.
 
-## Orders on a phone (ours, 2026-11-29)
+## Lists on a phone: Orders, Products, Customers (ours, 2026-11-29)
 
 The desktop's eight columns squeezed into unreadable slivers at 375px (the user's screenshot). The same cells are
 laid out as the app's order rows instead, in CSS alone, so there is one source of truth for the list:
@@ -532,6 +532,14 @@ laid out as the app's order rows instead, in CSS alone, so there is one source o
   and the column heads go, since neither means anything once the row is stacked.
 - ASSUMED: we have seen the app's Orders tab only empty, so the shape is our reading of the app's other lists.
   Every value in the row is live's own, from the same renderer the desktop uses.
+
+Products and Customers follow the same pattern, also in CSS over the desktop renderer:
+
+- Products: the 48px picture down the left over both lines, the name and the status badge on the first, "60 in
+  stock" under them. Category, sales channels, type, vendor and the preview eye go. The desktop table is 980px
+  wide and scrolls sideways; on a phone it is as wide as the screen.
+- Customers: the name and the amount spent on the first line, the email and the order count under them. The
+  location column goes, since the clone never has one.
 
 ## Phone frame: fullscreen, no zoom, white to the bottom (2026-11-29)
 
@@ -544,6 +552,15 @@ From the user's screenshots of the clone on a phone, next to the app's own:
   there is no pinch or double-tap zoom and taps register at once.
 - `manifest.webmanifest` (standalone, white) and the apple-mobile-web-app metas, so Add to Home Screen opens it
   fullscreen with no Safari chrome. iOS also wants that before it will deliver web push (DESIGN.md "Phone push").
+- The metas are not enough on their own, so `fullscreen.js` finishes the job:
+  - iOS Safari has ignored `user-scalable=no` since iOS 10. Pinch zoom is stopped by swallowing `gesturestart`,
+    `gesturechange` and `gestureend`, and double-tap zoom by swallowing the second tap inside 350ms. On a desktop
+    browser, ctrl-wheel and the ctrl/cmd +, -, 0 shortcuts are stopped too.
+  - A tab cannot put itself fullscreen without a gesture, so it is asked for on the first tap, on a phone, where
+    the browser allows it (Android Chrome). iPhone Safari cannot do it at all.
+  - On an iPhone, outside the Home Screen app, a one-line hint says to use Share then Add to Home Screen. It can
+    be dismissed and is remembered in `localStorage` (`shopify-clone-a2hs`).
+  - None of it runs on a desktop and the hint is iPhone-only, so the tests never see it.
 
 ## Phone menu (the Shopify iOS app, screenshot 2026-11-29)
 

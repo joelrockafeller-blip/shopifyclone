@@ -64,8 +64,11 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
-- 2026-11-29 Claude: Orders at phone width stacks into the app's order rows (number and total, customer and
-  Paid, date and fulfilment, item count) in CSS over the same renderer. verify-mobile checks the layout.
+- 2026-11-29 Claude: fullscreen.js: pinch and double-tap zoom really off (iOS ignores the meta), fullscreen
+  asked for on the first tap where the browser allows it, and an iPhone-only hint about Add to Home Screen.
+
+- 2026-11-29 Claude: Orders, Products and Customers stack into app-style rows at phone width, in CSS over the
+  same renderers; the products table no longer scrolls sideways. verify-mobile checks where each cell lands.
 
 - 2026-11-29 Claude: Phone frame: white to the bottom (no black band under the capsule), fullscreen from the
   Home Screen (manifest + apple metas), and no pinch or double-tap zoom.

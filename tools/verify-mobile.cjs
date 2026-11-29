@@ -90,6 +90,32 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   assert.ok(cells.paid.y > cells.total.y && cells.ful.y > cells.paid.y, 'the badges follow the total down the right');
   assert.ok(cells.row <= 375, `the row fits the screen: ${cells.row}px`);
 
+  // Products and Customers stack the same way, and neither runs off the side any more.
+  const stacked = sel => page.evaluate(s => {
+    const r = document.querySelector(s);
+    const cell = i => { const el = r.children[i]; const b = el.getBoundingClientRect(); return { text: el.textContent.trim(), x: Math.round(b.x), y: Math.round(b.y), hidden: getComputedStyle(el).display === 'none' }; };
+    return { width: Math.round(r.getBoundingClientRect().width), cells: [...r.children].map((_, i) => cell(i)) };
+  }, sel);
+  await page.evaluate(() => { location.hash = 'products'; });
+  await page.waitForSelector('#productsView .tr:not(.th)');
+  const prod = await stacked('#productsView .tr:not(.th)');
+  assert.ok(prod.width <= 375, `the product row fits the screen: ${prod.width}px`);
+  assert.equal(prod.cells[0].hidden, true, 'checkbox');
+  assert.equal(prod.cells[1].x < prod.cells[2].x, true, 'the picture leads the row');
+  assert.match(prod.cells[3].text, /Active|Draft|Archived/);
+  assert.ok(prod.cells[3].x > prod.cells[2].x, 'status at the right');
+  assert.ok(prod.cells[4].y > prod.cells[2].y, 'stock under the name');
+  [5, 6, 7, 8, 9].forEach(i => assert.equal(prod.cells[i].hidden, true, `column ${i} is not shown on a phone`));
+
+  await page.evaluate(() => { location.hash = 'customers'; });
+  await page.waitForSelector('.m-customers .tr:not(.th)');
+  const cust = await stacked('.m-customers .tr:not(.th)');
+  assert.ok(cust.width <= 375, `the customer row fits the screen: ${cust.width}px`);
+  assert.equal(cust.cells[3].hidden, true, 'the location we never have');
+  assert.match(cust.cells[2].text, /@/);
+  assert.ok(cust.cells[2].y > cust.cells[1].y, 'email under the name');
+  assert.ok(cust.cells[5].x > cust.cells[1].x && cust.cells[4].y > cust.cells[5].y, 'spent top right, orders under it');
+
   // The menu button opens the app's black sheet, not the desktop sidebar.
   await page.click('#mobileMenu');
   const sheet = page.locator('#phoneMenu');
@@ -102,9 +128,9 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   assert.equal(await sheet.locator('.mm-item[data-page="agentic"] .mm-chev').count(), 0, 'Agentic carries no chevron in the app');
   assert.match(await sheet.locator('.mm-foot').textContent(), /Quick sale/);
   // The page you are on sits in its pill with its sub-pages under it.
-  assert.equal(await sheet.locator('.mm-item.on').getAttribute('data-page'), 'orders');
-  assert.equal(await page.isVisible('.mm-item[data-page="orders"] + .mm-subs'), true);
-  assert.deepEqual((await sheet.locator('.mm-item[data-page="orders"] + .mm-subs .mm-t').allTextContents()).slice(0, 2), ['Drafts', 'Shipping labels']);
+  assert.equal(await sheet.locator('.mm-item.on').getAttribute('data-page'), 'customers', 'the page you are on');
+  assert.equal(await page.isVisible('.mm-item[data-page="customers"] + .mm-subs'), true);
+  assert.deepEqual(await sheet.locator('.mm-item[data-page="customers"] + .mm-subs .mm-t').allTextContents(), ['Segments', 'Companies']);
   // A chevron opens another section without leaving the page.
   await sheet.locator('.mm-item[data-page="finance"] .mm-chev').click();
   assert.equal(await page.isVisible('.mm-item[data-page="finance"] + .mm-subs'), true);
