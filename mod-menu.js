@@ -113,7 +113,8 @@
   const applyBadge = () => { const b = document.querySelector('.bell .badge'); if (b) { b.textContent = state.badge; b.hidden = !(state.badge > 0); } };
   let live = state.visitors;
   // liveOrder: one live order now (the tests use it instead of waiting 20-45s).
-  window.ShopMod = { visitors: () => live, liveOrder: () => liveOrder() };
+  // open(): the phone has no keyboard, so the menu sheet's gear opens the card instead of Alt+M (phone-menu.js).
+  window.ShopMod = { visitors: () => live, liveOrder: () => liveOrder(), open: () => { state.open = true; save(); render(); }, toggle: () => toggle() };
   setInterval(() => {
     if (!state.wobble || !state.visitors) { live = state.visitors; } else { live = Math.max(0, Math.round(state.visitors + (Math.random() - .5) * Math.max(2, state.visitors * .2))); }
     const el = document.getElementById('lvVisitors');

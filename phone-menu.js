@@ -37,7 +37,7 @@
 
   const draw = () => {
     sheet.innerHTML = `<div class="mm-grip"></div><div class="mm-list">${rows()}</div>
-      <div class="mm-foot"><button class="mm-round" aria-label="Settings">${icon('settings', 20)}</button>
+      <div class="mm-foot"><button class="mm-round mm-gear" aria-label="Mod menu">${icon('settings', 20)}</button>
         <button class="mm-sale">${icon('channels', 20)}Quick sale</button>
         <button class="mm-round mm-close" aria-label="Close">${icon('x', 20)}</button></div>`;
     const page = (location.hash.slice(1) || 'home');
@@ -62,6 +62,8 @@
       if (subs && subs.classList.contains('mm-subs')) { subs.hidden = !subs.hidden; chev.classList.toggle('open', !subs.hidden); }
       return;
     }
+    // The gear is how the mod menu is reached on a phone, where there is no Alt+M to press.
+    if (ev.target.closest('.mm-gear')) { close(); window.ShopMod?.open(); return; }
     if (ev.target.closest('.mm-close') || ev.target.closest('.mm-row')) close();
   });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !sheet.hidden) close(); });

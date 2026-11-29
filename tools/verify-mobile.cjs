@@ -145,6 +145,18 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   await sheet.locator('.mm-item[data-page="finance"] .mm-chev').click();
   assert.equal(await page.isVisible('.mm-item[data-page="finance"] + .mm-subs'), true);
   assert.equal(await page.isVisible('#phoneMenu'), true, 'the sheet stays open');
+  // The gear opens the mod menu: a phone has no keyboard, so Alt+M is out of reach (DESIGN.md "Phone menu").
+  assert.equal(await page.isVisible('.mod-card'), false);
+  await sheet.locator('.mm-gear').click();
+  await page.waitForSelector('.mod-card');
+  assert.equal(await page.isVisible('#phoneMenu'), false, 'the sheet gets out of the way');
+  assert.equal(await page.isVisible('#modPush'), true, 'the push switch is there to find');
+  assert.equal(await page.isDisabled('#modPush'), true, 'but off on 127.0.0.1, which has no Worker behind it');
+  assert.match(await page.textContent('#modPushWhy'), /hosted clone/);
+  await page.click('.mod-card [data-mod="close"]');
+  await page.click('#mobileMenu');
+  await sheet.waitFor();
+
   // Picking a page closes it and goes there.
   await sheet.locator('.mm-item[data-page="analytics"] .mm-row').click();
   await page.waitForTimeout(250);

@@ -587,6 +587,8 @@ the point.
 - At the bottom, floating 28px up: a 56px round gear, a "Quick sale" pill (19px with a contactless icon) and a 56px
   round close, 12px apart, all `#1c1c1c` with a `#2b2b2b` hairline.
 - Tapping a row goes to that page and closes the sheet; a chevron only opens that section. Escape closes it.
+- The gear opens the mod menu. A phone has no keyboard, so Alt+M and typing "mod" are both out of reach; this is
+  the only way in on a phone, and it is how the push switch is reached there.
 - The other three tabs are Home, Orders and Products, which they already were.
 
 ## Analytics on a phone (the Shopify iOS app, screenshots 2026-11-29)
