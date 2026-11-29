@@ -1,0 +1,191 @@
+// Mod menu (user's request, 2026-11-28; ours, not on live): a hidden draggable card, opened with Alt+M or by typing
+// "mod" outside a text field. It makes the store look like it sells: made-up paid orders (+5 / +25 / +100, or enough to
+// reach a sales target over 7, 30 or 90 days), their average size and how many are already fulfilled, the Live View
+// visitor count, the notification badge and the store's name. "Clear made-up orders" removes only its own orders.
+// The card remembers its settings, where it was dragged and whether it was open, collapsed or see-through.
+(() => {
+  const KEY = 'shopify-clone-mod-v1';
+  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, badge: 12, name: 'My Store', target: 10000, days: 30, open: false, collapsed: false, ghost: false, pos: null },
+    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep for this page */ } };
+  const e = Store.esc, $ = Store.money;
+
+  // ---------- Made-up orders ----------
+  const FIRST = ['Emma', 'Liam', 'Olivia', 'Noah', 'Ava', 'James', 'Sophia', 'Lucas', 'Mia', 'Ethan', 'Chloe', 'Mason', 'Grace', 'Logan', 'Zoe', 'Daniel', 'Lily', 'Henry', 'Nora', 'Jack', 'Aria', 'Leo', 'Ella', 'Owen', 'Maya', 'Caleb', 'Ruby', 'Isaac', 'Hazel', 'Ryan'];
+  const LAST = ['Smith', 'Johnson', 'Brown', 'Garcia', 'Miller', 'Davis', 'Martinez', 'Wilson', 'Anderson', 'Taylor', 'Thomas', 'Moore', 'Jackson', 'Lee', 'Harris', 'Clark', 'Lewis', 'Walker', 'Young', 'King', 'Wright', 'Scott', 'Green', 'Baker', 'Adams', 'Nelson', 'Hill', 'Rivera', 'Campbell', 'Mitchell'];
+  const MAIL = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'hotmail.com'];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const person = () => { const f = pick(FIRST), l = pick(LAST); return { name: `${f} ${l}`, email: `${f}.${l}${Math.random() < .4 ? Math.floor(Math.random() * 90 + 10) : ''}@${pick(MAIL)}`.toLowerCase() }; };
+  // A time in the last `days` days, more of them recent (so the sales line climbs like a growing store), mostly in
+  // waking hours, never in the future.
+  const when = days => {
+    const d = new Date(Date.now() - (1 - Math.sqrt(Math.random())) * days * 864e5);
+    d.setHours(Math.random() < .85 ? 8 + Math.floor(Math.random() * 15) : Math.floor(Math.random() * 24), Math.floor(Math.random() * 60), Math.floor(Math.random() * 60));
+    return (d > new Date() ? new Date(Date.now() - Math.random() * 36e5) : d).toISOString();
+  };
+  // One order near the chosen average size: one product (sometimes two), quantity to match.
+  const makeOrder = (days, regulars) => {
+    const ps = Store.get().products.filter(p => Number(p.price) > 0);
+    const lines = (ps.length > 1 && Math.random() < .3 ? [pick(ps), pick(ps)] : [pick(ps)]).filter((p, i, a) => a.indexOf(p) === i);
+    const goal = state.aov * (0.55 + Math.random() * 0.9) / lines.length;
+    const items = lines.map(p => ({ product: p.id, price: Number(p.price), qty: Math.min(12, Math.max(1, Math.round(goal / Number(p.price)))) }));
+    const who = regulars.length && Math.random() < .25 ? pick(regulars) : person();
+    regulars.push(who);
+    return { items, created: when(days), fulfilled: Math.random() * 100 < state.fulfilled, ...who };
+  };
+  const canSell = () => {
+    if (Store.get().products.some(p => Number(p.price) > 0)) return true;
+    toast('Add a product with a price first');
+    return false;
+  };
+  const addOrders = (count, days = state.days) => {
+    if (!canSell()) return;
+    const regulars = [], list = Array.from({ length: count }, () => makeOrder(days, regulars));
+    Store.addOrders(list);
+    done(`${count} orders added`);
+  };
+  // Adds orders until total sales reach the target (within one order of it).
+  const fillTarget = () => {
+    if (!canSell()) return;
+    const need = state.target - Store.sales();
+    if (need <= 0) return toast(`Sales are already over ${$(state.target)}`);
+    const regulars = [], list = [];
+    let sum = 0;
+    while (sum < need && list.length < 5000) { const o = makeOrder(state.days, regulars); sum += Store.totals(o.items, '').total; list.push(o); }
+    Store.addOrders(list);
+    done(`${list.length} orders added · ${$(Store.sales())} in sales`);
+  };
+  const done = msg => { toast(msg); refreshPage(); render(); };
+  const refreshPage = () => { if (!window.dirty) showPage(location.hash.slice(1) || 'home'); };
+
+  // ---------- Store name (shown everywhere the page says "My Store"), badge, visitors ----------
+  const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'S';
+  const rename = root => {
+    if (state.name === 'My Store') return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement && n.parentElement.closest('.mod-card, script, style')) continue;
+      if (n.nodeValue.includes('My Store')) n.nodeValue = n.nodeValue.replaceAll('My Store', state.name);
+      else if (n.nodeValue === 'MS' && n.parentElement && n.parentElement.matches('.avatar, .st-avatar')) n.nodeValue = initials(state.name);
+    }
+  };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => rename(n.nodeType === 3 ? n.parentNode || n : n)))).observe(document.documentElement, { childList: true, subtree: true });
+  const applyBadge = () => { const b = document.querySelector('.bell .badge'); if (b) { b.textContent = state.badge; b.hidden = !(state.badge > 0); } };
+  let live = state.visitors;
+  window.ShopMod = { visitors: () => live };
+  setInterval(() => {
+    if (!state.wobble || !state.visitors) { live = state.visitors; } else { live = Math.max(0, Math.round(state.visitors + (Math.random() - .5) * Math.max(2, state.visitors * .2))); }
+    const el = document.getElementById('lvVisitors');
+    if (el) el.textContent = live;
+  }, 3000);
+
+  // ---------- The card ----------
+  const card = document.createElement('div');
+  card.className = 'mod-card';
+  card.hidden = true;
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', 'Mod menu');
+  card.innerHTML = `<header class="mod-head"><strong>Mod Menu</strong>
+      <button type="button" data-mod="ghost" aria-label="See-through" title="See-through">◐</button>
+      <button type="button" data-mod="collapse" aria-label="Collapse" title="Collapse">–</button>
+      <button type="button" data-mod="close" aria-label="Close" title="Close (Alt+M)">×</button></header>
+    <div class="mod-body">
+      <p class="mod-stats"></p>
+      <div class="mod-label">Add orders</div>
+      <div class="mod-row"><button type="button" data-mod="add5">+5</button><button type="button" data-mod="add25">+25</button><button type="button" data-mod="add100">+100</button></div>
+      <div class="mod-label">Sales target</div>
+      <div class="mod-row"><label class="mod-money">$<input id="modTarget" type="number" min="1" step="100" aria-label="Sales target"></label>
+        <select id="modDays" aria-label="Over"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select>
+        <button type="button" data-mod="fill">Fill</button></div>
+      <div class="mod-label">Average order <output id="modAovOut"></output></div>
+      <input id="modAov" type="range" min="15" max="400" step="5" aria-label="Average order size">
+      <div class="mod-label">Already fulfilled <output id="modFulOut"></output></div>
+      <input id="modFul" type="range" min="0" max="100" step="5" aria-label="Share of new orders already fulfilled">
+      <div class="mod-label">Live visitors</div>
+      <div class="mod-row"><input id="modVisitors" type="number" min="0" step="1" aria-label="Visitors right now"><label class="mod-check"><input id="modWobble" type="checkbox"> Move a little</label></div>
+      <div class="mod-label">Notifications</div>
+      <div class="mod-row"><input id="modBadge" type="number" min="0" max="99" step="1" aria-label="Notification count"></div>
+      <div class="mod-label">Store name</div>
+      <div class="mod-row"><input id="modName" type="text" maxlength="40" aria-label="Store name"><button type="button" data-mod="name">Save</button></div>
+      <div class="mod-row mod-end"><button type="button" data-mod="clear" class="mod-quiet">Clear made-up</button><button type="button" data-mod="reset" class="mod-danger">Reset store</button></div>
+    </div>`;
+  document.body.append(card);
+  const q = s => card.querySelector(s);
+
+  function render() {
+    card.hidden = !state.open;
+    card.classList.toggle('is-ghost', state.ghost);
+    q('.mod-body').hidden = state.collapsed;
+    q('[data-mod="collapse"]').textContent = state.collapsed ? '+' : '–';
+    const os = Store.get().orders, fake = os.filter(o => o.fake).length;
+    q('.mod-stats').textContent = `${$(Store.sales())} in sales · ${os.length} order${os.length === 1 ? '' : 's'}${fake ? ` (${fake} made up)` : ''}`;
+    const set = (sel, v) => { const el = q(sel); if (document.activeElement !== el) el.value = v; };
+    set('#modTarget', state.target); set('#modDays', state.days); set('#modAov', state.aov); set('#modFul', state.fulfilled);
+    set('#modVisitors', state.visitors); set('#modBadge', state.badge); set('#modName', state.name);
+    q('#modWobble').checked = state.wobble;
+    q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
+    q('#modFulOut').textContent = state.fulfilled + '%';
+    if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }
+  }
+  const toggle = () => { state.open = !state.open; save(); render(); };
+
+  card.addEventListener('click', ev => {
+    const act = ev.target.closest('[data-mod]')?.dataset.mod;
+    if (!act) return;
+    if (act === 'close') state.open = false;
+    else if (act === 'collapse') state.collapsed = !state.collapsed;
+    else if (act === 'ghost') state.ghost = !state.ghost;
+    else if (act === 'add5') addOrders(5);
+    else if (act === 'add25') addOrders(25);
+    else if (act === 'add100') addOrders(100);
+    else if (act === 'fill') fillTarget();
+    else if (act === 'clear') { Store.clearFakeOrders(); done('Made-up orders cleared'); }
+    else if (act === 'reset') { Store.reset(); done('Store reset'); }
+    else if (act === 'name') {
+      const n = q('#modName').value.trim() || 'My Store';
+      if (n !== state.name) { state.name = n; save(); location.reload(); return; }
+    }
+    save(); render();
+  });
+  card.addEventListener('input', ev => {
+    const t = ev.target, n = Number(t.value);
+    if (t.id === 'modTarget' && n > 0) state.target = n;
+    if (t.id === 'modDays') state.days = n;
+    if (t.id === 'modAov') state.aov = n;
+    if (t.id === 'modFul') state.fulfilled = n;
+    if (t.id === 'modVisitors') { state.visitors = Math.max(0, Math.round(n) || 0); live = state.visitors; const el = document.getElementById('lvVisitors'); if (el) el.textContent = live; }
+    if (t.id === 'modWobble') state.wobble = t.checked;
+    if (t.id === 'modBadge') { state.badge = Math.min(99, Math.max(0, Math.round(n) || 0)); applyBadge(); }
+    save(); render();
+  });
+  q('#modName').addEventListener('keydown', ev => { if (ev.key === 'Enter') q('[data-mod="name"]').click(); });
+
+  // Drag by the header (pointer events: mouse and touch); the card stays inside the window.
+  let drag = null;
+  q('.mod-head').addEventListener('pointerdown', ev => {
+    if (ev.target.closest('button')) return;
+    const r = card.getBoundingClientRect();
+    drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top };
+    q('.mod-head').setPointerCapture(ev.pointerId);
+  });
+  q('.mod-head').addEventListener('pointermove', ev => {
+    if (!drag) return;
+    state.pos = { x: Math.min(innerWidth - card.offsetWidth, Math.max(0, ev.clientX - drag.dx)), y: Math.min(innerHeight - 40, Math.max(0, ev.clientY - drag.dy)) };
+    render();
+  });
+  q('.mod-head').addEventListener('pointerup', () => { if (drag) { drag = null; save(); } });
+
+  // Alt+M, or typing "mod" anywhere but a text field.
+  let typed = '';
+  document.addEventListener('keydown', ev => {
+    if (ev.altKey && ev.key.toLowerCase() === 'm') { ev.preventDefault(); toggle(); return; }
+    if (ev.target.closest('input, textarea, [contenteditable="true"], select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    typed = (typed + ev.key.toLowerCase()).slice(-3);
+    if (typed === 'mod') { typed = ''; toggle(); }
+  });
+
+  Store.on(render);
+  rename(document.documentElement);
+  applyBadge();
+  render();
+})();

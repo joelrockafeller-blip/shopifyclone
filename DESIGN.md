@@ -349,6 +349,25 @@ styles (ASSUMED, not read from live). Classes use the `su-` prefix (Settings alr
 - Not made working: Metaobjects, Purchase orders, Transfers, Segments, Companies, Markets and Finance stay as built.
 - Test: tools/verify-setup.cjs.
 
+## Mod menu (ours, not on live; user's request 2026-11-28)
+
+`mod-menu.js`, a hidden dark card (top right until dragged), opened with Alt+M or by typing "mod" outside a text field,
+the same way as the Rainbet clone's. Settings and the card's spot / open / collapsed / see-through state are kept
+in localStorage `shopify-clone-mod-v1`.
+- Add orders +5 / +25 / +100, or Fill to a sales target over 7, 30 or 90 days (stops within one order of it).
+  Made-up orders are paid, flagged `fake`, get made-up customers (about a quarter are returning buyers), dates
+  weighted towards recent days so the sales line climbs, mostly in waking hours. They don't lower stock (ASSUMED,
+  so a big month doesn't drive stock negative). Average order (slider) sets the order size: one product, sometimes
+  two, quantity to match; an order is never below one item. Already fulfilled (slider) sets the shipped share.
+- Analytics follows the orders: once there are orders, Total sales over time and Average order value are drawn as
+  daily lines for the last 30 days (ASSUMED look on the measured grid), the date pill reads "Last 30 days", and
+  Total sales by product lists the top five.
+- Live visitors sets Live View's "Visitors right now" (moving ±10% every 3s unless switched off); Live View's sales
+  and orders are today's. Notifications sets the bell badge (0 hides it).
+- Store name: saves and reloads; every "My Store" on the page (and the MS initials) shows the new name.
+- Clear made-up removes only the menu's orders and the customers they created; Reset store is Settings' reset.
+- Test: tools/verify-mod-menu.cjs.
+
 ## Seller reference index (started 2026-11-28; timestamps still to do)
 
 Found with Agent Reach (YouTube, Reddit, web search). Nothing downloaded. Transcripts and timestamps are NOT

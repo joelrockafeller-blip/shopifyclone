@@ -18,6 +18,24 @@ const flatChart = (labels, w = 1300, h = 200) => {
   </svg>`;
 };
 
+// Analytics with sales (ours, ASSUMED look): daily totals for the last 30 days as a line on the flat chart's grid.
+const salesChart = (orders, w, h, average = false) => {
+  const days = 30, end = new Date(); end.setHours(0, 0, 0, 0);
+  const sums = Array(days).fill(0), counts = Array(days).fill(0);
+  orders.forEach(o => { const d = new Date(o.created); d.setHours(0, 0, 0, 0); const i = days - 1 - Math.round((end - d) / 864e5); if (i >= 0 && i < days) { sums[i] += o.total; counts[i]++; } });
+  const buckets = average ? sums.map((v, i) => counts[i] ? v / counts[i] : 0) : sums;
+  const top = Math.max(...buckets, 1), nice = 10 ** Math.floor(Math.log10(top)), max = Math.ceil(top / nice) * nice;
+  const x = i => 50 + i * (w - 60) / (days - 1), y = v => 10 + h - v / max * h;
+  const label = i => { const d = new Date(end); d.setDate(d.getDate() - (days - 1 - i)); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  const short = v => v >= 1000 ? '$' + (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'K' : '$' + Math.round(v);
+  return `<svg class="chart" viewBox="0 0 ${w} ${h + 30}" preserveAspectRatio="none" aria-hidden="true">
+    ${[0, 1, 2].map(i => `<line x1="40" x2="${w}" y1="${10 + i * h / 2}" y2="${10 + i * h / 2}" stroke="#ebebeb"/>`).join('')}
+    ${[max, max / 2, 0].map((t, i) => `<text x="30" y="${14 + i * h / 2}" text-anchor="end">${short(t)}</text>`).join('')}
+    <path d="M${x(0)} ${10 + h} ${buckets.map((v, i) => `L${x(i)} ${y(v)}`).join(' ')} L${x(days - 1)} ${10 + h}Z" fill="rgba(19, 172, 240, .08)"/>
+    <polyline points="${buckets.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#13acf0" stroke-width="2" stroke-linejoin="round"/>
+    ${[0, 5, 10, 15, 20, 25, 29].map(i => `<text x="${x(i)}" y="${h + 30}" text-anchor="middle">${label(i)}</text>`).join('')}
+  </svg>`;
+};
 const THEMES = [['Horizon', '#2f3a40', '#d9d4cc'], ['Tinker', '#3b2f26', '#efe9e1'], ['Dwell', '#7a6455', '#f3eee7'], ['Savor', '#c4161c', '#f6f2ee'], ['Atelier', '#5b4636', '#faf8f5']];
 const PAGES = {
   // Online Store: live draws this inside an embedded app frame that can't be measured; look-alike from screenshots.
@@ -113,15 +131,15 @@ const PAGES = {
     <h2 class="gr-sec">Campaign Autopilot</h2>`,
 
   analytics: () => `${head('chart-vertical', 'Analytics <span class="an-sub">Refreshed today at 5:14 AM</span>', `<button class="btn-white b13 icon-only" aria-label="More">•••</button><button class="btn-white b13 more">Try targets<span data-icon="chevron-down"></span></button>${dark('New exploration')}`)}
-    <div class="an-pills"><button class="btn-tint g pill">${I('calendar16')}Today${I('chevron-down')}</button><button class="btn-tint g pill">${I('calendar16')}Nov 27, 2026${I('chevron-down')}</button><button class="btn-tint g pill">$ USD $</button></div>
+    <div class="an-pills"><button class="btn-tint g pill">${I('calendar16')}${Store.get().orders.length ? 'Last 30 days' : 'Today'}${I('chevron-down')}</button><button class="btn-tint g pill">${I('calendar16')}Nov 27, 2026${I('chevron-down')}</button><button class="btn-tint g pill">$ USD $</button></div>
     <div class="an-kpis">${[['Gross sales', Store.money(Store.get().orders.reduce((t, o) => t + o.sub, 0))], ['Returning customer rate', '—'], ['Orders fulfilled', String(Store.get().orders.filter(o => o.fulfilled).length)], ['Orders', String(Store.get().orders.length)]].map(([a, b]) => `<div class="sc an-kpi"><h3>${a}</h3><p>${b}</p><span class="spark"></span></div>`).join('')}</div>
     <div class="an-row1"><div class="sc an-chart"><h3>Total sales over time</h3><p class="big">${Store.money(Store.sales())}</p>
-      ${flatChart(['12 AM', '2 AM', '4 AM', '6 AM', '8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '10 PM'], 1060, 220)}
-      <div class="legend"><span><i></i>Nov 28, 2026</span><span><i class="alt"></i>Nov 27, 2026</span></div></div>
+      ${Store.get().orders.length ? salesChart(Store.get().orders, 1060, 220) : flatChart(['12 AM', '2 AM', '4 AM', '6 AM', '8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '10 PM'], 1060, 220)}
+      <div class="legend">${Store.get().orders.length ? '<span><i></i>Last 30 days</span>' : '<span><i></i>Nov 28, 2026</span><span><i class="alt"></i>Nov 27, 2026</span>'}</div></div>
       <div class="sc an-break"><h3>Total sales breakdown</h3>${(() => { const os = Store.get().orders, g = os.reduce((t, o) => t + o.sub, 0), d = os.reduce((t, o) => t + o.off, 0); const v = { 'Gross sales': g, Discounts: -d, 'Net sales': g - d, 'Total sales': g - d }; return ['Gross sales', 'Discounts', 'Sales reversals', 'Net sales', 'Shipping charges', 'Return fees', 'Taxes', 'Total sales'].map(t => `<div class="an-line"><a href="#">${t}</a><b>${(v[t] || 0) < 0 ? '−' + Store.money(-v[t]) : Store.money(v[t] || 0)}</b><span>—</span></div>`); })().join('')}</div></div>
     <div class="an-row2"><div class="sc an-small"><h3>Total sales by sales channel</h3><p class="nodata">No data for this date range</p></div>
-      <div class="sc an-small"><h3>Average order value over time</h3><p class="big">—</p>${flatChart(['12 AM', '3 AM', '6 AM', '9 AM', '12 PM', '3 PM', '6 PM', '9 PM'], 560, 90)}</div>
-      <div class="sc an-small"><h3>Total sales by product</h3><p class="nodata">No data for this date range</p></div></div>`,
+      ${(() => { const os = Store.get().orders; return os.length ? `<div class="sc an-small"><h3>Average order value over time</h3><p class="big">${Store.money(Store.sales() / os.length)}</p>${salesChart(os, 560, 90, true)}</div>` : `<div class="sc an-small"><h3>Average order value over time</h3><p class="big">—</p>${flatChart(['12 AM', '3 AM', '6 AM', '9 AM', '12 PM', '3 PM', '6 PM', '9 PM'], 560, 90)}</div>`; })()}
+      <div class="sc an-small"><h3>Total sales by product</h3>${(() => { const by = {}; Store.get().orders.forEach(o => o.items.forEach(it => { by[it.product] = (by[it.product] || 0) + it.price * it.qty; })); const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 5); return top.length ? top.map(([id, v]) => `<div class="an-line"><a href="#product/${id}">${Store.esc((Store.product(id) || { title: 'Deleted product' }).title)}</a><b>${Store.money(v)}</b><span></span></div>`).join('') : '<p class="nodata">No data for this date range</p>'; })()}</div></div>`,
 };
 
 // Sub-pages and channels we have not studied get a plain page with their own title (ASSUMED look-alike).
@@ -237,7 +255,9 @@ Object.assign(PAGES, {
     ${rowsTable('580fr 196fr 196fr 196fr 40px', '<span class="pl12">Name</span><span>Category</span><span>Last viewed ' + I('arrow-down') + '</span><span>Created by</span><span></span>',
       REPORTS.map(([n, c]) => `<span class="pl12 rp-name">${n}</span><span>${c}</span><span></span><span>Shopify</span><span>${I('bookmark')}</span>`), 30)}`,
   'live-view': () => `${head('chart-vertical', 'Live View <span class="lv-now"><i></i>Just now</span>', '<label class="lv-search">' + I('search') + '<input placeholder="Search location" /></label>')}
-    <div class="lv"><div class="lv-left"><div class="lv-k">${kpi('Visitors right now', '0') + kpi('Total sales', '$0') + kpi('Sessions', '0') + kpi('Orders', '0')}</div>
+    <div class="lv"><div class="lv-left"><div class="lv-k">${(() => { // Visitors come from the mod menu (mod-menu.js); sales and orders are today's.
+        const v = window.ShopMod ? ShopMod.visitors() : 0, day = new Date().toDateString(), today = Store.get().orders.filter(o => new Date(o.created).toDateString() === day);
+        return kpi('Visitors right now', `<span id="lvVisitors">${v}</span>`) + kpi('Total sales', Store.money(today.reduce((t, o) => t + o.total, 0))) + kpi('Sessions', String(v * 3 + today.length * 4)) + kpi('Orders', String(today.length)); })()}</div>
       <div class="sc lv-card"><h3>Customer behavior</h3><div class="lv-cb"><p>Active carts<b>0</b></p><p>Checking out<b>0</b></p><p>Purchased<b>0</b></p></div></div>
       <div class="sc lv-card"><h3>Sessions by location</h3><p class="nodata">No data for this date range</p></div><div class="sc lv-card"><h3>New vs returning customers</h3><p class="nodata">No data for this date range</p></div></div>
       <div class="lv-globe"><div class="globe"></div><div class="legend"><span><i class="o"></i>Orders</span><span><i></i>Visitors right now</span></div></div></div>`,

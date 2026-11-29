@@ -62,6 +62,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-28 Claude: mod menu (mod-menu.js, Alt+M or type "mod"): made-up orders and sales targets, Analytics drawn
+  from orders, Live View visitors, badge, store name. New verify-mod-menu test.
+
 - 2026-11-28 Claude: store setup pages work (setup.js): collections, inventory stock, gift cards, file uploads,
   menus, blog posts, pages. Sidekick's suggestion changes every 3s like live. New verify-setup test.
 

@@ -111,6 +111,26 @@
       return id;
     },
     remove(list, id) { data[list] = data[list].filter(x => x.id !== id); save(); },
+    // Mod menu (mod-menu.js): made-up paid orders, flagged `fake`, oldest first so order numbers rise with the date.
+    // Each one adds its customer (or counts towards a returning one) but leaves stock alone.
+    addOrders(list) {
+      list.sort((a, b) => a.created.localeCompare(b.created)).forEach(o => {
+        const c = ensureCustomer(o.email);
+        if (c.orders === 0 && o.name) { c.name = o.name; c.created = o.created; c.fake = true; }
+        const t = this.totals(o.items, '');
+        data.orders.push({ id: '#' + data.nextOrder++, created: o.created, items: o.items, code: '', ...t, customer: c.id, paid: true, fulfilled: o.fulfilled, fake: true });
+        c.orders++; c.spent += t.total;
+      });
+      data.orders.sort((a, b) => b.created.localeCompare(a.created));
+      save();
+    },
+    clearFakeOrders() {
+      data.orders.filter(o => o.fake).forEach(o => { const c = this.customer(o.customer); if (c) { c.orders--; c.spent -= o.total; } });
+      data.orders = data.orders.filter(o => !o.fake);
+      data.customers = data.customers.filter(c => !(c.fake && c.orders <= 0));
+      data.nextOrder = data.orders.reduce((n, o) => Math.max(n, Number(o.id.slice(1)) + 1), 1001);
+      save();
+    },
     now,
   };
 })();
