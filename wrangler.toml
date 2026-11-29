@@ -1,0 +1,12 @@
+# Cloudflare Workers static-assets deploy (`npx wrangler deploy`). The clone is a static site: one index.html with
+# hash routing, plus the scripts, styles and assets/. Nothing here runs on the server.
+# Note (2026-11-29): AGENTS.md said local only. The user chose to host it; it is kept out of search engines with
+# robots.txt and the X-Robots-Tag in _headers, and should sit behind Cloudflare Access, since it carries Shopify's
+# look and branding.
+name = "shopifyclone"
+compatibility_date = "2026-11-28"
+
+[assets]
+directory = "./"
+# Unknown paths get index.html, which then reads the hash route (live's own 404 page is drawn by app.js).
+not_found_handling = "single-page-application"

@@ -1,0 +1,12 @@
+# Kept out of the deploy: the notes, the test and tooling side of the repo, and anything Git or npm.
+.git
+.github
+node_modules
+tools
+assets/shops/credits.json
+*.md
+package.json
+package-lock.json
+wrangler.toml
+.assetsignore
+.gitignore
