@@ -691,6 +691,10 @@ the phone before touching any dashboard.
 0.8-2.2s, 3 at 2.5s, 7 at 0.5s. The scattered and lull phases first ran at 1-5s and 4s, which left half a minute of
 near-silence in the middle of the rush -- the user read it as a break, not as a lull. Keep the quiet under ~3s.
 
+**Sellout mode opens on a delay (2026-11-29).** Four seconds (`OPENS_IN`) before the first order, because iOS shows
+no banner while the clone is in the foreground and pressing the button then locking the phone takes a moment. The
+card reads "lock your phone..." for those four seconds, then counts down.
+
 **What gates a ring (2026-11-29).** Not the stored switch. The mod menu kept a `push` flag and only rang when it was
 set, so a device subscribed through OneSignal's own prompt -- or one whose flag had been switched off once -- took
 orders silently while the Test button, which skips the flag, rang fine. `liveOrder` now rings on `pushLive`, read

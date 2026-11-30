@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Sellout mode waits four seconds before the first order, so there is time to lock the
+  phone; the card reads "lock your phone..." until it starts. verify-mod-menu changed with it.
+
 - 2026-11-29 Claude: Sellout mode's lull cut to 2.5s (scatter 0.8-2.2s); at four seconds the middle of the
   rush went quiet for half a minute.
 

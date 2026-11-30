@@ -85,12 +85,15 @@ const { launch, openAdmin } = require('./browser.cjs');
   const again = await card.boundingBox();
   assert.deepEqual([Math.round(again.x), Math.round(again.y)], [Math.round(moved.x), Math.round(moved.y)]);
 
-  // Sellout mode: an order straight away, the button turns into Stop, and pressing it again stops the run
-  // (no waiting out 50 of them here -- the first two seconds say whether it works).
+  // Sellout mode: nothing for the first four seconds (the grace period for locking the phone, asked for on
+  // 2026-11-29 -- it used to start at once), the button turns into Stop, then the rush.
   const before = await page.evaluate(() => Store.get().orders.length);
   await card.locator('#modSellout').click();
-  assert.equal(await page.evaluate(() => Store.get().orders.length), before + 1, 'the first order lands at once');
+  assert.equal(await page.evaluate(() => Store.get().orders.length), before, 'nothing lands before the grace period');
   assert.equal(await card.locator('#modSellout').textContent(), 'Stop');
+  assert.match(await card.locator('#modSelloutLeft').textContent(), /lock your phone/);
+  await page.waitForTimeout(4200);
+  assert.equal(await page.evaluate(() => Store.get().orders.length), before + 1, 'the first order lands after 4s');
   assert.match(await card.locator('#modSelloutLeft').textContent(), /to go$/);
   // It has to open as a rush: half a second apart, so a second and a bit in there are three or four of them.
   await page.waitForTimeout(1300);

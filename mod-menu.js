@@ -121,6 +121,7 @@
     { count: 7, gap: 500 },             // one last burst
   ];
   const SELLOUT_TOTAL = SELLOUT.reduce((n, phase) => n + phase.count, 0);
+  const OPENS_IN = 4000;   // the grace period for locking the phone
   let sellout = null;
 
   function stopSellout(why) {
@@ -133,8 +134,12 @@
   function startSellout() {
     if (sellout) return stopSellout('Sellout mode off');
     if (!Store.get().products.some(p => Number(p.price) > 0)) return toast('Set up a shop first');
+    // Four seconds before the first order (the user asked, 2026-11-29): pressing the button and locking the
+    // phone takes a moment, and iOS shows no banner while the clone is in the foreground, so an instant first
+    // order was always missed.
     sellout = { left: SELLOUT_TOTAL, phase: 0, intoPhase: 0, timer: 0 };
-    selloutStep();
+    sellout.timer = setTimeout(selloutStep, OPENS_IN);
+    render();
   }
   function selloutStep() {
     liveOrder();
@@ -303,7 +308,9 @@
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
     q('#modSellout').textContent = sellout ? 'Stop' : 'Sellout mode';
-    q('#modSelloutLeft').textContent = sellout ? `${sellout.left} to go` : `${SELLOUT_TOTAL} orders, in bursts`;
+    q('#modSelloutLeft').textContent = sellout
+      ? (sellout.left === SELLOUT_TOTAL ? 'lock your phone…' : `${sellout.left} to go`)
+      : `${SELLOUT_TOTAL} orders, in bursts`;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
     q('#modFulOut').textContent = state.fulfilled + '%';
     if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }
