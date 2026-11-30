@@ -652,6 +652,11 @@ How it works:
   a browser can craft (a direct asset URL like `/app.js`, a missing or odd `Accept` header, a `#deep-link`, JS
   disabled, a cached copy -- unauthed responses are `no-store`) that returns any of the clone without a valid cookie.
   `tools/verify-gate.cjs` fires each of those bypass shapes at the handler and asserts none yields the app.
+- **`run_worker_first = true` in wrangler.toml is load-bearing.** Cloudflare's Workers-with-assets setup serves a
+  matching static file (index.html, the scripts, images) straight from the edge *before* the Worker runs, unless this
+  is set -- so without it the gate is skipped for exactly the files it protects, and the app loads with no sign-in
+  (observed live 2026-11-30: `/api/login` was fail-closed but `/` still returned the app). With it, every request
+  runs the Worker first and a file comes only from `env.ASSETS.fetch`, after the cookie check.
 - The gate is **fail closed**: with no `RECLONE_USERS` set, nobody gets in -- the site shows the sign-in page and no
   account works, so there is no open state to slip through. Clear the secret and the site locks; recover by
   re-setting it in the dashboard (the clone is static, nothing is lost). Local dev through `serve.py` never runs the

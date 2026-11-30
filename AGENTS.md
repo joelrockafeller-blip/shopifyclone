@@ -64,6 +64,10 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-30 Claude: Set run_worker_first in wrangler.toml -- Cloudflare was serving the static files before the
+  Worker, so the gate was skipped for the very pages it protects (app loaded without signing in). Now the Worker
+  runs first on every request.
+
 - 2026-11-30 Claude: Hardened the access gate: every path but login/logout is behind the cookie (app, assets and
   push all gated, unauthed responses no-store), and it is fail-closed -- no RECLONE_USERS secret means nobody in,
   not open. DraftKings' own worker is a bare passthrough, so this is stronger than that clone. verify-gate fires
