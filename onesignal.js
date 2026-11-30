@@ -34,15 +34,24 @@
   });
 
   // Turning the switch on: ask the browser, then report what the phone said.
+  //
+  // The ask has to be the FIRST thing that happens, before anything is awaited. Safari (and so every browser on an
+  // iPhone) only opens the permission prompt while the tap that asked for it is still live, and handing the ask to
+  // OneSignal's deferred queue spends that tap waiting for the SDK: the prompt then never appears and the switch
+  // simply falls back with nothing said (2026-11-29, on the user's phone). So we call the browser ourselves and
+  // leave OneSignal the opt-in, which needs no gesture.
   async function subscribe() {
     if (!available) return { ok: false, why: 'Push only works on the hosted clone' };
     if (Notification.permission === 'denied') return { ok: false, why: 'Notifications are blocked for this site' };
-    await onSignal(async OneSignal => {
-      if (Notification.permission !== 'granted') await OneSignal.Notifications.requestPermission();
-      if (Notification.permission === 'granted') await OneSignal.User.PushSubscription.optIn();
-    });
+    let permission = Notification.permission;
+    if (permission !== 'granted') {
+      try { permission = await Notification.requestPermission(); } catch { permission = Notification.permission; }
+    }
+    if (permission !== 'granted') return { ok: false, why: 'The phone did not allow notifications' };
+    if (!ready) await onSignal(() => true);   // the SDK may still be loading; the prompt is already answered
+    await onSignal(async OneSignal => { await OneSignal.User.PushSubscription.optIn(); });
     const on = await onSignal(OneSignal => !!OneSignal.User.PushSubscription.optedIn);
-    return on ? { ok: true } : { ok: false, why: 'Not subscribed yet' };
+    return on ? { ok: true } : { ok: false, why: 'The phone allowed it but OneSignal has not registered it yet' };
   }
   const unsubscribe = () => onSignal(OneSignal => OneSignal.User.PushSubscription.optOut());
 
