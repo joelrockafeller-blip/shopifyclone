@@ -98,10 +98,11 @@
     liveOrder();
   }, 2000);
   // ---------- Sellout mode (the user asked for it, 2026-11-29) ----------
-  // Fifty orders, one every two seconds, each one a real order in the store and a real push. It is the whole
-  // point that the phone will not stop buzzing. Pressing it again stops it; leaving the page stops it too,
-  // since a run that outlived its tab would keep filling the store from nowhere.
-  const SELLOUT = { every: 2000, count: 50 };
+  // Fifty orders, one a second, each one a real order in the store and a real push. It is the whole point that
+  // the phone will not stop buzzing (two seconds apart felt slack, the user's call 2026-11-29). Pressing it
+  // again stops it; leaving the page stops it too, since a run that outlived its tab would keep filling the
+  // store from nowhere.
+  const SELLOUT = { every: 1000, count: 50 };
   let sellout = null;
   function stopSellout(why) {
     if (!sellout) return;

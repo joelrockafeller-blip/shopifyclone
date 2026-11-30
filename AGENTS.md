@@ -64,7 +64,7 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
-- 2026-11-29 Claude: Sellout mode in the mod menu: 50 orders, one every 2s, each ringing the phone.
+- 2026-11-29 Claude: Sellout mode in the mod menu: 50 orders, one a second, each ringing the phone.
   verify-mod-menu covers it.
 
 - 2026-11-29 Claude: Push wording matches the real app: "Shopify" over "<shop> has a new order for N items
