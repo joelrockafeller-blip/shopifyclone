@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Icons: the bag at 80% on white for the Home Screen, and a transparent favicon.svg
+  (plus 32/64 PNGs) for a browser tab. tools/make-icons.cjs makes both sets.
+
 - 2026-11-29 Claude: The mod card scrolls. It is taller than a phone screen, so everything below Live orders --
   the push switch included -- was off the bottom with no way to reach it. verify-mobile guards it.
 

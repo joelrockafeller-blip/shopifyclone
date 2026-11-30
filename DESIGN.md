@@ -564,12 +564,20 @@ From the user's screenshots of the clone on a phone, next to the app's own:
 
 ## App icon (2026-11-29)
 
-The Home Screen icon is the same glyph the sidebar uses, on white, at 62% of the tile — roughly how iOS composes
-an app icon. `tools/make-icons.cjs` renders it with Playwright into `assets/icon-180.png` (apple-touch-icon),
-`icon-192.png` and `icon-512.png` (the manifest), so it can be made again from one command.
+Two sets, because a Home Screen and a browser tab want opposite things.
+
+- **Home Screen** — the bag on a white tile at 80% of it: `assets/icon-180.png` (apple-touch-icon),
+  `icon-192.png` and `icon-512.png` (the manifest), `icon-256.png` (what OneSignal puts on a push). iOS
+  composites nothing of its own, so the tile has to be opaque. It was 62% at first and read as a small logo
+  adrift on a card; 80% is about the air live's own favicon leaves (user's call, 2026-11-29).
+- **Browser tab** — transparent, so the bag sits on the tab's own colour instead of looking like a white
+  sticker on a dark theme: `assets/favicon.svg` (the glyph itself, what a modern browser uses) with
+  `favicon-32.png` and `favicon-64.png` behind it.
+
+`tools/make-icons.cjs` renders all of them with Playwright from one command.
 
 Downloaded from live with the user's OK (2026-11-29): the glyph
-`shopify-glyph-color-2026-65613845c170.svg` from Shopify's CDN, used only to render those three files.
+`shopify-glyph-color-2026-65613845c170.svg` from Shopify's CDN, used only to make those files.
 
 ## Phone menu (the Shopify iOS app, screenshot 2026-11-29)
 
