@@ -687,6 +687,11 @@ under the switch (`#modPushId`) showing what `ChaChing.status()` reads from the 
 real subscription id, or `blocked in Settings` / `not allowed yet` / `allowed but not subscribed`. Read that line on
 the phone before touching any dashboard.
 
+**What gates a ring (2026-11-29).** Not the stored switch. The mod menu kept a `push` flag and only rang when it was
+set, so a device subscribed through OneSignal's own prompt -- or one whose flag had been switched off once -- took
+orders silently while the Test button, which skips the flag, rang fine. `liveOrder` now rings on `pushLive`, read
+from `ChaChing.status()`, and `pushOff` is the only thing the switch decides.
+
 ## Payouts (ours; the dev store has never taken a payment, 2026-11-29)
 
 payouts.js. Finance and Payouts keep live's measured empty states until the store sells; from the first order they

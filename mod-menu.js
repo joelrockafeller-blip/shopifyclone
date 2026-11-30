@@ -11,11 +11,18 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep for this page */ } };
 
   // A device can end up subscribed without this switch ever being touched -- OneSignal's own prompt will do it,
-  // and did on the user's phone (2026-11-29), which left orders silently not ringing because only the switch
-  // set `push`. So a granted permission turns it on by itself, unless the switch was deliberately turned off.
+  // and did on the user's phone (2026-11-29). The stored `push` flag then stayed false and orders rang into
+  // nothing while the Test button, which skips the flag, worked fine: that is exactly what the user saw
+  // ("i got the noti not sellout"). So what gates a ring is the device's real subscription, read from the SDK
+  // into `pushLive`, and the only thing the switch decides is whether it was deliberately turned off.
+  let pushLive = false;
   addEventListener('load', () => {
-    if (state.pushOff || state.push || !(window.ChaChing && ChaChing.granted())) return;
-    state.push = true; save(); render();
+    if (!(window.ChaChing && ChaChing.available())) return;
+    ChaChing.status().then(s => {
+      pushLive = !!s.id;
+      if (pushLive && !state.pushOff && !state.push) { state.push = true; save(); }
+      render();
+    });
   });
   const e = Store.esc, $ = Store.money;
 
@@ -146,6 +153,7 @@
     if (!el) return;
     if (!push || !push.available()) return void (el.textContent = '');
     push.status().then(s => {
+      pushLive = !!s.id;
       el.textContent = s.id ? `registered · ${s.id.slice(0, 8)}` :
         s.permission === 'denied' ? 'blocked in Settings' :
         s.permission !== 'granted' ? 'not allowed yet' :
@@ -159,7 +167,7 @@
     // `addOrders` appends, so the one that just landed is the last, not orders[0] -- which was the oldest order
     // in the store, and what every push had been describing.
     const fresh = Store.get().orders.at(-1);
-    if (state.push && window.ChaChing && ChaChing.granted()) ChaChing.ring(ChaChing.forOrder(fresh, state.name));
+    if (pushLive && !state.pushOff) ChaChing.ring(ChaChing.forOrder(fresh, state.name));
     state.badge = Math.min(99, state.badge + 1); save(); applyBadge();
     if (/^#(analytics|orders|customers|live-view|home)?$/.test(location.hash)) refreshPage();
     render();
@@ -285,10 +293,11 @@
     options().forEach(b => b.setAttribute('aria-selected', String(b.dataset.shop === state.shop)));
     q('#modShopOrders').checked = state.shopOrders;
     const push = window.ChaChing;
-    q('#modPush').checked = state.push && !!(push && push.granted());
+    q('#modPush').checked = pushLive && !state.pushOff;
     q('#modPush').disabled = !(push && push.available());
     q('[data-mod="testpush"]').disabled = !(push && push.available());
-    q('#modPushWhy').textContent = !push || !push.available() ? 'Only on the hosted clone, over https' : state.push ? 'Every order rings your phone' : '';
+    q('#modPushWhy').textContent = !push || !push.available() ? 'Only on the hosted clone, over https'
+      : pushLive && !state.pushOff ? 'Every order rings your phone' : '';
     showPushStatus();
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
@@ -335,8 +344,8 @@
       state.push = t.checked;
       state.pushOff = !t.checked;   // turning it off has to stick, or the line above would switch it back on
       save();
-      if (t.checked) ChaChing.subscribe().then(r => { if (!r.ok) { state.push = false; save(); toast(r.why); } else toast('Push on — orders will ring your phone'); render(); });
-      else ChaChing.unsubscribe();
+      if (t.checked) ChaChing.subscribe().then(r => { if (!r.ok) { state.push = false; save(); toast(r.why); } else toast('Push on — orders will ring your phone'); showPushStatus(); render(); });
+      else ChaChing.unsubscribe().then(() => { pushLive = false; render(); });
     }
     if (t.id === 'modWobble') state.wobble = t.checked;
     if (t.id === 'modLive') { state.liveOrders = t.checked; nextLive = 0; }
