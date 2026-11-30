@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a"><title>Sign in</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: #0a0a0a; color: #1a1a1a; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; display: grid; place-items: center; padding: 24px; }
+    .wrap { width: 100%; max-width: 400px; }
+    .brand { display: flex; align-items: center; gap: 9px; margin: 0 0 20px 2px; }
+    .brand svg { width: 30px; height: 30px; }
+    .brand span { color: #f5f5f5; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+    .card { background: #fff; border-radius: 16px; padding: 28px 28px 24px; }
+    h2 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.02em; }
+    .sub { color: #5a5a5a; font-size: 13.5px; margin: 0 0 18px; }
+    .auth-field { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 0; }
+    .auth-field input { display: block; width: 100%; height: 42px; margin-top: 6px; border: 1px solid #8a8a8a; border-radius: 10px; padding: 0 12px; font-size: 15px; background: #fff; color: #1a1a1a; }
+    .auth-field input:focus { outline: 2px solid #1a1a1a; outline-offset: -1px; border-color: #1a1a1a; }
+    .auth-password-field { position: relative; display: block; }
+    .auth-password-toggle { position: absolute; right: 8px; top: 29px; height: 28px; width: 32px; display: grid; place-items: center; border: 0; background: none; color: #6a6a6a; cursor: pointer; }
+    p[role=alert] { color: #b42318; font-size: 13px; margin: 12px 0 0; }
+    .auth-submit { width: 100%; height: 44px; margin-top: 18px; border: 0; border-radius: 10px; background: #1a1a1a; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .auth-submit:hover { background: #000; }
+    .note { color: #8a8a8a; font-size: 12px; text-align: center; margin: 16px 6px 0; line-height: 1.45; }
+  </style>
+</head><body>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 110 125" aria-hidden="true"><path fill="#95bf47" d="M95 24a1 1 0 0 0-1-1l-12-1-9-9c-1-1-3-1-3-1l-5 1C62 7 58 2 51 2c-1 0-1 0-2 1C47 1 44 0 41 0 31 0 26 13 24 20l-9 3c-3 1-3 1-3 4L2 102l55 11 21-5z"/><path fill="#5e8e3e" d="M94 23h-1l-12-1-9-9-2-1v113l21-5 9-96a1 1 0 0 0-6-1z"/><path fill="#fff" d="M51 35l-3 8s-3-2-7-2c-6 0-6 4-6 5 0 5 13 7 13 19 0 9-6 15-14 15-10 0-15-6-15-6l3-9s5 4 9 4c3 0 4-2 4-4 0-6-11-7-11-18 0-9 6-17 19-17 5 0 8 2 8 2z"/></svg>
+      <span>Shopify</span>
+    </div>
+    <form class="card" id="authForm" action="/members/login" method="post">
+      <h2>Sign in</h2>
+      <p class="sub">Shopify admin <b>clone</b> &mdash; sign in with the account you were issued.</p>
+      <label class="auth-field">Username
+        <input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40">
+      </label>
+      <label class="auth-field">Password
+        <span class="auth-password-field">
+          <input name="password" type="password" required autocomplete="current-password" maxlength="200">
+          <button type="button" class="auth-password-toggle" aria-label="Show password" data-show-password></button>
+        </span>
+      </label>
+      <!--login-error-->
+      <button type="submit" class="auth-submit">Sign in</button>
+    </form>
+    <p class="note">This is a self-hosted demo clone of the Shopify admin for an issued group of users. It is not
+      Shopify, and it is not a way to sign in to a Shopify account.</p>
+  </div>
+  <script src="/member-password.js"></script>
+</body></html>

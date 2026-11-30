@@ -630,25 +630,23 @@ measures 332px in the screenshots, so about 2.45 image pixels to the point (a 37
 
 ## Access gate
 
-The hosted clone is private: a Cloudflare Worker (`worker.js`) keeps it behind a sign-in page the operator's issued
-users get past with their **issued username and password**. It is the honest pattern from the DraftKings/Rainbet clones -- the
-page says on its face that it is a *clone* and an *issued account*, there is no "Continue to Shopify" and no real
-Google/Apple/Facebook sign-in, and the only thing checked is the operator's own code. It is **not** a Shopify login
-and collects no one's real credentials; a pixel copy of Shopify's real sign-in with the real SSO providers was
-declined for exactly that reason (2026-11-30).
+The hosted clone is private, locked behind **Codex's member gateway** -- the same system the DraftKings and Rainbet
+clones use, so all four lock identically. `worker.js` runs on every request (`run_worker_first`) and hands the site to
+`server/gateway.js`; sessions live server-side in the **`MemberDirectory` Durable Object** (`server/directory.js`,
+SQLite). Only the operator's issued accounts get in, from `server/members.json` (**PBKDF2-SHA256, 100k iterations,
+per-user salt** -- no plaintext). 40 issued + `admin`/`admin2`, product `shopify`.
 
-How it works:
-- The accepted logins live **in the code**, in `gate-accounts.js`, as one-way **SHA-256 hashes** of each lowercased
-  `username:password` -- no usernames or passwords, just the hashes (which are also exactly the cookie the gate sets).
-  The repo is private/in-house, so the list lives in the code by choice (2026-11-30); there is **no Cloudflare secret
-  to set**. The operator keeps the plaintext list in their own sheet. To change the accounts, regenerate
-  `gate-accounts.js` from the sheet and commit.
-- `gate-accounts.js` is bundled **into the Worker** (server-side on Cloudflare, never sent to a browser) and is listed
-  in **`.assetsignore`** so it is never served as a static file -- the difference from the other clones' client-side
-  `accounts.js`. `POST /api/login {username, password}` hashes the pair and checks membership (username
-  case-insensitive); a match sets `reclone_access` to that hash (HttpOnly, Secure, SameSite=Lax, 30 days), which
-  cannot be reversed. `POST /api/logout` clears it. `env.GATE_TEST_HASHES` is a test-only seam (verify-gate.cjs),
-  never set in production.
+- The cookie is `__Host-reclone`, a **random session token** (not a password), stored by its hash in the Durable
+  Object and revocable. Rate-limited (12 tries / 10 min / IP), CSRF-checked (Origin), CSP + `no-store` headers.
+- It is an **honest** gate: `member-login.html` says it is a clone and an issued account, and offers no real
+  Google/Shopify/YouTube sign-in. Login POSTs `username`+`password` to `/members/login`; a match sets the session
+  cookie.
+- `run_worker_first` means the gateway runs before any static file, and `server/` + `worker.js` + `wrangler.jsonc`
+  are blocked by the gateway and kept out of the asset bundle (`.assetsignore`), so **no request shape** returns the
+  clone -- or the account store -- without a valid session.
+- The Durable Object cannot run under `serve.py` or plain node, so the gate is verified **on deploy**, like Codex's
+  own clones (its logic is their proven code, copied with only the product name changed).
+- Phone push (`/api/cha-ching`, `/api/sellout`) stays, now behind the same session -- an outsider cannot ring the phone.
 
 ## Phone push (ours, not on live; user's request 2026-11-29)
 

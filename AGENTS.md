@@ -64,6 +64,11 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-30 Claude: Access gate switched to Codex's member gateway (server/gateway.js + MemberDirectory Durable
+  Object + PBKDF2 members.json), matching the DraftKings/Rainbet clones. Sessions server-side, __Host- cookie,
+  rate-limit + CSRF. Replaced my simpler hash gate; wrangler.jsonc with the DO. Push now behind the session too.
+  Verified on deploy (DOs don't run locally).
+
 - 2026-11-30 Claude: Access accounts now live in the code (gate-accounts.js, 42 one-way hashes), not a Cloudflare
   secret -- the repo is private. Bundled into the Worker and in .assetsignore, so the list is never served or
   bypassable. admin/admin2 + 40 issued accounts verified. No dashboard step. (Codex to take it from here.)

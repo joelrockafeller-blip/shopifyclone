@@ -1,0 +1,23 @@
+{
+  // Cloudflare Workers deploy for the hosted Shopify clone. The Worker (worker.js) runs on every request
+  // (run_worker_first) and gates the whole site behind Codex's member gateway; sessions live in the MemberDirectory
+  // Durable Object. Replaces the old wrangler.toml. The clone is hosted behind the gate (AGENTS.md's local-only rule
+  // is overridden by the user's choice to host it).
+  "name": "shopifyclone",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "MEMBERS", "class_name": "MemberDirectory" }
+    ]
+  },
+  "migrations": [
+    { "tag": "reclone-access-v1", "new_sqlite_classes": ["MemberDirectory"] }
+  ]
+}

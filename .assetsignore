@@ -1,16 +1,18 @@
-# Files that must NOT be served as static assets (Cloudflare Workers reads this like .gitignore). The site is the
-# client files -- index.html, the *.js the browser runs, styles.css, assets/, manifest, robots, _headers. Everything
-# below is server-side or dev-only and is kept out of the asset bundle so it can never be fetched over the web, even
-# by a signed-in user: the Worker and its bundled account hashes, the config, and the repo/dev scaffolding.
-worker.js
-gate-accounts.js
-wrangler.toml
-package.json
-package-lock.json
-.assetsignore
-.gitignore
+# Files that must NOT be served as static assets (Cloudflare Workers reads this like .gitignore). The site is
+# index.html, the *.js the browser runs, styles.css, assets/, plus the login page (member-login.html) and its
+# helpers (member-password.js, member-client.js), which the gateway serves. Everything below is server-side or
+# dev-only -- the Worker, the member gateway and the salted account store, the config, and repo/dev scaffolding --
+# and is kept out of the asset bundle so it can never be fetched over the web.
+**/.git
+**/node_modules
+**/.wrangler
+**/.artifacts
+.env
+.env.*
+/server/
+/worker.js
+/wrangler.jsonc
+/tools/
 AGENTS.md
 DESIGN.md
-tools/
-node_modules/
-.git/
+*.log
