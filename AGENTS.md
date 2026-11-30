@@ -64,6 +64,10 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-30 Claude: Access accounts now live in the code (gate-accounts.js, 42 one-way hashes), not a Cloudflare
+  secret -- the repo is private. Bundled into the Worker and in .assetsignore, so the list is never served or
+  bypassable. admin/admin2 + 40 issued accounts verified. No dashboard step. (Codex to take it from here.)
+
 - 2026-11-30 Claude: Set run_worker_first in wrangler.toml -- Cloudflare was serving the static files before the
   Worker, so the gate was skipped for the very pages it protects (app loaded without signing in). Now the Worker
   runs first on every request.

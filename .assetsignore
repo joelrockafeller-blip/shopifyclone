@@ -1,13 +1,16 @@
-# Kept out of the deploy: the notes, the test and tooling side of the repo, and anything Git or npm.
-.git
-.github
-node_modules
-tools
-assets/shops/credits.json
-*.md
+# Files that must NOT be served as static assets (Cloudflare Workers reads this like .gitignore). The site is the
+# client files -- index.html, the *.js the browser runs, styles.css, assets/, manifest, robots, _headers. Everything
+# below is server-side or dev-only and is kept out of the asset bundle so it can never be fetched over the web, even
+# by a signed-in user: the Worker and its bundled account hashes, the config, and the repo/dev scaffolding.
+worker.js
+gate-accounts.js
+wrangler.toml
 package.json
 package-lock.json
-wrangler.toml
-worker.js
 .assetsignore
 .gitignore
+AGENTS.md
+DESIGN.md
+tools/
+node_modules/
+.git/

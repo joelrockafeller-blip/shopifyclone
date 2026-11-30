@@ -13,14 +13,16 @@
 //        private demo; the operator issues a fixed set of accounts and only those get in. It is NOT a Shopify login
 //        and captures nobody's Shopify/Google/etc. credentials: the page says plainly that it is a clone and an
 //        issued account, there are no real sign-in providers, and the only thing it checks is one of the operator's
-//        own issued username+password pairs. The pairs live in a Worker secret (RECLONE_USERS, one `username:password`
-//        per line or comma-separated), never in the page or the repo, so the check is server-side and the secret
-//        never reaches the browser. A matching pair sets a cookie holding only the SHA-256 of `username:password`, so
-//        the cookie cannot be turned back into the password. The gate is FAIL CLOSED: with no RECLONE_USERS set,
-//        nobody gets in (the site shows the sign-in page and no account works) -- there is no open state to slip
-//        through, which is the whole point. Set the secret and the operator's accounts work; clear it and the site
-//        locks (recover by re-setting it in the dashboard; the clone is static, so nothing is lost). Local dev
+//        own issued username+password pairs. The accepted logins live IN THE CODE (gate-accounts.js), as one-way
+//        SHA-256 hashes of `username:password` -- no usernames or passwords, just the hashes, which are also exactly
+//        the cookie the gate sets. The repo is private/in-house, so the account list lives in the code by choice;
+//        there is no Cloudflare secret to configure. gate-accounts.js is bundled into the Worker (server-side, never
+//        sent to a browser) and is in .assetsignore (never served as a file), so the list cannot be read or bypassed
+//        from the browser -- the difference from the other clones' client-side accounts.js. Login hashes the
+//        submitted pair and checks membership; a match sets the cookie to that hash (irreversible). run_worker_first
+//        in wrangler.toml makes the Worker run before any static file, so every path is behind this check. Local dev
 //        through serve.py never runs this Worker, so it is ungated regardless. DESIGN.md "Access gate".
+import { ACCOUNT_HASHES } from './gate-accounts.js';
 const APP_ID = 'f81cf6bf-7cde-4baa-94f1-113bcc25a737';
 const COOKIE = 'reclone_access';
 const MONTH = 60 * 60 * 24 * 30;
@@ -33,19 +35,12 @@ async function sha256(s) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-// The issued accounts, parsed from the secret: one `username:password` per line (commas also allowed). The username
-// is matched case-insensitively; the password exactly. A password may itself contain ':' -- only the first ':'
-// splits the pair.
-function usersOf(env) {
-  const out = [];
-  for (const raw of String(env.RECLONE_USERS || '').split(/[\n,]/)) {
-    const line = raw.trim(); if (!line) continue;
-    const i = line.indexOf(':'); if (i < 1) continue;
-    out.push({ username: line.slice(0, i).trim().toLowerCase(), password: line.slice(i + 1) });
-  }
-  return out;
-}
-const tokenFor = u => sha256(`${u.username}:${u.password}`);
+// The accepted logins are the hashes in gate-accounts.js. env.GATE_TEST_HASHES is a test-only seam (verify-gate.cjs
+// supplies a fake account's hash so it can exercise the login path without a real credential); it is never set in
+// production, where ACCOUNT_HASHES is used. The token for a pair is the SHA-256 of `username:password`, lowercased
+// username -- the same value stored and set as the cookie.
+const accountHashes = env => (env && env.GATE_TEST_HASHES ? String(env.GATE_TEST_HASHES).split(',').map(h => h.trim()).filter(Boolean) : ACCOUNT_HASHES);
+const tokenFor = (username, password) => sha256(`${String(username).trim().toLowerCase()}:${password}`);
 function cookie(header, name) {
   for (const part of String(header || '').split(';')) {
     const i = part.indexOf('='); if (i < 0) continue;
@@ -53,13 +48,11 @@ function cookie(header, name) {
   }
   return '';
 }
-async function authed(request, env) {
-  const users = usersOf(env);
-  if (!users.length) return false;                      // no accounts configured -> nobody in (fail closed)
+function authed(request, env) {
+  const hashes = accountHashes(env);
+  if (!hashes.length) return false;                     // no accounts in the code -> nobody in (fail closed)
   const have = cookie(request.headers.get('cookie'), COOKIE);
-  if (!have) return false;
-  const want = await Promise.all(users.map(tokenFor));
-  return want.includes(have);
+  return !!have && hashes.includes(have);
 }
 
 // The login page itself: self-contained (inline CSS, no external script), Shopify-styled but honest. It states on
@@ -160,15 +153,12 @@ export default {
     // --- the access gate's own endpoints (always reachable, so a locked-out operator can still sign in) ---
     if (url.pathname === '/api/login') {
       if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
-      const users = usersOf(env);
-      if (!users.length) return json({ ok: false, why: 'No accounts are configured yet.' }, 503); // fail closed
+      const hashes = accountHashes(env);
+      if (!hashes.length) return json({ ok: false, why: 'No accounts are configured.' }, 503); // fail closed
       let body = {};
       try { body = await request.json(); } catch { /* empty body -> no match */ }
-      const username = String(body.username || '').trim().toLowerCase();
-      const password = String(body.password || '');
-      const match = users.find(u => u.username === username && u.password === password);
-      if (!match) return json({ ok: false, why: 'That username or password was not recognized.' }, 401);
-      const token = await tokenFor(match);
+      const token = await tokenFor(body.username, String(body.password || ''));
+      if (!hashes.includes(token)) return json({ ok: false, why: 'That username or password was not recognized.' }, 401);
       return new Response(JSON.stringify({ ok: true }), {
         headers: {
           'content-type': 'application/json',
@@ -191,7 +181,7 @@ export default {
     // browser can craft -- a direct asset URL, a missing Accept header, a deep link, JS disabled -- that returns
     // any of the clone without a valid cookie. The cookie is the SHA-256 of a real username:password pair and cannot
     // be forged. The only unauthed responses are the sign-in page itself and a bare 401, both uncacheable.
-    if (!(await authed(request, env))) {
+    if (!authed(request, env)) {
       const wantsPage = request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html');
       const headers = { 'cache-control': 'no-store' };
       if (wantsPage) return new Response(loginPage(false), { status: 200, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } });

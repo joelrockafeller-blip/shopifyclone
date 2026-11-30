@@ -638,31 +638,17 @@ and collects no one's real credentials; a pixel copy of Shopify's real sign-in w
 declined for exactly that reason (2026-11-30).
 
 How it works:
-- The issued accounts live in a Worker **secret**, `RECLONE_USERS` -- one `username:password` per line (commas also
-  allowed), never in the page or the repo, so the check is server-side and the secret never reaches the browser.
-  There are 40 of them, generated 2026-11-30 (nature-word usernames, 24-char passwords), kept by the operator in a
-  sheet; the plaintext list is never committed. Set the secret by piping the list in:
-  `Get-Content reclone-users.secret.txt -Raw | npx wrangler secret put RECLONE_USERS`.
-- A page request (Accept: text/html) without a valid cookie gets the sign-in page. `POST /api/login {username,
-  password}` looks for a matching pair (username case-insensitive, password exact); a match sets `reclone_access` to
-  the **SHA-256 of `username:password`** (HttpOnly, Secure, SameSite=Lax, 30 days) -- the cookie cannot be turned back
-  into the password. `POST /api/logout` clears it.
-- **Every** path except `/api/login` and `/api/logout` is behind the cookie check -- the app HTML, every script,
-  style and image, and the push endpoints -- and nothing calls `env.ASSETS` before it passes. So there is no request
-  a browser can craft (a direct asset URL like `/app.js`, a missing or odd `Accept` header, a `#deep-link`, JS
-  disabled, a cached copy -- unauthed responses are `no-store`) that returns any of the clone without a valid cookie.
-  `tools/verify-gate.cjs` fires each of those bypass shapes at the handler and asserts none yields the app.
-- **`run_worker_first = true` in wrangler.toml is load-bearing.** Cloudflare's Workers-with-assets setup serves a
-  matching static file (index.html, the scripts, images) straight from the edge *before* the Worker runs, unless this
-  is set -- so without it the gate is skipped for exactly the files it protects, and the app loads with no sign-in
-  (observed live 2026-11-30: `/api/login` was fail-closed but `/` still returned the app). With it, every request
-  runs the Worker first and a file comes only from `env.ASSETS.fetch`, after the cookie check.
-- The gate is **fail closed**: with no `RECLONE_USERS` set, nobody gets in -- the site shows the sign-in page and no
-  account works, so there is no open state to slip through. Clear the secret and the site locks; recover by
-  re-setting it in the dashboard (the clone is static, nothing is lost). Local dev through `serve.py` never runs the
-  Worker, so it is ungated regardless, which is why the Playwright suite never sees the gate and `verify-gate.cjs`
-  tests the handler directly instead (with fake pairs, never a real account).
-- "Remember my username" is a convenience only (localStorage on the login page).
+- The accepted logins live **in the code**, in `gate-accounts.js`, as one-way **SHA-256 hashes** of each lowercased
+  `username:password` -- no usernames or passwords, just the hashes (which are also exactly the cookie the gate sets).
+  The repo is private/in-house, so the list lives in the code by choice (2026-11-30); there is **no Cloudflare secret
+  to set**. The operator keeps the plaintext list in their own sheet. To change the accounts, regenerate
+  `gate-accounts.js` from the sheet and commit.
+- `gate-accounts.js` is bundled **into the Worker** (server-side on Cloudflare, never sent to a browser) and is listed
+  in **`.assetsignore`** so it is never served as a static file -- the difference from the other clones' client-side
+  `accounts.js`. `POST /api/login {username, password}` hashes the pair and checks membership (username
+  case-insensitive); a match sets `reclone_access` to that hash (HttpOnly, Secure, SameSite=Lax, 30 days), which
+  cannot be reversed. `POST /api/logout` clears it. `env.GATE_TEST_HASHES` is a test-only seam (verify-gate.cjs),
+  never set in production.
 
 ## Phone push (ours, not on live; user's request 2026-11-29)
 
