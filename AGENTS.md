@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-30 Claude: The mod card separates the browser's push token from OneSignal's record of it, so
+  "allowed but not subscribed" now says which half failed.
+
 - 2026-11-29 Claude: The mod card says "open it from the Home Screen icon" on an iPhone in a Safari tab --
   iOS gives web push only to a standalone web app, and the switch looked willing either way.
 

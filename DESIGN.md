@@ -707,6 +707,12 @@ would be cut short -- 50 at 750ms is about 38 seconds and does land.
 no banner while the clone is in the foreground and pressing the button then locking the phone takes a moment. The
 card reads "lock your phone..." for those four seconds, then counts down.
 
+**Reading "allowed but not subscribed" (2026-11-30).** The phone reported the permission granted and no
+subscription. `status()` now returns `worker` (is a service worker registered), `token` (did the browser itself make
+a push subscription) and `id` (did OneSignal record it), and the card prints which one is missing. No token means
+the browser never subscribed -- the service worker, or iOS outside a Home Screen app. A token with no id means
+OneSignal refused the record, which is its own setup, not the clone's.
+
 **A Safari tab cannot subscribe (2026-11-29).** iOS only allows web push to a web app launched from the Home
 Screen icon. In a tab the switch looks willing, the permission can even be granted, and no subscription is ever
 produced. `ChaChing.status()` now returns `why: 'open it from the Home Screen icon'` for an iPhone that is not in

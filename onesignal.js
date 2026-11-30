@@ -88,7 +88,18 @@
     if (iphone && !homeScreen) return { permission: Notification.permission, optedIn: false, id: '', why: 'open it from the Home Screen icon' };
     if (!available) return { permission: 'n/a', optedIn: false, id: '' };
     const sub = await onSignal(OneSignal => OneSignal.User.PushSubscription);
-    return { permission: Notification.permission, optedIn: !!(sub && sub.optedIn), id: (sub && sub.id) || '' };
+    // `token` is the browser's own push subscription, `id` is OneSignal's record of it. Which one is missing says
+    // where a phone that is "allowed" but not subscribed actually fell over: no token and the browser never made
+    // a subscription at all (the service worker, or iOS refusing outside a Home Screen app); a token with no id
+    // and OneSignal refused to record it (its Site URL, or the app's own setup).
+    const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+    return {
+      permission: Notification.permission,
+      optedIn: !!(sub && sub.optedIn),
+      id: (sub && sub.id) || '',
+      token: !!(sub && sub.token),
+      worker: !!reg,
+    };
   }
 
   // A whole run, handed to the Worker so it keeps time instead of the page. iOS suspends a backgrounded tab's

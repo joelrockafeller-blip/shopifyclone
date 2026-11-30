@@ -168,7 +168,9 @@
         s.why ? s.why :
         s.permission === 'denied' ? 'blocked in Settings' :
         s.permission !== 'granted' ? 'not allowed yet' :
-        s.optedIn ? 'allowed, no device id yet' : 'allowed but not subscribed';
+        !s.worker ? 'no service worker registered' :
+        !s.token ? 'allowed, but this browser made no push subscription' :
+        'the browser subscribed, OneSignal did not record it';
     });
   }
 
