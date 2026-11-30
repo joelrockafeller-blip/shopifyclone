@@ -153,6 +153,15 @@ const near = (got, want, tol, label) => { for (let i = 0; i < want.length; i++) 
   assert.equal(await page.isVisible('#modPush'), true, 'the push switch is there to find');
   assert.equal(await page.isDisabled('#modPush'), true, 'but off on 127.0.0.1, which has no Worker behind it');
   assert.match(await page.textContent('#modPushWhy'), /hosted clone/);
+  // The card is taller than a phone, so it has to stay on screen and scroll to its foot (2026-11-29: it did not,
+  // and the push switch near the bottom was simply unreachable).
+  const card = await page.locator('.mod-card').evaluate(el => ({
+    bottom: el.getBoundingClientRect().bottom, vh: innerHeight, scrolls: el.scrollHeight > el.clientHeight + 1,
+  }));
+  assert.ok(card.bottom <= card.vh + 1, `the mod card ends at ${card.bottom}, past the ${card.vh}px screen`);
+  await page.locator('.mod-card').evaluate(el => el.scrollTo(0, el.scrollHeight));
+  const push = await page.locator('#modPush').boundingBox();
+  assert.ok(push.y >= 0 && push.y + push.height <= card.vh, 'the push switch can be scrolled into view');
   await page.click('.mod-card [data-mod="close"]');
   await page.click('#mobileMenu');
   await sheet.waitFor();

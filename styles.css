@@ -1045,7 +1045,10 @@ body.settings-mode .sub-li { display: none; }
 
 /* Mod menu (mod-menu.js; ours, not on live): a dark card over the admin, top right until dragged. */
 .mod-card { position: fixed; top: 64px; right: 24px; z-index: 300; width: 272px; border-radius: 16px; background: #1a1a1a; color: #e3e3e3; font-size: 12px; line-height: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); transition: opacity .15s; }
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); transition: opacity .15s;
+  /* On a phone the card is taller than the screen, and the push switch sits near its foot, so it has to scroll. */
+  max-height: calc(100vh - 88px); max-height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .mod-card[hidden] { display: none; }
 .mod-card.is-ghost { opacity: .35; }
 .mod-card.is-ghost:hover { opacity: 1; }

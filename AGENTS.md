@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: The mod card scrolls. It is taller than a phone screen, so everything below Live orders --
+  the push switch included -- was off the bottom with no way to reach it. verify-mobile guards it.
+
 - 2026-11-29 Claude: Phone push is live. The key belongs in the Worker's *runtime* secrets (not the build
   ones), and OneSignal's long os_v2_app_ token, not the short key id. DESIGN.md "Phone push".
 
