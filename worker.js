@@ -5,7 +5,7 @@
 // which asks OneSignal to push "Cha-ching!" to every subscribed device. The REST API key lives in the Worker's
 // own secret (ONESIGNAL_REST_KEY), never in the page or the repo, because the site is public.
 // DESIGN.md "Phone push".
-const APP_ID = 'c5651bee-87cd-480c-a337-e2e9b913cbe6';
+const APP_ID = 'f81cf6bf-7cde-4baa-94f1-113bcc25a737';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 

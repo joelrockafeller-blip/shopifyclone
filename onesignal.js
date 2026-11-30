@@ -10,7 +10,7 @@
 // Off on 127.0.0.1: the local clone has no Worker behind it, and the tests must not call out to anyone. Everything
 // below is skipped there, so window.ChaChing.available() is false and the mod menu greys its switch out.
 (() => {
-  const APP_ID = 'c5651bee-87cd-480c-a337-e2e9b913cbe6';
+  const APP_ID = 'f81cf6bf-7cde-4baa-94f1-113bcc25a737';
   const local = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   const available = !local && 'serviceWorker' in navigator && 'Notification' in window;
   let ready = false;

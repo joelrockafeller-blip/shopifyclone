@@ -636,7 +636,7 @@ The Shopify app rings a seller's phone on every sale. The hosted clone does the 
   then, so the admin is never interrupted by a prompt of its own; turning it off opts the device out.
 - What lands: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London", opening the clone's Orders page.
 - iPhone: web push only works once the site is added to the Home Screen (iOS 16.4+). Android Chrome works as is.
-- App: "recolne App" (c5651bee-87cd-480c-a337-e2e9b913cbe6), site https://shopifyclone.reclone.workers.dev.
+- App: "shopify" (f81cf6bf-7cde-4baa-94f1-113bcc25a737; a fresh app on 2026-11-29 -- the first one belonged to another project), site https://shopifyclone.reclone.workers.dev.
 - Two traps cost an afternoon on 2026-11-29. (1) Cloudflare has *two* places for a key: the Build section's
   "Variables and secrets" (only alive while the site builds) and "Runtime variables and secrets" (what `env` sees).
   The key has to be in the runtime one, or `env.ONESIGNAL_REST_KEY` is undefined — `worker.js` now reports
