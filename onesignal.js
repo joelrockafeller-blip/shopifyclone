@@ -42,6 +42,7 @@
   // leave OneSignal the opt-in, which needs no gesture.
   async function subscribe() {
     if (!available) return { ok: false, why: 'Push only works on the hosted clone' };
+    if (iphone && !homeScreen) return { ok: false, why: 'On an iPhone push only works from the Home Screen icon, not a Safari tab' };
     if (Notification.permission === 'denied') return { ok: false, why: 'Notifications are blocked for this site' };
     let permission = Notification.permission;
     if (permission !== 'granted') {
@@ -77,7 +78,14 @@
   // it (the record is dropped when the Home Screen icon or the site's data goes), and then every order "rings"
   // into nothing -- the api returns "All included players are not subscribed" and the clone never hears about it.
   // So the mod card reads this, not Notification.permission, and shows the id OneSignal actually has.
+  // iOS only allows web push to a web app launched from the Home Screen. In a Safari tab the switch can look
+  // perfectly willing and never produce a subscription, which is worth saying outright rather than leaving the
+  // phone reporting "not subscribed" forever.
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const homeScreen = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+
   async function status() {
+    if (iphone && !homeScreen) return { permission: Notification.permission, optedIn: false, id: '', why: 'open it from the Home Screen icon' };
     if (!available) return { permission: 'n/a', optedIn: false, id: '' };
     const sub = await onSignal(OneSignal => OneSignal.User.PushSubscription);
     return { permission: Notification.permission, optedIn: !!(sub && sub.optedIn), id: (sub && sub.id) || '' };

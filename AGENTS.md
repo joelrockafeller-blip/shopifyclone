@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: The mod card says "open it from the Home Screen icon" on an iPhone in a Safari tab --
+  iOS gives web push only to a standalone web app, and the switch looked willing either way.
+
 - 2026-11-29 Claude: The push switch no longer unsubscribes the phone by accident -- it rendered off while the
   SDK was still answering, so a tap read as turning it off. That is what kept dropping the subscription.
 

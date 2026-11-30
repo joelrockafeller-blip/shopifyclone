@@ -707,6 +707,11 @@ would be cut short -- 50 at 750ms is about 38 seconds and does land.
 no banner while the clone is in the foreground and pressing the button then locking the phone takes a moment. The
 card reads "lock your phone..." for those four seconds, then counts down.
 
+**A Safari tab cannot subscribe (2026-11-29).** iOS only allows web push to a web app launched from the Home
+Screen icon. In a tab the switch looks willing, the permission can even be granted, and no subscription is ever
+produced. `ChaChing.status()` now returns `why: 'open it from the Home Screen icon'` for an iPhone that is not in
+standalone display mode, and the mod card prints it.
+
 **The switch was unsubscribing the phone (2026-11-29).** The device kept dropping off OneSignal between runs. The
 SDK takes a moment to answer `status()`, so the switch rendered OFF on a phone that was subscribed; a tap then read
 as turning it off, and `unsubscribe()` took the device away. Two guards: `pushKnown` disables the switch and says

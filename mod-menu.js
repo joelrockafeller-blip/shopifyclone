@@ -165,6 +165,7 @@
     push.status().then(s => {
       pushLive = !!s.id;
       el.textContent = s.id ? `registered · ${s.id.slice(0, 8)}` :
+        s.why ? s.why :
         s.permission === 'denied' ? 'blocked in Settings' :
         s.permission !== 'granted' ? 'not allowed yet' :
         s.optedIn ? 'allowed, no device id yet' : 'allowed but not subscribed';
