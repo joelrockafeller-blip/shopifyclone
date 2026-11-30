@@ -67,8 +67,9 @@ The live admin needs a signed-in store, so references come from several places (
 - 2026-11-29 Claude: The mod card scrolls. It is taller than a phone screen, so everything below Live orders --
   the push switch included -- was off the bottom with no way to reach it. verify-mobile guards it.
 
-- 2026-11-29 Claude: Phone push is live. The key belongs in the Worker's *runtime* secrets (not the build
-  ones), and OneSignal's long os_v2_app_ token, not the short key id. DESIGN.md "Phone push".
+- 2026-11-29 Claude: Phone push rings a real iPhone. Four silent traps on the way (runtime vs build secret,
+  key id vs os_v2_app_ token, OneSignal's origin restriction, asking permission inside the tap) are all written
+  up in DESIGN.md "Phone push". The mod card scrolls now, so a phone can reach the switch at all.
 
 - 2026-11-29 Claude: The menu sheet's gear opens the mod menu — a phone has no keyboard for Alt+M, so it was
   unreachable there (which is where the push switch lives). verify-mobile covers it.

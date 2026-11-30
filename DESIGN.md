@@ -637,6 +637,17 @@ The Shopify app rings a seller's phone on every sale. The hosted clone does the 
 - What lands: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London", opening the clone's Orders page.
 - iPhone: web push only works once the site is added to the Home Screen (iOS 16.4+). Android Chrome works as is.
 - App: "shopify" (f81cf6bf-7cde-4baa-94f1-113bcc25a737; a fresh app on 2026-11-29 -- the first one belonged to another project), site https://shopifyclone.reclone.workers.dev.
+- Four things had to be right before a single notification landed, and each one failed silently (2026-11-29):
+  1. The key goes in Cloudflare's *runtime* secrets. The Build section has its own "Variables and secrets" that
+     only exist while the site builds, and a key there leaves `env.ONESIGNAL_REST_KEY` undefined.
+  2. The key is the long `os_v2_app_...` token OneSignal shows once when it is made, not the short key id its
+     table lists afterwards.
+  3. OneSignal's Site URL must be this site. It restricts by origin, and when it does not match, the SDK throws
+     "Can only be used on <other site>" into the console and stops -- so the switch does nothing at all, with no
+     device ever appearing under Audience. Worth reading the console before believing anything else.
+  4. The permission ask has to happen inside the tap (see onesignal.js).
+  After that: iOS remembers a refused prompt, so a retry needs the Home Screen icon deleted *and* the site's row
+  cleared from Settings > Safari > Advanced > Website Data.
 - Two traps cost an afternoon on 2026-11-29. (1) Cloudflare has *two* places for a key: the Build section's
   "Variables and secrets" (only alive while the site builds) and "Runtime variables and secrets" (what `env` sees).
   The key has to be in the runtime one, or `env.ONESIGNAL_REST_KEY` is undefined — `worker.js` now reports
