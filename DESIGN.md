@@ -687,6 +687,10 @@ under the switch (`#modPushId`) showing what `ChaChing.status()` reads from the 
 real subscription id, or `blocked in Settings` / `not allowed yet` / `allowed but not subscribed`. Read that line on
 the phone before touching any dashboard.
 
+**Sellout mode's lull (2026-11-29).** The phases are 25 at 0.5s, 10 at 1s, 10 at 0.5s, 5 scattered over
+0.8-2.2s, 3 at 2.5s, 7 at 0.5s. The scattered and lull phases first ran at 1-5s and 4s, which left half a minute of
+near-silence in the middle of the rush -- the user read it as a break, not as a lull. Keep the quiet under ~3s.
+
 **What gates a ring (2026-11-29).** Not the stored switch. The mod menu kept a `push` flag and only rang when it was
 set, so a device subscribed through OneSignal's own prompt -- or one whose flag had been switched off once -- took
 orders silently while the Test button, which skips the flag, rang fine. `liveOrder` now rings on `pushLive`, read

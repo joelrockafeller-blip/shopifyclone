@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Sellout mode's lull cut to 2.5s (scatter 0.8-2.2s); at four seconds the middle of the
+  rush went quiet for half a minute.
+
 - 2026-11-29 Claude: Orders ring when the device is really subscribed, not when the mod menu's stored flag says
   so -- which is why the Test button rang and Sellout mode didn't.
 

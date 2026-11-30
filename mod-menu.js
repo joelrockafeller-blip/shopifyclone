@@ -107,16 +107,17 @@
   // ---------- Sellout mode (the user asked for it, 2026-11-29) ----------
   // A rush, not a metronome. A real sellout arrives in bursts with lulls between them, so this runs through a
   // script of phases the user laid out: it opens with 25 orders half a second apart, because the opening has to
-  // feel like the floor falling in, eases to a second each, bursts again, then scatters, slows to four seconds,
-  // and finishes on one last burst. 60 orders in all, each a real order in the store and a real push.
+  // feel like the floor falling in, eases to a second each, bursts again, then scatters, slows to a couple of
+  // seconds, and finishes on one last burst. The lull is deliberately short: the first cut of it ran to five
+  // seconds a go and the middle of the rush went quiet for half a minute, which read as broken, not busy. 60 orders in all, each a real order in the store and a real push.
   // Pressing it again stops it; leaving the page stops it too, since a run that outlived its tab would keep
   // filling the store from nowhere.
   const SELLOUT = [
     { count: 25, gap: 500 },            // the rush
     { count: 10, gap: 1000 },           // steadying
     { count: 10, gap: 500 },            // second wave
-    { count: 5, gap: [1000, 5000] },    // scattered, the way real ones trail off
-    { count: 3, gap: 4000 },            // the lull
+    { count: 5, gap: [800, 2200] },     // scattered, the way real ones trail off
+    { count: 3, gap: 2500 },            // the lull -- 2.5s, not 4: at four the middle died for half a minute
     { count: 7, gap: 500 },             // one last burst
   ];
   const SELLOUT_TOTAL = SELLOUT.reduce((n, phase) => n + phase.count, 0);
