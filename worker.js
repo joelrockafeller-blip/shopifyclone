@@ -20,9 +20,13 @@ export default {
 
     let body = {};
     try { body = await request.json(); } catch { /* an empty body still rings */ }
-    const total = String(body.total || '').slice(0, 24);
-    const item = String(body.item || 'New order').slice(0, 64);
-    const city = String(body.city || '').slice(0, 48);
+    // Word for word as the Shopify app writes it (the user's screenshot, 2026-11-29): the title is just
+    // "Shopify", and the whole order is one sentence underneath.
+    const shop = String(body.shop || 'Your store').slice(0, 48);
+    const total = String(body.total || '$0.00').slice(0, 24);
+    const channel = String(body.channel || 'Online Store').slice(0, 32);
+    const count = Math.max(1, Math.min(999, Math.round(Number(body.items)) || 1));
+    const line = `${shop} has a new order for ${count} ${count === 1 ? 'item' : 'items'} totaling ${total} from ${channel}.`;
 
     const res = await fetch('https://api.onesignal.com/notifications', {
       method: 'POST',
@@ -30,8 +34,8 @@ export default {
       body: JSON.stringify({
         app_id: APP_ID,
         included_segments: ['Total Subscriptions'],
-        headings: { en: total ? `Cha-ching! ${total}` : 'Cha-ching!' },
-        contents: { en: city ? `${item} · ${city}` : item },
+        headings: { en: 'Shopify' },
+        contents: { en: line },
         url: `${url.origin}/#orders`,
         ttl: 900,
       }),

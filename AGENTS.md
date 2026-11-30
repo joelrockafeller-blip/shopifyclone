@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Push wording matches the real app: "Shopify" over "<shop> has a new order for N items
+  totaling $X from Online Store." (user's screenshot). Worker builds the sentence.
+
 - 2026-11-29 Claude: Icons: the bag at 80% on white for the Home Screen, and a transparent favicon.svg
   (plus 32/64 PNGs) for a browser tab. tools/make-icons.cjs makes both sets.
 

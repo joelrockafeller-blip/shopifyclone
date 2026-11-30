@@ -642,7 +642,13 @@ The Shopify app rings a seller's phone on every sale. The hosted clone does the 
   secret `ONESIGNAL_REST_KEY` and asks OneSignal to send to every subscription.
 - The mod menu has "Push to my phone" with a Test button. Turning it on asks for notification permission there and
   then, so the admin is never interrupted by a prompt of its own; turning it off opts the device out.
-- What lands: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London", opening the clone's Orders page.
+- What lands, word for word as the Shopify app writes it (the user's screenshot of a real one, 2026-11-29):
+  the title is just **Shopify**, and the order is one sentence under it --
+  "HoH Fashion has a new order for 2 items totaling $70.49 from Online Store." The shop name is the mod menu's,
+  so the page hands it to `ChaChing.forOrder(order, name)`; the Worker counts "item" vs "items" and builds the
+  sentence, since nothing about the wording should sit in a public page. Tapping it opens the Orders page.
+- Its small icon is OneSignal's "Default icon URL" for the app, not something we send: point it at
+  `/assets/icon-256.png` or a push shows whatever OneSignal falls back to.
 - iPhone: web push only works once the site is added to the Home Screen (iOS 16.4+). Android Chrome works as is.
 - App: "shopify" (f81cf6bf-7cde-4baa-94f1-113bcc25a737; a fresh app on 2026-11-29 -- the first one belonged to another project), site https://shopifyclone.reclone.workers.dev.
 - Four things had to be right before a single notification landed, and each one failed silently (2026-11-29):

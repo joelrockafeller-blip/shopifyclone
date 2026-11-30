@@ -56,10 +56,10 @@
   const unsubscribe = () => onSignal(OneSignal => OneSignal.User.PushSubscription.optOut());
 
   // One order, one push. The Worker holds the key; this only says what happened.
-  async function ring({ total, item, city } = {}) {
+  async function ring({ shop, items, total, channel } = {}) {
     if (!available) return { ok: false, why: 'Push only works on the hosted clone' };
     try {
-      const r = await fetch('/api/cha-ching', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ total, item, city }) });
+      const r = await fetch('/api/cha-ching', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shop, items, total, channel }) });
       const out = await r.json().catch(() => ({}));
       return r.ok ? { ok: true } : { ok: false, why: (out.error || `The Worker said ${r.status}`) };
     } catch (e) {
@@ -72,11 +72,12 @@
     ready: () => ready,
     granted: () => available && Notification.permission === 'granted',
     subscribe, unsubscribe, ring,
-    // What an order says on the lock screen: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London".
-    forOrder(order) {
-      const line = order.items && order.items[0];
-      const product = line && Store.product(line.product);
-      return { total: Store.money(order.total), item: product ? product.title : 'New order', city: '' };
+    // What an order says on the lock screen, word for word as the Shopify app puts it (user's screenshot,
+    // 2026-11-29): "Shopify" over "HoH Fashion has a new order for 2 items totaling $70.49 from Online Store."
+    // The shop name is the mod menu's, so it has to be handed in; nothing here can see it.
+    forOrder(order, shop) {
+      const items = (order.items || []).reduce((n, line) => n + (line.qty || 1), 0);
+      return { shop, items, total: Store.money(order.total), channel: 'Online Store' };
     },
   };
 })();

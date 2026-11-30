@@ -92,7 +92,7 @@
   function liveOrder() {
     const o = makeOrder(1, []); o.created = new Date().toISOString();
     Store.addOrders([o]);
-    if (state.push && window.ChaChing && ChaChing.granted()) ChaChing.ring(ChaChing.forOrder(Store.get().orders[0]));
+    if (state.push && window.ChaChing && ChaChing.granted()) ChaChing.ring(ChaChing.forOrder(Store.get().orders[0], state.name));
     state.badge = Math.min(99, state.badge + 1); save(); applyBadge();
     if (/^#(analytics|orders|customers|live-view|home)?$/.test(location.hash)) refreshPage();
     render();
@@ -238,7 +238,7 @@
     else if (act === 'add25') addOrders(25);
     else if (act === 'add100') addOrders(100);
     else if (act === 'fill') fillTarget();
-    else if (act === 'testpush') { ChaChing.ring({ total: $(89), item: 'Nimbus Arc Lamp', city: 'London' }).then(r => toast(r.ok ? 'Push sent' : r.why)); return; }
+    else if (act === 'testpush') { ChaChing.ring({ shop: state.name, items: 2, total: $(70.49), channel: 'Online Store' }).then(r => toast(r.ok ? 'Push sent' : r.why)); return; }
     else if (act === 'pick') { if (picker.hidden) openPick(); else closePick(true); return; }
     else if (act === 'shop') return setupShop();
     else if (act === 'clear') { Store.clearFakeOrders(); done('Made-up orders cleared'); }
