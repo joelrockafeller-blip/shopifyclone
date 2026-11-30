@@ -645,6 +645,9 @@ The Shopify app rings a seller's phone on every sale. The hosted clone does the 
 - Nothing is pushed from the page: a page cannot notify another device, and the REST key must never sit in a public
   page. An order POSTs to `/api/cha-ching` on our own Cloudflare Worker (`worker.js`), which reads the key from its
   secret `ONESIGNAL_REST_KEY` and asks OneSignal to send to every subscription.
+- A device can be subscribed without the switch: OneSignal's own slide prompt subscribes it, and did on the
+  user's phone, which left every order silently not ringing because only the switch set the flag the sending
+  path checks. A granted permission now turns the switch on by itself, unless it was deliberately turned off.
 - The mod menu has "Push to my phone" with a Test button. Turning it on asks for notification permission there and
   then, so the admin is never interrupted by a prompt of its own; turning it off opts the device out.
 - What lands, word for word as the Shopify app writes it (the user's screenshot of a real one, 2026-11-29):

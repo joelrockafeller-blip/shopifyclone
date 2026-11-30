@@ -6,9 +6,17 @@
 // The card remembers its settings, where it was dragged and whether it was open, collapsed or see-through.
 (() => {
   const KEY = 'shopify-clone-mod-v1';
-  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, shop: 'plants', shopOrders: true, push: false, flash: '', open: false, collapsed: false, ghost: false, pos: null },
+  const state = Object.assign({ aov: 65, fulfilled: 70, visitors: 0, wobble: true, liveOrders: false, badge: 12, name: 'My Store', target: 10000, days: 30, shop: 'plants', shopOrders: true, push: false, pushOff: false, flash: '', open: false, collapsed: false, ghost: false, pos: null },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep for this page */ } };
+
+  // A device can end up subscribed without this switch ever being touched -- OneSignal's own prompt will do it,
+  // and did on the user's phone (2026-11-29), which left orders silently not ringing because only the switch
+  // set `push`. So a granted permission turns it on by itself, unless the switch was deliberately turned off.
+  addEventListener('load', () => {
+    if (state.pushOff || state.push || !(window.ChaChing && ChaChing.granted())) return;
+    state.push = true; save(); render();
+  });
   const e = Store.esc, $ = Store.money;
 
   // ---------- Made-up orders ----------
@@ -119,7 +127,10 @@
   function liveOrder() {
     const o = makeOrder(1, []); o.created = new Date().toISOString();
     Store.addOrders([o]);
-    if (state.push && window.ChaChing && ChaChing.granted()) ChaChing.ring(ChaChing.forOrder(Store.get().orders[0], state.name));
+    // `addOrders` appends, so the one that just landed is the last, not orders[0] -- which was the oldest order
+    // in the store, and what every push had been describing.
+    const fresh = Store.get().orders.at(-1);
+    if (state.push && window.ChaChing && ChaChing.granted()) ChaChing.ring(ChaChing.forOrder(fresh, state.name));
     state.badge = Math.min(99, state.badge + 1); save(); applyBadge();
     if (/^#(analytics|orders|customers|live-view|home)?$/.test(location.hash)) refreshPage();
     render();
@@ -291,6 +302,7 @@
     if (t.id === 'modShopOrders') state.shopOrders = t.checked;
     if (t.id === 'modPush') {
       state.push = t.checked;
+      state.pushOff = !t.checked;   // turning it off has to stick, or the line above would switch it back on
       save();
       if (t.checked) ChaChing.subscribe().then(r => { if (!r.ok) { state.push = false; save(); toast(r.why); } else toast('Push on — orders will ring your phone'); render(); });
       else ChaChing.unsubscribe();
