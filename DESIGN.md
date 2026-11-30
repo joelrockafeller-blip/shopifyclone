@@ -707,6 +707,11 @@ would be cut short -- 50 at 750ms is about 38 seconds and does land.
 no banner while the clone is in the foreground and pressing the button then locking the phone takes a moment. The
 card reads "lock your phone..." for those four seconds, then counts down.
 
+**The switch was unsubscribing the phone (2026-11-29).** The device kept dropping off OneSignal between runs. The
+SDK takes a moment to answer `status()`, so the switch rendered OFF on a phone that was subscribed; a tap then read
+as turning it off, and `unsubscribe()` took the device away. Two guards: `pushKnown` disables the switch and says
+"Checking this phone..." until the answer is in, and an off-tap only unsubscribes when `pushLive` was really true.
+
 **What gates a ring (2026-11-29).** Not the stored switch. The mod menu kept a `push` flag and only rang when it was
 set, so a device subscribed through OneSignal's own prompt -- or one whose flag had been switched off once -- took
 orders silently while the Test button, which skips the flag, rang fine. `liveOrder` now rings on `pushLive`, read

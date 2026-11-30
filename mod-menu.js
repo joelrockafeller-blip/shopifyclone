@@ -15,15 +15,20 @@
   // nothing while the Test button, which skips the flag, worked fine: that is exactly what the user saw
   // ("i got the noti not sellout"). So what gates a ring is the device's real subscription, read from the SDK
   // into `pushLive`, and the only thing the switch decides is whether it was deliberately turned off.
-  let pushLive = false;
-  addEventListener('load', () => {
-    if (!(window.ChaChing && ChaChing.available())) return;
+  // `pushKnown` is the other half of it. The SDK takes a moment to answer, so the switch used to render OFF on a
+  // phone that was in fact subscribed -- and a tap on a switch that looks off, once the answer has landed, reads
+  // as turning it off and unsubscribes the device. That is what kept dropping the user's phone (2026-11-29).
+  // Until the answer is in, the switch is disabled and the line says so; nothing can unsubscribe by accident.
+  let pushLive = false, pushKnown = false;
+  function readPush() {
+    if (!(window.ChaChing && ChaChing.available())) { pushKnown = true; return; }
     ChaChing.status().then(s => {
-      pushLive = !!s.id;
+      pushLive = !!s.id; pushKnown = true;
       if (pushLive && !state.pushOff && !state.push) { state.push = true; save(); }
       render();
     });
-  });
+  }
+  addEventListener('load', readPush);
   const e = Store.esc, $ = Store.money;
 
   // ---------- Made-up orders ----------
@@ -156,6 +161,7 @@
     const el = q('#modPushId'); const push = window.ChaChing;
     if (!el) return;
     if (!push || !push.available()) return void (el.textContent = '');
+    if (!pushKnown) el.textContent = 'checking…';
     push.status().then(s => {
       pushLive = !!s.id;
       el.textContent = s.id ? `registered · ${s.id.slice(0, 8)}` :
@@ -298,9 +304,10 @@
     q('#modShopOrders').checked = state.shopOrders;
     const push = window.ChaChing;
     q('#modPush').checked = pushLive && !state.pushOff;
-    q('#modPush').disabled = !(push && push.available());
+    q('#modPush').disabled = !(push && push.available()) || !pushKnown;
     q('[data-mod="testpush"]').disabled = !(push && push.available());
     q('#modPushWhy').textContent = !push || !push.available() ? 'Only on the hosted clone, over https'
+      : !pushKnown ? 'Checking this phone…'
       : pushLive && !state.pushOff ? 'Every order rings your phone' : '';
     showPushStatus();
     q('#modWobble').checked = state.wobble;
@@ -350,8 +357,10 @@
       state.push = t.checked;
       state.pushOff = !t.checked;   // turning it off has to stick, or the line above would switch it back on
       save();
-      if (t.checked) ChaChing.subscribe().then(r => { if (!r.ok) { state.push = false; save(); toast(r.why); } else toast('Push on — orders will ring your phone'); showPushStatus(); render(); });
-      else ChaChing.unsubscribe().then(() => { pushLive = false; render(); });
+      if (t.checked) ChaChing.subscribe().then(r => { if (!r.ok) { state.push = false; save(); toast(r.why); } else toast('Push on — orders will ring your phone'); readPush(); render(); });
+      // Only a tap on a switch that was really showing ON unsubscribes. Otherwise a stale OFF -- the state the
+      // switch is in for the moment before the SDK answers -- could take the device off on the next tap.
+      else if (pushLive) ChaChing.unsubscribe().then(() => { pushLive = false; render(); });
     }
     if (t.id === 'modWobble') state.wobble = t.checked;
     if (t.id === 'modLive') { state.liveOrders = t.checked; nextLive = 0; }

@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: The push switch no longer unsubscribes the phone by accident -- it rendered off while the
+  SDK was still answering, so a tap read as turning it off. That is what kept dropping the subscription.
+
 - 2026-11-29 Claude: Sellout mode's notifications come from the Worker now (/api/sellout), so a locked phone
   gets all 50; the page only paces the same orders into the store. worker.js, onesignal.js, mod-menu.js.
 
