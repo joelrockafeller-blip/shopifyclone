@@ -127,16 +127,27 @@
     // Four seconds before the first order (the user asked, 2026-11-29): pressing the button and locking the
     // phone takes a moment, and iOS shows no banner while the clone is in the foreground, so an instant first
     // order was always missed.
-    sellout = { left: SELLOUT_TOTAL, timer: 0 };
+    // The run is built whole, up front, and the ringing is handed to the Worker, which keeps time for it. The page
+    // only paces the same orders into the store so the screen fills while anyone is watching -- and that half can
+    // freeze without costing a notification, which is the point: iOS suspends a backgrounded tab's timers, so a
+    // run paced here stopped the moment the phone locked (the user saw it stop after three).
+    const queue = Array.from({ length: SELLOUT_TOTAL }, () => makeOrder(1, []));
+    sellout = { left: SELLOUT_TOTAL, queue, timer: 0 };
+    if (pushLive && !state.pushOff) {
+      const orders = queue.map(o => ({ items: o.items.reduce((n, l) => n + (l.qty || 1), 0), total: $(Store.totals(o.items, '').total) }));
+      ChaChing.rings(state.name, orders, SELLOUT_GAP, OPENS_IN).then(r => { if (!r.ok) toast(r.why); });
+    }
     sellout.timer = setTimeout(selloutStep, OPENS_IN);
     render();
   }
   function selloutStep() {
-    liveOrder();
+    // No ring from here: the Worker is already ringing this same run.
+    liveOrder(sellout.queue.shift(), false);
     if (--sellout.left <= 0) return stopSellout(`Sold out — ${SELLOUT_TOTAL} orders in`);
     sellout.timer = setTimeout(selloutStep, SELLOUT_GAP);
     render();
   }
+  // Only the local half stops with the page; the Worker's run is already out of the page's hands.
   addEventListener('pagehide', () => stopSellout(''));
 
   // The switch alone lies: a phone can hold the permission with no device registered at OneSignal, and then the
@@ -154,13 +165,13 @@
     });
   }
 
-  function liveOrder() {
-    const o = makeOrder(1, []); o.created = new Date().toISOString();
+  function liveOrder(order, ringIt = true) {
+    const o = order || makeOrder(1, []); o.created = new Date().toISOString();
     Store.addOrders([o]);
     // `addOrders` appends, so the one that just landed is the last, not orders[0] -- which was the oldest order
     // in the store, and what every push had been describing.
     const fresh = Store.get().orders.at(-1);
-    if (pushLive && !state.pushOff) ChaChing.ring(ChaChing.forOrder(fresh, state.name));
+    if (ringIt && pushLive && !state.pushOff) ChaChing.ring(ChaChing.forOrder(fresh, state.name));
     state.badge = Math.min(99, state.badge + 1); save(); applyBadge();
     if (/^#(analytics|orders|customers|live-view|home)?$/.test(location.hash)) refreshPage();
     render();

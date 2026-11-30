@@ -694,10 +694,14 @@ near-silence in the middle of the rush -- the user read it as a break, not as a 
 **Sellout mode is flat (2026-11-29).** 50 orders, `SELLOUT_GAP` 750ms, start to finish. The bursts-and-lulls script
 it started as is gone: the user wants the phone not to stop, so there is one gap throughout.
 
-**A locked phone stops the run (2026-11-29, UNVERIFIED cause).** The user saw it stop after three orders with the
-phone locked. The script is a `setTimeout` chain in the page, and iOS suspends a backgrounded tab's timers, so the
-run cannot outlive the screen going off for long. Ringing a full 50 through a lock would need the Worker to schedule
-them, not the page -- not built.
+**A locked phone used to stop the run (2026-11-29, fixed).** The user saw Sellout mode stop after three orders with
+the phone locked: the run was a `setTimeout` chain in the page, and iOS suspends a backgrounded tab's timers. The
+ringing is now the Worker's job -- `POST /api/sellout { shop, orders: [{items, total}], gap, delay }`, which holds
+the request open and paces the run itself, grace period included. The page builds the whole run up front, sends the
+lines, and separately paces the same orders into the store so the screen fills while anyone is watching; that half
+can freeze without costing a notification, and it rings nothing of its own (`liveOrder(order, false)`). Two limits
+to know: the Worker is capped at 60 orders a run, and a run longer than Cloudflare will hold a request open for
+would be cut short -- 50 at 750ms is about 38 seconds and does land.
 
 **Sellout mode opens on a delay (2026-11-29).** Four seconds (`OPENS_IN`) before the first order, because iOS shows
 no banner while the clone is in the foreground and pressing the button then locking the phone takes a moment. The

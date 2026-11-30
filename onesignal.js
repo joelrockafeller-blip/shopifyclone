@@ -83,11 +83,25 @@
     return { permission: Notification.permission, optedIn: !!(sub && sub.optedIn), id: (sub && sub.id) || '' };
   }
 
+  // A whole run, handed to the Worker so it keeps time instead of the page. iOS suspends a backgrounded tab's
+  // timers, so a run paced here froze the moment the phone locked -- which is the one moment it has to work.
+  // Nothing waits on the answer: the request stays open for the length of the run.
+  async function rings(shop, orders, gap, delay) {
+    if (!available) return { ok: false, why: 'Push only works on the hosted clone' };
+    try {
+      const r = await fetch('/api/sellout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shop, orders, gap, delay, channel: 'Online Store' }) });
+      const out = await r.json().catch(() => ({}));
+      return r.ok && out.ok ? { ok: true, rang: out.rang } : { ok: false, why: out.why || out.error || `The Worker said ${r.status}` };
+    } catch {
+      return { ok: false, why: 'Could not reach the push endpoint' };
+    }
+  }
+
   window.ChaChing = {
     available: () => available,
     ready: () => ready,
     granted: () => available && Notification.permission === 'granted',
-    subscribe, unsubscribe, ring, status,
+    subscribe, unsubscribe, ring, rings, status,
     // What an order says on the lock screen, word for word as the Shopify app puts it (user's screenshot,
     // 2026-11-29): "Shopify" over "HoH Fashion has a new order for 2 items totaling $70.49 from Online Store."
     // The shop name is the mod menu's, so it has to be handed in; nothing here can see it.

@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Sellout mode's notifications come from the Worker now (/api/sellout), so a locked phone
+  gets all 50; the page only paces the same orders into the store. worker.js, onesignal.js, mod-menu.js.
+
 - 2026-11-29 Claude: Sellout mode is flat spam now -- 50 orders 750ms apart, no phases. The run stopping
   early on a locked phone is iOS suspending the tab's timers, not the script (DESIGN.md).
 
