@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: The mod card says whether the phone is really subscribed (ChaChing.status, the id's first 8
+  characters), and a push that OneSignal accepts but sends to nobody now fails instead of saying "Push sent".
+
 - 2026-11-29 Claude: Sellout mode in the mod menu: 60 orders in bursts and lulls (opens at 0.5s), each one
   ringing the phone. verify-mod-menu covers the opening rush.
 

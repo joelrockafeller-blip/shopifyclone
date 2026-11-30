@@ -679,6 +679,14 @@ The Shopify app rings a seller's phone on every sale. The hosted clone does the 
   (`ejc3jj…`); the key itself is the long `os_v2_app_…` token shown once, when the key is made. Working as of
   2026-11-29: POST /api/cha-ching returns `{"ok":true,"sent":{"id":…}}`.
 
+**The switch is not the subscription (2026-11-29).** `Notification.permission` can be `granted` on a phone while
+OneSignal holds no device for it -- the record goes when the Home Screen icon or the site's website data goes. The
+api then answers `200 {"sent":{"id":"","errors":["All included players are not subscribed"]}}` and the clone used to
+report "Push sent". Two fixes: `ChaChing.ring` now reads `sent.errors` and fails on it, and the mod card has a line
+under the switch (`#modPushId`) showing what `ChaChing.status()` reads from the SDK -- the first 8 characters of the
+real subscription id, or `blocked in Settings` / `not allowed yet` / `allowed but not subscribed`. Read that line on
+the phone before touching any dashboard.
+
 ## Payouts (ours; the dev store has never taken a payment, 2026-11-29)
 
 payouts.js. Finance and Payouts keep live's measured empty states until the store sells; from the first order they

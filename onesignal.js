@@ -61,17 +61,33 @@
     try {
       const r = await fetch('/api/cha-ching', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shop, items, total, channel }) });
       const out = await r.json().catch(() => ({}));
-      return r.ok ? { ok: true } : { ok: false, why: (out.error || `The Worker said ${r.status}`) };
+      if (!r.ok) return { ok: false, why: (out.error || `The Worker said ${r.status}`) };
+      // OneSignal answers 200 with an errors list when it accepted the call but sent nothing, which is what a
+      // dropped subscription looks like. Without this the Test button said "Push sent" and the phone stayed quiet.
+      const errors = (out.sent && out.sent.errors) || [];
+      const why = Array.isArray(errors) ? errors.join(', ') : String(errors);
+      if (why) return { ok: false, why: /not subscribed/i.test(why) ? 'No phone is subscribed to this app' : why };
+      return { ok: true };
     } catch (e) {
       return { ok: false, why: 'Could not reach the push endpoint' };
     }
+  }
+
+  // The browser permission is not the subscription. A phone can say "granted" while OneSignal holds no device for
+  // it (the record is dropped when the Home Screen icon or the site's data goes), and then every order "rings"
+  // into nothing -- the api returns "All included players are not subscribed" and the clone never hears about it.
+  // So the mod card reads this, not Notification.permission, and shows the id OneSignal actually has.
+  async function status() {
+    if (!available) return { permission: 'n/a', optedIn: false, id: '' };
+    const sub = await onSignal(OneSignal => OneSignal.User.PushSubscription);
+    return { permission: Notification.permission, optedIn: !!(sub && sub.optedIn), id: (sub && sub.id) || '' };
   }
 
   window.ChaChing = {
     available: () => available,
     ready: () => ready,
     granted: () => available && Notification.permission === 'granted',
-    subscribe, unsubscribe, ring,
+    subscribe, unsubscribe, ring, status,
     // What an order says on the lock screen, word for word as the Shopify app puts it (user's screenshot,
     // 2026-11-29): "Shopify" over "HoH Fashion has a new order for 2 items totaling $70.49 from Online Store."
     // The shop name is the mod menu's, so it has to be handed in; nothing here can see it.

@@ -139,6 +139,20 @@
   }
   addEventListener('pagehide', () => stopSellout(''));
 
+  // The switch alone lies: a phone can hold the permission with no device registered at OneSignal, and then the
+  // orders ring into nothing. This line is the truth, read from the SDK, so the phone itself can say what is wrong.
+  function showPushStatus() {
+    const el = q('#modPushId'); const push = window.ChaChing;
+    if (!el) return;
+    if (!push || !push.available()) return void (el.textContent = '');
+    push.status().then(s => {
+      el.textContent = s.id ? `registered · ${s.id.slice(0, 8)}` :
+        s.permission === 'denied' ? 'blocked in Settings' :
+        s.permission !== 'granted' ? 'not allowed yet' :
+        s.optedIn ? 'allowed, no device id yet' : 'allowed but not subscribed';
+    });
+  }
+
   function liveOrder() {
     const o = makeOrder(1, []); o.created = new Date().toISOString();
     Store.addOrders([o]);
@@ -206,6 +220,7 @@
       <div class="mod-row"><button type="button" data-mod="sellout" id="modSellout">Sellout mode</button><span class="mod-why" id="modSelloutLeft"></span></div>
       <div class="mod-row mod-gap"><label class="mod-check"><input id="modPush" type="checkbox"> Push to my phone</label><button type="button" data-mod="testpush" class="mod-quiet">Test</button></div>
       <p class="mod-why" id="modPushWhy"></p>
+      <p class="mod-why" id="modPushId"></p>
       <div class="mod-label">Notifications</div>
       <div class="mod-row"><input id="modBadge" type="number" min="0" max="99" step="1" aria-label="Notification count"></div>
       <div class="mod-label">Store name</div>
@@ -274,6 +289,7 @@
     q('#modPush').disabled = !(push && push.available());
     q('[data-mod="testpush"]').disabled = !(push && push.available());
     q('#modPushWhy').textContent = !push || !push.available() ? 'Only on the hosted clone, over https' : state.push ? 'Every order rings your phone' : '';
+    showPushStatus();
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
     q('#modSellout').textContent = sellout ? 'Stop' : 'Sellout mode';
