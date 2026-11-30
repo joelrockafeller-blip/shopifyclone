@@ -631,25 +631,27 @@ measures 332px in the screenshots, so about 2.45 image pixels to the point (a 37
 ## Access gate
 
 The hosted clone is private: a Cloudflare Worker (`worker.js`) keeps it behind a sign-in page the operator's issued
-users get past with an **issued access code**. It is the honest pattern from the DraftKings/Rainbet clones -- the
+users get past with their **issued username and password**. It is the honest pattern from the DraftKings/Rainbet clones -- the
 page says on its face that it is a *clone* and an *issued account*, there is no "Continue to Shopify" and no real
 Google/Apple/Facebook sign-in, and the only thing checked is the operator's own code. It is **not** a Shopify login
 and collects no one's real credentials; a pixel copy of Shopify's real sign-in with the real SSO providers was
 declined for exactly that reason (2026-11-30).
 
 How it works:
-- The valid codes live in a Worker **secret**, `RECLONE_CODES` (comma-separated), never in the page or the repo, so
-  the check is server-side and the secret never reaches the browser. Set it with:
-  `npx wrangler secret put RECLONE_CODES` then type e.g. `teamA-7f3k, teamB-9x2p`.
-- A page request (Accept: text/html) without a valid cookie gets the sign-in page. `POST /api/login {code}` compares
-  the code; a match sets `reclone_access` to the code's **SHA-256** (HttpOnly, Secure, SameSite=Lax, 30 days) -- the
-  cookie cannot be turned back into the code. `POST /api/logout` clears it.
-- With **no** `RECLONE_CODES` set the gate is **open** (fail-open, like the push endpoint with no key), so an
+- The issued accounts live in a Worker **secret**, `RECLONE_USERS` -- one `username:password` per line (commas also
+  allowed), never in the page or the repo, so the check is server-side and the secret never reaches the browser.
+  There are 40 of them, generated 2026-11-30 (nature-word usernames, 24-char passwords), kept by the operator in a
+  sheet; the plaintext list is never committed. Set the secret by piping the list in:
+  `Get-Content reclone-users.secret.txt -Raw | npx wrangler secret put RECLONE_USERS`.
+- A page request (Accept: text/html) without a valid cookie gets the sign-in page. `POST /api/login {username,
+  password}` looks for a matching pair (username case-insensitive, password exact); a match sets `reclone_access` to
+  the **SHA-256 of `username:password`** (HttpOnly, Secure, SameSite=Lax, 30 days) -- the cookie cannot be turned back
+  into the password. `POST /api/logout` clears it.
+- With **no** `RECLONE_USERS` set the gate is **open** (fail-open, like the push endpoint with no key), so an
   unconfigured deploy -- and local dev through `serve.py`, which never runs the Worker -- is ungated. That is why the
   Playwright suite never sees the gate; `tools/verify-gate.cjs` tests the Worker handler directly instead, with no
-  server.
-- "Remember my username" is a convenience only (localStorage on the login page); the username is not part of the
-  check.
+  server (and with fake pairs, never a real account).
+- "Remember my username" is a convenience only (localStorage on the login page).
 
 ## Phone push (ours, not on live; user's request 2026-11-29)
 

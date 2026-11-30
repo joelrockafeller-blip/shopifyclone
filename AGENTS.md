@@ -65,8 +65,9 @@ The live admin needs a signed-in store, so references come from several places (
 ## Status board (newest first; keep each line short)
 
 - 2026-11-30 Claude: Access gate in the Worker (worker.js): the hosted clone sits behind an honest issued-account
-  sign-in (discloses it is a clone, no real SSO), codes in the RECLONE_CODES secret, cookie is the code's hash.
-  Open until the secret is set; serve.py is ungated so the suite is unchanged. New verify-gate.cjs (server-free).
+  sign-in (discloses it is a clone, no real SSO). 40 username+password accounts in the RECLONE_USERS secret
+  (one per line), cookie is the pair's hash. Open until the secret is set; serve.py ungated so the suite is
+  unchanged. verify-gate.cjs (server-free) covers it. The credential list is never committed.
 
 - 2026-11-30 Claude: The mod card separates the browser's push token from OneSignal's record of it, so
   "allowed but not subscribed" now says which half failed.

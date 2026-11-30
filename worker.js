@@ -8,17 +8,17 @@
 //        open and paces the run itself. The REST key lives in a Worker secret (ONESIGNAL_REST_KEY). DESIGN.md
 //        "Phone push".
 //
-//   POST /api/login  { "code": "...", "username": "..." }   and   POST /api/logout
+//   POST /api/login  { "username": "...", "password": "..." }   and   POST /api/logout
 //     -> the access gate (user's request, 2026-11-30, the way the DraftKings/Rainbet clones do it). The clone is a
-//        private demo; the operator hands out an access code and the gate lets that person in. It is NOT a Shopify
-//        login and captures nobody's Shopify/Google/etc. credentials: the page says plainly that it is a clone and
-//        an issued account, there are no real sign-in providers, and the only thing it checks is the operator's own
-//        issued code. The valid codes live in a Worker secret (RECLONE_CODES, comma-separated), never in the page
-//        or the repo, so the check is server-side and the secret never reaches the browser. A matching code sets a
-//        cookie holding only the code's SHA-256, so the cookie cannot be turned back into the code. With no
-//        RECLONE_CODES set the gate is simply open (fail-open, like the push endpoint when its key is missing), so
-//        an unconfigured deploy -- and local dev through serve.py, which never runs this Worker -- is ungated.
-//        DESIGN.md "Access gate".
+//        private demo; the operator issues a fixed set of accounts and only those get in. It is NOT a Shopify login
+//        and captures nobody's Shopify/Google/etc. credentials: the page says plainly that it is a clone and an
+//        issued account, there are no real sign-in providers, and the only thing it checks is one of the operator's
+//        own issued username+password pairs. The pairs live in a Worker secret (RECLONE_USERS, one `username:password`
+//        per line or comma-separated), never in the page or the repo, so the check is server-side and the secret
+//        never reaches the browser. A matching pair sets a cookie holding only the SHA-256 of `username:password`, so
+//        the cookie cannot be turned back into the password. With no RECLONE_USERS set the gate is simply open
+//        (fail-open, like the push endpoint when its key is missing), so an unconfigured deploy -- and local dev
+//        through serve.py, which never runs this Worker -- is ungated. DESIGN.md "Access gate".
 const APP_ID = 'f81cf6bf-7cde-4baa-94f1-113bcc25a737';
 const COOKIE = 'reclone_access';
 const MONTH = 60 * 60 * 24 * 30;
@@ -31,7 +31,19 @@ async function sha256(s) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-const codesOf = env => String(env.RECLONE_CODES || '').split(',').map(c => c.trim()).filter(Boolean);
+// The issued accounts, parsed from the secret: one `username:password` per line (commas also allowed). The username
+// is matched case-insensitively; the password exactly. A password may itself contain ':' -- only the first ':'
+// splits the pair.
+function usersOf(env) {
+  const out = [];
+  for (const raw of String(env.RECLONE_USERS || '').split(/[\n,]/)) {
+    const line = raw.trim(); if (!line) continue;
+    const i = line.indexOf(':'); if (i < 1) continue;
+    out.push({ username: line.slice(0, i).trim().toLowerCase(), password: line.slice(i + 1) });
+  }
+  return out;
+}
+const tokenFor = u => sha256(`${u.username}:${u.password}`);
 function cookie(header, name) {
   for (const part of String(header || '').split(';')) {
     const i = part.indexOf('='); if (i < 0) continue;
@@ -40,11 +52,11 @@ function cookie(header, name) {
   return '';
 }
 async function authed(request, env) {
-  const codes = codesOf(env);
-  if (!codes.length) return true;                       // gate not configured -> open
+  const users = usersOf(env);
+  if (!users.length) return true;                       // gate not configured -> open
   const have = cookie(request.headers.get('cookie'), COOKIE);
   if (!have) return false;
-  const want = await Promise.all(codes.map(sha256));
+  const want = await Promise.all(users.map(tokenFor));
   return want.includes(have);
 }
 
@@ -89,11 +101,11 @@ function loginPage(bad) {
       <p class="sub">Shopify admin <b>clone</b> &mdash; sign in with the account you were issued.</p>
       <label for="u">Username</label>
       <input id="u" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" />
-      <label for="c">Access code</label>
+      <label for="c">Password</label>
       <input id="c" type="password" autocomplete="off" />
       <label class="remember"><input id="r" type="checkbox" /> Remember my username</label>
       <button type="submit">Sign in</button>
-      <div class="err" id="e">${bad ? 'That access code was not recognized.' : ''}</div>
+      <div class="err" id="e">${bad ? 'That username or password was not recognized.' : ''}</div>
     </form>
     <p class="note">This is a self-hosted demo clone of the Shopify admin for an issued group of users.
       It is not Shopify, and it is not a way to sign in to a Shopify account.</p>
@@ -106,9 +118,9 @@ function loginPage(bad) {
       try { if (document.getElementById('r').checked) localStorage.setItem('reclone_user', u); else localStorage.removeItem('reclone_user'); } catch (x) {}
       e.textContent = '';
       try {
-        var res = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: c, username: u }) });
+        var res = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: u, password: c }) });
         var out = await res.json().catch(function () { return {}; });
-        if (out.ok) location.replace('/'); else e.textContent = out.why || 'That access code was not recognized.';
+        if (out.ok) location.replace('/'); else e.textContent = out.why || 'That username or password was not recognized.';
       } catch (x) { e.textContent = 'Could not reach the server. Try again.'; }
     });
   </script>
@@ -146,13 +158,15 @@ export default {
     // --- the access gate's own endpoints (always reachable, so a locked-out operator can still sign in) ---
     if (url.pathname === '/api/login') {
       if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
-      const codes = codesOf(env);
-      if (!codes.length) return json({ ok: true });     // gate open; nothing to check
+      const users = usersOf(env);
+      if (!users.length) return json({ ok: true });     // gate open; nothing to check
       let body = {};
       try { body = await request.json(); } catch { /* empty body -> no match */ }
-      const code = String(body.code || '');
-      if (!codes.includes(code)) return json({ ok: false, why: 'That access code was not recognized.' }, 401);
-      const token = await sha256(code);
+      const username = String(body.username || '').trim().toLowerCase();
+      const password = String(body.password || '');
+      const match = users.find(u => u.username === username && u.password === password);
+      if (!match) return json({ ok: false, why: 'That username or password was not recognized.' }, 401);
+      const token = await tokenFor(match);
       return new Response(JSON.stringify({ ok: true }), {
         headers: {
           'content-type': 'application/json',
