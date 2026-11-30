@@ -16,9 +16,11 @@
 //        own issued username+password pairs. The pairs live in a Worker secret (RECLONE_USERS, one `username:password`
 //        per line or comma-separated), never in the page or the repo, so the check is server-side and the secret
 //        never reaches the browser. A matching pair sets a cookie holding only the SHA-256 of `username:password`, so
-//        the cookie cannot be turned back into the password. With no RECLONE_USERS set the gate is simply open
-//        (fail-open, like the push endpoint when its key is missing), so an unconfigured deploy -- and local dev
-//        through serve.py, which never runs this Worker -- is ungated. DESIGN.md "Access gate".
+//        the cookie cannot be turned back into the password. The gate is FAIL CLOSED: with no RECLONE_USERS set,
+//        nobody gets in (the site shows the sign-in page and no account works) -- there is no open state to slip
+//        through, which is the whole point. Set the secret and the operator's accounts work; clear it and the site
+//        locks (recover by re-setting it in the dashboard; the clone is static, so nothing is lost). Local dev
+//        through serve.py never runs this Worker, so it is ungated regardless. DESIGN.md "Access gate".
 const APP_ID = 'f81cf6bf-7cde-4baa-94f1-113bcc25a737';
 const COOKIE = 'reclone_access';
 const MONTH = 60 * 60 * 24 * 30;
@@ -53,7 +55,7 @@ function cookie(header, name) {
 }
 async function authed(request, env) {
   const users = usersOf(env);
-  if (!users.length) return true;                       // gate not configured -> open
+  if (!users.length) return false;                      // no accounts configured -> nobody in (fail closed)
   const have = cookie(request.headers.get('cookie'), COOKIE);
   if (!have) return false;
   const want = await Promise.all(users.map(tokenFor));
@@ -159,7 +161,7 @@ export default {
     if (url.pathname === '/api/login') {
       if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
       const users = usersOf(env);
-      if (!users.length) return json({ ok: true });     // gate open; nothing to check
+      if (!users.length) return json({ ok: false, why: 'No accounts are configured yet.' }, 503); // fail closed
       let body = {};
       try { body = await request.json(); } catch { /* empty body -> no match */ }
       const username = String(body.username || '').trim().toLowerCase();
@@ -183,19 +185,23 @@ export default {
       });
     }
 
-    const api = url.pathname === '/api/cha-ching' || url.pathname === '/api/sellout';
-
-    // --- gate everything else: a page request from someone without a valid cookie gets the sign-in page ---
-    if (!api && !(await authed(request, env))) {
+    // --- gate EVERYTHING else (there is no other way to the clone) ---
+    // Every path other than /api/login and /api/logout above is behind this check: the app's HTML, every script,
+    // style and image, and the push endpoints. Nothing calls env.ASSETS before it passes, so there is no request a
+    // browser can craft -- a direct asset URL, a missing Accept header, a deep link, JS disabled -- that returns
+    // any of the clone without a valid cookie. The cookie is the SHA-256 of a real username:password pair and cannot
+    // be forged. The only unauthed responses are the sign-in page itself and a bare 401, both uncacheable.
+    if (!(await authed(request, env))) {
       const wantsPage = request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html');
-      if (wantsPage) return new Response(loginPage(false), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
-      // sub-resources (css/js/images) for an unauthed visitor: nothing to leak, but no point serving them either
-      return new Response('Unauthorized', { status: 401 });
+      const headers = { 'cache-control': 'no-store' };
+      if (wantsPage) return new Response(loginPage(false), { status: 200, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } });
+      return new Response('Unauthorized', { status: 401, headers });
     }
 
+    const api = url.pathname === '/api/cha-ching' || url.pathname === '/api/sellout';
     if (!api) return env.ASSETS.fetch(request);
 
-    // --- phone push ---
+    // --- phone push (only reachable once signed in) ---
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
     if (!env.ONESIGNAL_REST_KEY) return json({ error: 'No ONESIGNAL_REST_KEY secret on this Worker', bindings: Object.keys(env) }, 501);
 

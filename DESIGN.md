@@ -647,10 +647,16 @@ How it works:
   password}` looks for a matching pair (username case-insensitive, password exact); a match sets `reclone_access` to
   the **SHA-256 of `username:password`** (HttpOnly, Secure, SameSite=Lax, 30 days) -- the cookie cannot be turned back
   into the password. `POST /api/logout` clears it.
-- With **no** `RECLONE_USERS` set the gate is **open** (fail-open, like the push endpoint with no key), so an
-  unconfigured deploy -- and local dev through `serve.py`, which never runs the Worker -- is ungated. That is why the
-  Playwright suite never sees the gate; `tools/verify-gate.cjs` tests the Worker handler directly instead, with no
-  server (and with fake pairs, never a real account).
+- **Every** path except `/api/login` and `/api/logout` is behind the cookie check -- the app HTML, every script,
+  style and image, and the push endpoints -- and nothing calls `env.ASSETS` before it passes. So there is no request
+  a browser can craft (a direct asset URL like `/app.js`, a missing or odd `Accept` header, a `#deep-link`, JS
+  disabled, a cached copy -- unauthed responses are `no-store`) that returns any of the clone without a valid cookie.
+  `tools/verify-gate.cjs` fires each of those bypass shapes at the handler and asserts none yields the app.
+- The gate is **fail closed**: with no `RECLONE_USERS` set, nobody gets in -- the site shows the sign-in page and no
+  account works, so there is no open state to slip through. Clear the secret and the site locks; recover by
+  re-setting it in the dashboard (the clone is static, nothing is lost). Local dev through `serve.py` never runs the
+  Worker, so it is ungated regardless, which is why the Playwright suite never sees the gate and `verify-gate.cjs`
+  tests the handler directly instead (with fake pairs, never a real account).
 - "Remember my username" is a convenience only (localStorage on the login page).
 
 ## Phone push (ours, not on live; user's request 2026-11-29)

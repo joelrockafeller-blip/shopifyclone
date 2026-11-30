@@ -53,9 +53,27 @@ const login = body => req('/api/login', { method: 'POST', headers: { 'content-ty
   r = await worker.fetch(req('/', { headers: page({ cookie: 'reclone_access=' + 'f'.repeat(64) }) }), env());
   assert.notEqual(await r.text(), 'APP', 'a forged cookie is rejected');
 
-  // No accounts configured -> the gate is open (so an unconfigured deploy and local dev are never locked out).
-  r = await worker.fetch(req('/', { headers: page() }), { ASSETS: env().ASSETS });
-  assert.equal(await r.text(), 'APP', 'an unconfigured gate is open');
+  // --- no unauthed request of any shape reaches the app (the thing the user cares about: no browser bypass) ---
+  const APP = async res => (await res.text()) === 'APP';
+  assert.ok(!(await APP(await worker.fetch(req('/index.html', { headers: page() }), env()))), 'direct index.html is gated');
+  assert.ok(!(await APP(await worker.fetch(req('/app.js', { headers: { accept: '*/*' } }), env()))), 'a script URL is gated');
+  assert.ok(!(await APP(await worker.fetch(req('/styles.css', { headers: {} }), env()))), 'a style URL with no Accept is gated');
+  assert.ok(!(await APP(await worker.fetch(req('/', { headers: {} }), env()))), 'root with no Accept header is gated');
+  assert.ok(!(await APP(await worker.fetch(req('/#orders', { headers: page() }), env()))), 'a deep link is gated');
+  assert.ok(!(await APP(await worker.fetch(req('/assets/icon-512.png', { headers: { accept: 'image/*' } }), env()))), 'an image URL is gated');
+  // the push endpoints are behind the gate too, so an outsider cannot even trigger them
+  r = await worker.fetch(req('/api/cha-ching', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }), env());
+  assert.equal(r.status, 401, 'the push endpoint is gated when unauthed');
+  // unauthed responses must not be cacheable (so nothing serves a stale app copy past the gate)
+  r = await worker.fetch(req('/', { headers: page() }), env());
+  assert.match(r.headers.get('cache-control') || '', /no-store/, 'the sign-in response is uncacheable');
+
+  // No accounts configured -> the gate is CLOSED: the app is never served, and no one can sign in.
+  const noUsers = { ASSETS: env().ASSETS };
+  r = await worker.fetch(req('/', { headers: page() }), noUsers);
+  assert.notEqual(await r.text(), 'APP', 'an unconfigured gate does not serve the app');
+  r = await worker.fetch(login({ username: 'anyone', password: 'anything' }), noUsers);
+  assert.equal((await r.json()).ok, false, 'an unconfigured gate lets no one sign in');
 
   console.log('verify-gate: ok');
 })().catch(e => { console.error(e && e.stack || e); process.exit(1); });

@@ -64,6 +64,11 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-30 Claude: Hardened the access gate: every path but login/logout is behind the cookie (app, assets and
+  push all gated, unauthed responses no-store), and it is fail-closed -- no RECLONE_USERS secret means nobody in,
+  not open. DraftKings' own worker is a bare passthrough, so this is stronger than that clone. verify-gate fires
+  the bypass shapes (direct asset URL, no Accept, deep link) and asserts none reaches the app.
+
 - 2026-11-30 Claude: Access gate in the Worker (worker.js): the hosted clone sits behind an honest issued-account
   sign-in (discloses it is a clone, no real SSO). 40 username+password accounts in the RECLONE_USERS secret
   (one per line), cookie is the pair's hash. Open until the secret is set; serve.py ungated so the suite is
