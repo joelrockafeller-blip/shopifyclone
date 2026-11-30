@@ -4,7 +4,7 @@
 const profileIds = new Map(members.map(member => [member.username, member.profileId]));
 
 const encoder = new TextEncoder();
-const millisPerDay = 86400000;
+const sessionMs = 60 * 60 * 1000; // how long a sign-in lasts (1 hour)
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 const bytes = value => Uint8Array.from(value.match(/../g), pair => parseInt(pair, 16));
 const tokenDigest = async value => hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
@@ -73,7 +73,7 @@ export class MemberDirectory {
     this.db.exec(`INSERT INTO sessions(digest,name,product,since,expires) VALUES(?,?,?,?,?)
       ON CONFLICT(product,name) DO UPDATE SET digest=excluded.digest,
         since=MAX(sessions.since+1,excluded.since), expires=excluded.expires`,
-      digest, member.name, product, issued, issued + millisPerDay);
+      digest, member.name, product, issued, issued + sessionMs);
     this.db.exec('INSERT OR IGNORE INTO profiles(name, product, created) VALUES(?,?,?)', profileIds.get(member.name), product, now);
     return respond({session});
   }
