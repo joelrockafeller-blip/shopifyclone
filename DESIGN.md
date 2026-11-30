@@ -637,6 +637,12 @@ The Shopify app rings a seller's phone on every sale. The hosted clone does the 
 - What lands: "Cha-ching! $89.00" over "Nimbus Arc Lamp · London", opening the clone's Orders page.
 - iPhone: web push only works once the site is added to the Home Screen (iOS 16.4+). Android Chrome works as is.
 - App: "recolne App" (c5651bee-87cd-480c-a337-e2e9b913cbe6), site https://shopifyclone.reclone.workers.dev.
+- Two traps cost an afternoon on 2026-11-29. (1) Cloudflare has *two* places for a key: the Build section's
+  "Variables and secrets" (only alive while the site builds) and "Runtime variables and secrets" (what `env` sees).
+  The key has to be in the runtime one, or `env.ONESIGNAL_REST_KEY` is undefined — `worker.js` now reports
+  `Object.keys(env)` in that case so it says so plainly. (2) OneSignal's Keys & IDs table lists a short key *id*
+  (`ejc3jj…`); the key itself is the long `os_v2_app_…` token shown once, when the key is made. Working as of
+  2026-11-29: POST /api/cha-ching returns `{"ok":true,"sent":{"id":…}}`.
 
 ## Payouts (ours; the dev store has never taken a payment, 2026-11-29)
 

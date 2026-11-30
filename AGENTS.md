@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Phone push is live. The key belongs in the Worker's *runtime* secrets (not the build
+  ones), and OneSignal's long os_v2_app_ token, not the short key id. DESIGN.md "Phone push".
+
 - 2026-11-29 Claude: The menu sheet's gear opens the mod menu — a phone has no keyboard for Alt+M, so it was
   unreachable there (which is where the push switch lives). verify-mobile covers it.
 
