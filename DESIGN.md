@@ -630,6 +630,11 @@ measures 332px in the screenshots, so about 2.45 image pixels to the point (a 37
 
 ## Phone push (ours, not on live; user's request 2026-11-29)
 
+Sellout mode (mod menu, the user's request 2026-11-29): 50 orders, one every 2 seconds, each a real order in
+the store and a real push, so the phone does not stop buzzing for a minute and a half. The button turns into
+Stop and counts down while it runs; leaving the page stops it, since a run that outlived its tab would go on
+filling the store from nowhere.
+
 The Shopify app rings a seller's phone on every sale. The hosted clone does the same, through OneSignal.
 
 - `onesignal.js` loads OneSignal's web SDK on the hosted copy only. On 127.0.0.1 it does nothing at all: the local

@@ -85,6 +85,20 @@ const { launch, openAdmin } = require('./browser.cjs');
   const again = await card.boundingBox();
   assert.deepEqual([Math.round(again.x), Math.round(again.y)], [Math.round(moved.x), Math.round(moved.y)]);
 
+  // Sellout mode: an order straight away, the button turns into Stop, and pressing it again stops the run
+  // (no waiting out 50 of them here -- the first two seconds say whether it works).
+  const before = await page.evaluate(() => Store.get().orders.length);
+  await card.locator('#modSellout').click();
+  assert.equal(await page.evaluate(() => Store.get().orders.length), before + 1, 'the first order lands at once');
+  assert.equal(await card.locator('#modSellout').textContent(), 'Stop');
+  assert.match(await card.locator('#modSelloutLeft').textContent(), /to go$/);
+  await card.locator('#modSellout').click();
+  await toastSays(/Sellout mode off/);
+  assert.equal(await card.locator('#modSellout').textContent(), 'Sellout mode');
+  const stopped = await page.evaluate(() => Store.get().orders.length);
+  await page.waitForTimeout(2600);
+  assert.equal(await page.evaluate(() => Store.get().orders.length), stopped, 'and nothing arrives once it is stopped');
+
   assert.deepEqual(errors, []);
   console.log('PASS mod menu: hotkeys, made-up orders and sales target, analytics line, visitors, badge, clear, store name, remembered spot');
   await browser.close();

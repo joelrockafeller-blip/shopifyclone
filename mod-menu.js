@@ -89,6 +89,33 @@
     nextLive = Date.now() + 20000 + Math.random() * 25000;
     liveOrder();
   }, 2000);
+  // ---------- Sellout mode (the user asked for it, 2026-11-29) ----------
+  // Fifty orders, one every two seconds, each one a real order in the store and a real push. It is the whole
+  // point that the phone will not stop buzzing. Pressing it again stops it; leaving the page stops it too,
+  // since a run that outlived its tab would keep filling the store from nowhere.
+  const SELLOUT = { every: 2000, count: 50 };
+  let sellout = null;
+  function stopSellout(why) {
+    if (!sellout) return;
+    clearInterval(sellout.timer);
+    sellout = null;
+    render();
+    if (why) toast(why);
+  }
+  function startSellout() {
+    if (sellout) return stopSellout('Sellout mode off');
+    if (!Store.get().products.some(p => Number(p.price) > 0)) return toast('Set up a shop first');
+    sellout = { left: SELLOUT.count, timer: 0 };
+    sellout.timer = setInterval(() => {
+      liveOrder();
+      if (--sellout.left <= 0) stopSellout('Sold out — 50 orders in');
+      else render();
+    }, SELLOUT.every);
+    liveOrder(); sellout.left--;
+    render();
+  }
+  addEventListener('pagehide', () => stopSellout(''));
+
   function liveOrder() {
     const o = makeOrder(1, []); o.created = new Date().toISOString();
     Store.addOrders([o]);
@@ -150,6 +177,7 @@
       <div class="mod-label">Live visitors</div>
       <div class="mod-row"><input id="modVisitors" type="number" min="0" step="1" aria-label="Visitors right now"><label class="mod-check"><input id="modWobble" type="checkbox"> Move a little</label></div>
       <label class="mod-check mod-gap"><input id="modLive" type="checkbox"> Live orders (a new one every 20-45s)</label>
+      <div class="mod-row"><button type="button" data-mod="sellout" id="modSellout">Sellout mode</button><span class="mod-why" id="modSelloutLeft"></span></div>
       <div class="mod-row mod-gap"><label class="mod-check"><input id="modPush" type="checkbox"> Push to my phone</label><button type="button" data-mod="testpush" class="mod-quiet">Test</button></div>
       <p class="mod-why" id="modPushWhy"></p>
       <div class="mod-label">Notifications</div>
@@ -222,6 +250,8 @@
     q('#modPushWhy').textContent = !push || !push.available() ? 'Only on the hosted clone, over https' : state.push ? 'Every order rings your phone' : '';
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
+    q('#modSellout').textContent = sellout ? 'Stop' : 'Sellout mode';
+    q('#modSelloutLeft').textContent = sellout ? `${sellout.left} to go` : `50 orders, one every ${SELLOUT.every / 1000}s`;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
     q('#modFulOut').textContent = state.fulfilled + '%';
     if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }
@@ -238,6 +268,7 @@
     else if (act === 'add25') addOrders(25);
     else if (act === 'add100') addOrders(100);
     else if (act === 'fill') fillTarget();
+    else if (act === 'sellout') { startSellout(); return; }
     else if (act === 'testpush') { ChaChing.ring({ shop: state.name, items: 2, total: $(70.49), channel: 'Online Store' }).then(r => toast(r.ok ? 'Push sent' : r.why)); return; }
     else if (act === 'pick') { if (picker.hidden) openPick(); else closePick(true); return; }
     else if (act === 'shop') return setupShop();
