@@ -691,6 +691,14 @@ the phone before touching any dashboard.
 0.8-2.2s, 3 at 2.5s, 7 at 0.5s. The scattered and lull phases first ran at 1-5s and 4s, which left half a minute of
 near-silence in the middle of the rush -- the user read it as a break, not as a lull. Keep the quiet under ~3s.
 
+**Sellout mode is flat (2026-11-29).** 50 orders, `SELLOUT_GAP` 750ms, start to finish. The bursts-and-lulls script
+it started as is gone: the user wants the phone not to stop, so there is one gap throughout.
+
+**A locked phone stops the run (2026-11-29, UNVERIFIED cause).** The user saw it stop after three orders with the
+phone locked. The script is a `setTimeout` chain in the page, and iOS suspends a backgrounded tab's timers, so the
+run cannot outlive the screen going off for long. Ringing a full 50 through a lock would need the Worker to schedule
+them, not the page -- not built.
+
 **Sellout mode opens on a delay (2026-11-29).** Four seconds (`OPENS_IN`) before the first order, because iOS shows
 no banner while the clone is in the foreground and pressing the button then locking the phone takes a moment. The
 card reads "lock your phone..." for those four seconds, then counts down.

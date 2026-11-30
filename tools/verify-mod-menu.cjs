@@ -95,10 +95,10 @@ const { launch, openAdmin } = require('./browser.cjs');
   await page.waitForTimeout(4200);
   assert.equal(await page.evaluate(() => Store.get().orders.length), before + 1, 'the first order lands after 4s');
   assert.match(await card.locator('#modSelloutLeft').textContent(), /to go$/);
-  // It has to open as a rush: half a second apart, so a second and a bit in there are three or four of them.
+  // Flat spam at 750ms (2026-11-29), so a second and a bit after the first one there are two or three in.
   await page.waitForTimeout(1300);
   const burst = await page.evaluate(() => Store.get().orders.length) - before;
-  assert.ok(burst >= 3 && burst <= 4, `the opening burst put ${burst} orders in, expected 3 or 4`);
+  assert.ok(burst >= 2 && burst <= 3, `the rush put ${burst} orders in, expected 2 or 3`);
   await card.locator('#modSellout').click();
   await toastSays(/Sellout mode off/);
   assert.equal(await card.locator('#modSellout').textContent(), 'Sellout mode');

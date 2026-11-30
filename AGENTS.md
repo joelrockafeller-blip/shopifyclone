@@ -64,6 +64,9 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-11-29 Claude: Sellout mode is flat spam now -- 50 orders 750ms apart, no phases. The run stopping
+  early on a locked phone is iOS suspending the tab's timers, not the script (DESIGN.md).
+
 - 2026-11-29 Claude: Sellout mode waits four seconds before the first order, so there is time to lock the
   phone; the card reads "lock your phone..." until it starts. verify-mod-menu changed with it.
 

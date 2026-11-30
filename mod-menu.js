@@ -105,22 +105,12 @@
     liveOrder();
   }, 2000);
   // ---------- Sellout mode (the user asked for it, 2026-11-29) ----------
-  // A rush, not a metronome. A real sellout arrives in bursts with lulls between them, so this runs through a
-  // script of phases the user laid out: it opens with 25 orders half a second apart, because the opening has to
-  // feel like the floor falling in, eases to a second each, bursts again, then scatters, slows to a couple of
-  // seconds, and finishes on one last burst. The lull is deliberately short: the first cut of it ran to five
-  // seconds a go and the middle of the rush went quiet for half a minute, which read as broken, not busy. 60 orders in all, each a real order in the store and a real push.
+  // Flat spam: 50 orders three quarters of a second apart, start to finish. It began as a script of bursts and
+  // lulls, but the point of it is the phone not stopping, so the user asked for one gap throughout.
   // Pressing it again stops it; leaving the page stops it too, since a run that outlived its tab would keep
   // filling the store from nowhere.
-  const SELLOUT = [
-    { count: 25, gap: 500 },            // the rush
-    { count: 10, gap: 1000 },           // steadying
-    { count: 10, gap: 500 },            // second wave
-    { count: 5, gap: [800, 2200] },     // scattered, the way real ones trail off
-    { count: 3, gap: 2500 },            // the lull -- 2.5s, not 4: at four the middle died for half a minute
-    { count: 7, gap: 500 },             // one last burst
-  ];
-  const SELLOUT_TOTAL = SELLOUT.reduce((n, phase) => n + phase.count, 0);
+  const SELLOUT_GAP = 750;
+  const SELLOUT_TOTAL = 50;
   const OPENS_IN = 4000;   // the grace period for locking the phone
   let sellout = null;
 
@@ -137,17 +127,14 @@
     // Four seconds before the first order (the user asked, 2026-11-29): pressing the button and locking the
     // phone takes a moment, and iOS shows no banner while the clone is in the foreground, so an instant first
     // order was always missed.
-    sellout = { left: SELLOUT_TOTAL, phase: 0, intoPhase: 0, timer: 0 };
+    sellout = { left: SELLOUT_TOTAL, timer: 0 };
     sellout.timer = setTimeout(selloutStep, OPENS_IN);
     render();
   }
   function selloutStep() {
     liveOrder();
-    sellout.left--;
-    if (++sellout.intoPhase >= SELLOUT[sellout.phase].count) { sellout.intoPhase = 0; sellout.phase++; }
-    if (sellout.left <= 0 || sellout.phase >= SELLOUT.length) return stopSellout(`Sold out — ${SELLOUT_TOTAL} orders in`);
-    const { gap } = SELLOUT[sellout.phase];
-    sellout.timer = setTimeout(selloutStep, Array.isArray(gap) ? gap[0] + Math.random() * (gap[1] - gap[0]) : gap);
+    if (--sellout.left <= 0) return stopSellout(`Sold out — ${SELLOUT_TOTAL} orders in`);
+    sellout.timer = setTimeout(selloutStep, SELLOUT_GAP);
     render();
   }
   addEventListener('pagehide', () => stopSellout(''));
@@ -310,7 +297,7 @@
     q('#modSellout').textContent = sellout ? 'Stop' : 'Sellout mode';
     q('#modSelloutLeft').textContent = sellout
       ? (sellout.left === SELLOUT_TOTAL ? 'lock your phone…' : `${sellout.left} to go`)
-      : `${SELLOUT_TOTAL} orders, in bursts`;
+      : `${SELLOUT_TOTAL} orders, no let-up`;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
     q('#modFulOut').textContent = state.fulfilled + '%';
     if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }
