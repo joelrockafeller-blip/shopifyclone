@@ -92,6 +92,10 @@ const { launch, openAdmin } = require('./browser.cjs');
   assert.equal(await page.evaluate(() => Store.get().orders.length), before + 1, 'the first order lands at once');
   assert.equal(await card.locator('#modSellout').textContent(), 'Stop');
   assert.match(await card.locator('#modSelloutLeft').textContent(), /to go$/);
+  // It has to open as a rush: half a second apart, so a second and a bit in there are three or four of them.
+  await page.waitForTimeout(1300);
+  const burst = await page.evaluate(() => Store.get().orders.length) - before;
+  assert.ok(burst >= 3 && burst <= 4, `the opening burst put ${burst} orders in, expected 3 or 4`);
   await card.locator('#modSellout').click();
   await toastSays(/Sellout mode off/);
   assert.equal(await card.locator('#modSellout').textContent(), 'Sellout mode');

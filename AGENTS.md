@@ -64,8 +64,8 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
-- 2026-11-29 Claude: Sellout mode in the mod menu: 50 orders, one a second, each ringing the phone.
-  verify-mod-menu covers it.
+- 2026-11-29 Claude: Sellout mode in the mod menu: 60 orders in bursts and lulls (opens at 0.5s), each one
+  ringing the phone. verify-mod-menu covers the opening rush.
 
 - 2026-11-29 Claude: Push wording matches the real app: "Shopify" over "<shop> has a new order for N items
   totaling $X from Online Store." (user's screenshot). Worker builds the sentence.

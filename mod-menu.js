@@ -98,15 +98,26 @@
     liveOrder();
   }, 2000);
   // ---------- Sellout mode (the user asked for it, 2026-11-29) ----------
-  // Fifty orders, one a second, each one a real order in the store and a real push. It is the whole point that
-  // the phone will not stop buzzing (two seconds apart felt slack, the user's call 2026-11-29). Pressing it
-  // again stops it; leaving the page stops it too, since a run that outlived its tab would keep filling the
-  // store from nowhere.
-  const SELLOUT = { every: 1000, count: 50 };
+  // A rush, not a metronome. A real sellout arrives in bursts with lulls between them, so this runs through a
+  // script of phases the user laid out: it opens with 25 orders half a second apart, because the opening has to
+  // feel like the floor falling in, eases to a second each, bursts again, then scatters, slows to four seconds,
+  // and finishes on one last burst. 60 orders in all, each a real order in the store and a real push.
+  // Pressing it again stops it; leaving the page stops it too, since a run that outlived its tab would keep
+  // filling the store from nowhere.
+  const SELLOUT = [
+    { count: 25, gap: 500 },            // the rush
+    { count: 10, gap: 1000 },           // steadying
+    { count: 10, gap: 500 },            // second wave
+    { count: 5, gap: [1000, 5000] },    // scattered, the way real ones trail off
+    { count: 3, gap: 4000 },            // the lull
+    { count: 7, gap: 500 },             // one last burst
+  ];
+  const SELLOUT_TOTAL = SELLOUT.reduce((n, phase) => n + phase.count, 0);
   let sellout = null;
+
   function stopSellout(why) {
     if (!sellout) return;
-    clearInterval(sellout.timer);
+    clearTimeout(sellout.timer);
     sellout = null;
     render();
     if (why) toast(why);
@@ -114,13 +125,16 @@
   function startSellout() {
     if (sellout) return stopSellout('Sellout mode off');
     if (!Store.get().products.some(p => Number(p.price) > 0)) return toast('Set up a shop first');
-    sellout = { left: SELLOUT.count, timer: 0 };
-    sellout.timer = setInterval(() => {
-      liveOrder();
-      if (--sellout.left <= 0) stopSellout('Sold out — 50 orders in');
-      else render();
-    }, SELLOUT.every);
-    liveOrder(); sellout.left--;
+    sellout = { left: SELLOUT_TOTAL, phase: 0, intoPhase: 0, timer: 0 };
+    selloutStep();
+  }
+  function selloutStep() {
+    liveOrder();
+    sellout.left--;
+    if (++sellout.intoPhase >= SELLOUT[sellout.phase].count) { sellout.intoPhase = 0; sellout.phase++; }
+    if (sellout.left <= 0 || sellout.phase >= SELLOUT.length) return stopSellout(`Sold out — ${SELLOUT_TOTAL} orders in`);
+    const { gap } = SELLOUT[sellout.phase];
+    sellout.timer = setTimeout(selloutStep, Array.isArray(gap) ? gap[0] + Math.random() * (gap[1] - gap[0]) : gap);
     render();
   }
   addEventListener('pagehide', () => stopSellout(''));
@@ -263,7 +277,7 @@
     q('#modWobble').checked = state.wobble;
     q('#modLive').checked = state.liveOrders;
     q('#modSellout').textContent = sellout ? 'Stop' : 'Sellout mode';
-    q('#modSelloutLeft').textContent = sellout ? `${sellout.left} to go` : `50 orders, one every ${SELLOUT.every / 1000}s`;
+    q('#modSelloutLeft').textContent = sellout ? `${sellout.left} to go` : `${SELLOUT_TOTAL} orders, in bursts`;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
     q('#modFulOut').textContent = state.fulfilled + '%';
     if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }

@@ -630,10 +630,12 @@ measures 332px in the screenshots, so about 2.45 image pixels to the point (a 37
 
 ## Phone push (ours, not on live; user's request 2026-11-29)
 
-Sellout mode (mod menu, the user's request 2026-11-29): 50 orders, one a second, each a real order in
-the store and a real push, so the phone does not stop buzzing for a minute and a half. The button turns into
-Stop and counts down while it runs; leaving the page stops it, since a run that outlived its tab would go on
-filling the store from nowhere.
+Sellout mode (mod menu, the user's request 2026-11-29): a rush, not a metronome -- a real sellout comes in
+bursts with lulls between them. 60 orders through a script the user laid out: 25 half a second apart (the
+opening has to feel like the floor falling in), 10 a second apart, 10 more at half a second, 5 scattered
+between 1 and 5 seconds, 3 at four seconds, then a last burst of 7. Each is a real order in the store and a
+real push. The button turns into Stop and counts down; leaving the page stops it, since a run that outlived
+its tab would go on filling the store from nowhere.
 
 The Shopify app rings a seller's phone on every sale. The hosted clone does the same, through OneSignal.
 
