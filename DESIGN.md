@@ -834,3 +834,5 @@ rotation, and rapid control taps. This is a functional correction, not a new vis
 ## Inactive sidebar items (2026-12-03)
 
 User requested and approved Content, Markets, Online Store and Agentic remain visually unchanged but do nothing when clicked: no expansion, navigation or URL change. Kept existing sidebar background #0A0A0A, text #DCDCDC, highlight #FCFCFC, typography, icons and spacing. Removed href attributes and marked rows aria-disabled. Mobile expansion controls are disabled and taps leave the menu open. No new motion, colors, headings or decorative elements. Existing section implementations remain available for internal routes.
+
+User clarification: keep the hand cursor and normal-looking mobile chevrons on these placeholder controls. Removed the native disabled button state; the existing click handler still prevents navigation/expansion. Existing desktop hover appearance is retained.

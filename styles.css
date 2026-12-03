@@ -1458,3 +1458,6 @@ body.m-menu-open .m-ctrls { display: none; }
 .a2hs button:active { background: #303030; }
 @keyframes a2hs-in { from { opacity: 0; transform: translateY(8px); } }
 @media (min-width: 768px) { .a2hs { display: none; } }
+
+/* Placeholder navigation keeps the same hand cursor as working sidebar controls. */
+.nav-item[aria-disabled="true"], .mm-row[aria-disabled="true"], .mm-chev[aria-disabled="true"] { cursor: pointer; }

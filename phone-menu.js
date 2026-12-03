@@ -31,7 +31,7 @@
     const art = ico ? icon(ico.dataset.icon, 24) : a.querySelector('.n-mask-wrap').outerHTML;
     return `<div class="mm-item" data-page="${page}"${disabled ? ' aria-disabled="true"' : ''}>
         <a class="mm-row" ${disabled ? 'aria-disabled="true"' : `href="#${page}"`}><span class="mm-ico">${art}</span><span class="mm-t">${a.querySelector('.n-text').textContent}</span></a>
-        ${has ? `<button class="mm-chev"${disabled ? ' disabled aria-disabled="true"' : ''} aria-label="Show ${a.querySelector('.n-text').textContent} pages">${icon('chevron-down', 20)}</button>` : ''}
+        ${has ? `<button class="mm-chev"${disabled ? ' aria-disabled="true"' : ''} aria-label="Show ${a.querySelector('.n-text').textContent} pages">${icon('chevron-down', 20)}</button>` : ''}
       </div>
       ${has ? `<div class="mm-subs" hidden>${subs.map(t => `<a class="mm-row mm-sub" href="#${t.toLowerCase().replace(/ /g, '-')}"><span class="mm-t">${t}</span></a>`).join('')}</div>` : ''}`;
   }).join('');
