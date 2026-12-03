@@ -64,6 +64,8 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-12-03 Codex: user-approved inactive Content, Markets, Online Store and Agentic sidebar rows. Removed their desktop/mobile link addresses; mobile rows do not close the menu or expand children. Existing page implementations and other navigation are unchanged.
+
 - 2026-12-03 Codex: added ADMIN3 with a fresh per-site profile and salted password hash; existing accounts unchanged. Private credential file is outside all repositories.
 
 - 2026-12-03 Codex: Mobile mod menu recovers saved desktop coordinates into the current viewport and stays

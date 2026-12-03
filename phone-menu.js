@@ -25,12 +25,13 @@
     const a = li.querySelector('a.nav-item:not(.sub)');
     if (!a) return '';
     const page = a.dataset.page, subs = SUBS[page] || [];
+    const disabled = a.getAttribute('aria-disabled') === 'true';
     const has = subs.length && !NO_CHILDREN.includes(page);
     const ico = a.querySelector('.n-ico[data-icon]');
     const art = ico ? icon(ico.dataset.icon, 24) : a.querySelector('.n-mask-wrap').outerHTML;
-    return `<div class="mm-item" data-page="${page}">
-        <a class="mm-row" href="#${page}"><span class="mm-ico">${art}</span><span class="mm-t">${a.querySelector('.n-text').textContent}</span></a>
-        ${has ? `<button class="mm-chev" aria-label="Show ${a.querySelector('.n-text').textContent} pages">${icon('chevron-down', 20)}</button>` : ''}
+    return `<div class="mm-item" data-page="${page}"${disabled ? ' aria-disabled="true"' : ''}>
+        <a class="mm-row" ${disabled ? 'aria-disabled="true"' : `href="#${page}"`}><span class="mm-ico">${art}</span><span class="mm-t">${a.querySelector('.n-text').textContent}</span></a>
+        ${has ? `<button class="mm-chev"${disabled ? ' disabled aria-disabled="true"' : ''} aria-label="Show ${a.querySelector('.n-text').textContent} pages">${icon('chevron-down', 20)}</button>` : ''}
       </div>
       ${has ? `<div class="mm-subs" hidden>${subs.map(t => `<a class="mm-row mm-sub" href="#${t.toLowerCase().replace(/ /g, '-')}"><span class="mm-t">${t}</span></a>`).join('')}</div>` : ''}`;
   }).join('');
@@ -44,7 +45,7 @@
     // The page you are on sits in a pill with its own sub-pages open under it, as in the app.
     const parent = sheet.querySelector(`.mm-item[data-page="${page}"]`) ||
       sheet.querySelector(`.mm-item[data-page="${Object.keys(window.SUBNAV || {}).find(k => (SUBNAV[k] || []).some(t => t.toLowerCase().replace(/ /g, '-') === page)) || '\u0000'}"]`);
-    if (parent) {
+    if (parent && parent.getAttribute('aria-disabled') !== 'true') {
       parent.classList.add('on');
       const subs = parent.nextElementSibling;
       if (subs && subs.classList.contains('mm-subs')) { subs.hidden = false; parent.querySelector('.mm-chev')?.classList.add('open'); }
@@ -56,6 +57,7 @@
   const close = () => { sheet.hidden = true; document.body.classList.remove('m-menu-open'); };
 
   sheet.addEventListener('click', ev => {
+    if (ev.target.closest('.mm-item[aria-disabled="true"]')) { ev.preventDefault(); return; }
     const chev = ev.target.closest('.mm-chev');
     if (chev) {
       const subs = chev.closest('.mm-item').nextElementSibling;

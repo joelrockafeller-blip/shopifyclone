@@ -829,3 +829,8 @@ Clamp remembered coordinates to the current card size on opening and viewport re
 gear trigger and styling. Interactive controls are exempt from the legacy double-tap touchend cancellation,
 which could suppress their click. verify-mobile-mod-access.cjs covers touch entry, restored coordinates,
 rotation, and rapid control taps. This is a functional correction, not a new visual reference.
+
+
+## Inactive sidebar items (2026-12-03)
+
+User requested and approved Content, Markets, Online Store and Agentic remain visually unchanged but do nothing when clicked: no expansion, navigation or URL change. Kept existing sidebar background #0A0A0A, text #DCDCDC, highlight #FCFCFC, typography, icons and spacing. Removed href attributes and marked rows aria-disabled. Mobile expansion controls are disabled and taps leave the menu open. No new motion, colors, headings or decorative elements. Existing section implementations remain available for internal routes.
