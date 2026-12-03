@@ -250,5 +250,11 @@
     "profileId": "reclone-42",
     "salt": "d7aeaa418050f60376a000d503053f3b",
     "hash": "401ce8d3ab9896ec244a79d4ce46b83ddcf4eb126309c6fb985ef5531253825a"
+  },
+  {
+    "username": "admin3",
+    "profileId": "558755cb72fbf7c3a539f13c365e6c72",
+    "salt": "a9613268bee064d1fc92c0502e50580c",
+    "hash": "3d25856edc266dd16dcf8216c3a619903b2e20781b36fe8e3998ce93e6d87ce5"
   }
 ]

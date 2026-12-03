@@ -64,6 +64,8 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-12-03 Codex: added ADMIN3 with a fresh per-site profile and salted password hash; existing accounts unchanged. Private credential file is outside all repositories.
+
 - 2026-12-03 Codex: Mobile mod menu recovers saved desktop coordinates into the current viewport and stays
   reachable after rotation. No-zoom touch handling no longer cancels rapid taps on controls. Regression:
   tools/verify-mobile-mod-access.cjs. Script cache versions bumped.
