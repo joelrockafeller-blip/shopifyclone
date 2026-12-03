@@ -16,7 +16,10 @@
   let lastTap = 0;
   document.addEventListener('touchend', ev => {
     const now = Date.now();
-    if (now - lastTap < 350 && ev.touches.length === 0) ev.preventDefault();   // the second tap of a double tap
+    // Native controls already use touch-action: manipulation. Cancelling their
+    // touchend can suppress the click (for example Menu followed by its gear).
+    const control = ev.target.closest('button, a, input, select, textarea, label, [role="button"]');
+    if (!control && now - lastTap < 350 && ev.touches.length === 0) ev.preventDefault();
     lastTap = now;
   }, { passive: false });
   document.addEventListener('wheel', ev => { if (ev.ctrlKey) ev.preventDefault(); }, { passive: false });

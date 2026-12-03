@@ -64,6 +64,10 @@ The live admin needs a signed-in store, so references come from several places (
 
 ## Status board (newest first; keep each line short)
 
+- 2026-12-03 Codex: Mobile mod menu recovers saved desktop coordinates into the current viewport and stays
+  reachable after rotation. No-zoom touch handling no longer cancels rapid taps on controls. Regression:
+  tools/verify-mobile-mod-access.cjs. Script cache versions bumped.
+
 - 2026-11-30 Claude: Access gate switched to Codex's member gateway (server/gateway.js + MemberDirectory Durable
   Object + PBKDF2 members.json), matching the DraftKings/Rainbet clones. Sessions server-side, __Host- cookie,
   rate-limit + CSRF. Replaced my simpler hash gate; wrangler.jsonc with the DO. Push now behind the session too.

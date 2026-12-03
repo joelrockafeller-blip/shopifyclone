@@ -321,7 +321,15 @@
       : `${SELLOUT_TOTAL} orders, no let-up`;
     q('#modAovOut').textContent = '~' + $(state.aov).replace('.00', '');
     q('#modFulOut').textContent = state.fulfilled + '%';
-    if (state.pos) { card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto'; }
+    if (state.pos && state.open) {
+      // Account settings can arrive from a much wider desktop. Keep the whole
+      // card reachable on this device, including after rotation or a resize.
+      state.pos = {
+        x: Math.max(0, Math.min(innerWidth - card.offsetWidth, Number(state.pos.x) || 0)),
+        y: Math.max(0, Math.min(innerHeight - card.offsetHeight, Number(state.pos.y) || 0)),
+      };
+      card.style.left = state.pos.x + 'px'; card.style.top = state.pos.y + 'px'; card.style.right = 'auto';
+    }
   }
   const toggle = () => { state.open = !state.open; save(); render(); };
 
@@ -398,6 +406,7 @@
   });
 
   Store.on(render);
+  addEventListener('resize', () => { if (state.open) render(); });
   // A message left by the press that reloaded the page (setting a shop up, renaming the store).
   if (state.flash) { const m = state.flash; state.flash = ''; save(); setTimeout(() => toast(m), 400); }
   rename(document.documentElement);

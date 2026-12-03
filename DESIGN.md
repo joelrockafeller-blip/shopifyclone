@@ -822,3 +822,10 @@ collected yet: YouTube rate-limited subtitle requests (retry with `agent-reach y
 
 Skip: "Fake Shopify Dashboard" template videos (e.g. https://www.youtube.com/watch?v=UW31PB-bHzI) are fabricated results.
 Background: Shopify Winter '26 Edition adds "Sidekick Pulse" tasks on Home (https://www.shopify.com/news/winter-26-edition-merchant).
+# Mobile mod menu access correction (2026-12-03)
+
+Reproduced at 390x844: a saved mod position of x=1300 opened the card outside the phone viewport.
+Clamp remembered coordinates to the current card size on opening and viewport resize. Preserve the existing
+gear trigger and styling. Interactive controls are exempt from the legacy double-tap touchend cancellation,
+which could suppress their click. verify-mobile-mod-access.cjs covers touch entry, restored coordinates,
+rotation, and rapid control taps. This is a functional correction, not a new visual reference.
